@@ -38,8 +38,8 @@
 `ng generate component pagina/registro/opc-equipo-visualizar` (Opciones de Editar registro - EQUIPO)<br>
 `ng generate component pagina/registro/opc-dispositivo` (Opciones de registro - TELEFONO)<br>
 `ng generate component pagina/registro/opc-dispositivo-visualizar` (Opciones de Editar registro - TELEFONO)<br>
-`ng generate component pagina/registro/opc-tablet` (Opciones de registro - TABLET)<br>
 `ng generate component pagina/registro/opc-impresora` (Opciones de registro - IMPRESORA)<br>
+`ng generate component pagina/registro/opc-impresora-visualizar` (Opciones de Editar registro - IMPRESORA)<br>
 `ng generate component pagina/registro/opc-recurso` (Opciones de registro - RECURSOS)<br>
 
 

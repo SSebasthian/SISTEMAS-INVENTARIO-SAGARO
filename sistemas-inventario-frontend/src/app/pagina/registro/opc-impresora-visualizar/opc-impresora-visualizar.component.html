@@ -1,0 +1,155 @@
+<div class="contenedor-regImpresora">
+    <div class="contenido">
+        <div class="fila-de-tres">
+
+            <!-- Imagen -->
+            <div class="contenedor-imagen">
+                <div class="contenido-img">
+                    <img *ngIf="imagenModelo" [src]="imagenModelo" class="imagen-modelo" alt="Imagen del modelo">
+                    <mat-icon *ngIf="!imagenModelo" class="icono-img-prod">image</mat-icon>
+                </div>
+            </div>
+
+            <!-- TIPO (no editable) -->
+            <div class="contenido-opcion">
+                <label>TIPO DE IMPRESORA<br></label>
+                <input class="opcionForm" type="text" [value]="impresora.tipo?.descripcion" readonly
+                    [class.campo-bloqueado]="modoEdicion">
+            </div>
+
+            <!-- SERIAL (no editable) -->
+            <div class="contenido-opcion">
+                <label>SERIAL:<br></label>
+                <input class="opcionForm" type="text" [value]="impresora.serial" readonly
+                    style="font-weight: bold; color: #1976d2;">
+            </div>
+
+            <!-- MARCA (no editable) -->
+            <div class="contenido-opcion">
+                <label>MARCA<br></label>
+                <input class="opcionForm" type="text" [value]="impresora.marca?.descripcion" readonly
+                    [class.campo-bloqueado]="modoEdicion">
+            </div>
+
+            <!-- MODELO (no editable) -->
+            <div class="contenido-opcion">
+                <label>MODELO:<br></label>
+                <input class="opcionForm" type="text" [value]="impresora.modelo?.descripcion" readonly
+                    [class.campo-bloqueado]="modoEdicion">
+            </div>
+
+            <!-- PROPIEDAD (editable) -->
+            <div class="contenido-opcion">
+                <label>PROPIEDAD<br></label>
+                <select *ngIf="modoEdicion" class="opcionForm select" [(ngModel)]="impresoraEdit.propiedad">
+                    <option value=""></option>
+                    <option value="FLORES SAGARO">FLORES SAGARO</option>
+                    <option value="NEW SERVICE">NEW SERVICE</option>
+                </select>
+                <input *ngIf="!modoEdicion" class="opcionForm" type="text" [value]="impresora.propiedad" readonly>
+            </div>
+
+            <!-- TIPO RECARGA (editable) -->
+            <div class="contenido-opcion">
+                <label>TIPO RECARGA<br></label>
+                <select *ngIf="modoEdicion" class="opcionForm select" [(ngModel)]="impresoraEdit.tipoRecarga">
+                    <option value=""></option>
+                    <ng-container *ngIf="impresoraEdit.tipo?.codigo === 8">
+                        <option value="T504">T504</option>
+                        <option value="T544">T544</option>
+                        <option value="T664">T664</option>
+                    </ng-container>
+                    <ng-container *ngIf="impresoraEdit.tipo?.codigo === 9">
+                        <option value="TONER">TONER</option>
+                    </ng-container>
+                    <ng-container *ngIf="impresoraEdit.tipo?.codigo === 10">
+                        <option value="NO APLICA">NO APLICA</option>
+                    </ng-container>
+                    <ng-container *ngIf="impresoraEdit.tipo?.codigo === 11">
+                        <option value="CINTA">CINTA</option>
+                    </ng-container>
+                    <ng-container *ngIf="impresoraEdit.tipo?.codigo === 12">
+                        <option value="CABEZAL">CABEZAL</option>
+                    </ng-container>
+                </select>
+                <input *ngIf="!modoEdicion" class="opcionForm" type="text" [value]="impresora.tipoRecarga" readonly>
+            </div>
+
+            <!-- PLACA (editable) -->
+            <div class="contenido-opcion">
+                <label>NUMERO DE PLACA<br></label>
+                <input class="opcionForm" type="text" [(ngModel)]="impresoraEdit.plaqueta" [readonly]="!modoEdicion">
+            </div>
+
+            <!-- FACTURA (no editable) -->
+            <div class="contenido-opcion">
+                <label>FACTURA<br></label>
+                <input class="opcionForm" type="text" [(ngModel)]="impresoraEdit.facturaCompra" readonly
+                    [class.campo-bloqueado]="modoEdicion">
+            </div>
+
+            <!-- FECHA (no editable) -->
+            <div class="contenido-opcion">
+                <label>FECHA DE COMPRA<br></label>
+                <input class="opcionForm" type="text"
+                    [value]="(impresora.fechaCompra | date:'dd/MM/yyyy') || 'NO TIENE'" readonly
+                    [class.campo-bloqueado]="modoEdicion">
+            </div>
+
+            <!-- ESTADO (editable) -->
+            <div class="contenido-opcion">
+                <label>ESTADO<br></label>
+                <select *ngIf="modoEdicion" class="opcionForm select" [(ngModel)]="impresoraEdit.estado"
+                    (change)="onEstadoChange()">
+                    <option value="BUEN ESTADO">BUEN ESTADO</option>
+                    <option value="ESTADO REGULAR">ESTADO REGULAR</option>
+                    <option value="ESTADO DEFICIENTE">ESTADO DEFICIENTE</option>
+                    <option value="INOPERATIVO">INOPERATIVO</option>
+                </select>
+                <input *ngIf="!modoEdicion" class="opcionForm" type="text" [value]="impresora.estado" readonly
+                    [style.color]="getEstadoColor(impresora.estado)" style="font-weight: bold;">
+
+                <span id="mensaje-advertencia"
+                    *ngIf="modoEdicion && impresoraEdit.estado === 'INOPERATIVO' && impresora.asignado">
+                    * No se puede inactivar porque esta en uso.
+                </span>
+            </div>
+
+            <!-- DESCRIPCION (editable) -->
+            <div class="contenido-opcion textarea">
+                <label for="descripcion">DESCRIPCION:<br></label>
+                <textarea [(ngModel)]="impresoraEdit.descripcion" [readonly]="!modoEdicion"></textarea>
+            </div>
+
+            <!-- BOTONES -->
+            <div class="botones-registroeditar">
+                <!-- Cerrar (siempre) -->
+                <div>
+                    <input type="button" id="checkboxInput" (click)="cerrar()">
+                    <label for="checkboxInput" class="bookmark">
+                        <mat-icon>bookmark</mat-icon>
+                    </label>
+                </div>
+
+                <!-- Editar (solo si puede y no esta editando) -->
+                <div *ngIf="puedeEditar && !modoEdicion" (click)="activarEdicion()">
+                    <input id="checkboxInput2">
+                    <label for="checkboxInput2" class="bookmark2">
+                        <mat-icon>bookmark</mat-icon>
+                    </label>
+                </div>
+
+                <!-- Guardar (solo en ediciOn) -->
+                <div *ngIf="modoEdicion" (click)="guardarCambios()"
+                    [style.pointer-events]="(impresoraEdit.estado === 'INOPERATIVO' && impresora.asignado) ? 'none' : 'auto'"
+                    [style.opacity]="(impresoraEdit.estado === 'INOPERATIVO' && impresora.asignado) ? '0.5' : '1'">
+                    <input id="checkboxInput4">
+                    <label for="checkboxInput4" class="bookmark4" title="Guardar">
+                        <mat-icon>bookmark</mat-icon>
+                    </label>
+                </div>
+            </div>
+
+        </div>
+    </div>
+</div>

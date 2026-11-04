@@ -215,7 +215,10 @@
                     </td>
 
                     <td class="serial">
-                        <span class="badge-serial">{{ impresora.serial }}</span>
+                        <span class="badge-serial clickable" (click)="abrirEditarImpresora(impresora)"
+                            title="Ver detalle de la impresora">
+                            {{ impresora.serial }}
+                        </span>
                     </td>
 
                     <td class="tipoRecarga">

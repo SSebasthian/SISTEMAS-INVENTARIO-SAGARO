@@ -12,6 +12,7 @@ import { forkJoin } from 'rxjs';
 import { MatDialog } from '@angular/material/dialog';
 import { AsigImpresoraComponent } from '../../asignaciones/asig-impresora/asig-impresora.component';
 import { AreaLlamarDatos } from './../../../arquitectura/interface/LlamarDatos/AreaRespuesta.interface';
+import { OpcImpresoraVisualizarComponent } from '../../registro/opc-impresora-visualizar/opc-impresora-visualizar.component';
 
 
 
@@ -605,4 +606,24 @@ export class ImpresorasComponent implements OnInit {
   }
 
 
+
+  abrirEditarImpresora(impresora: ImpresoraLlamarDatos): void {
+    const dialogRef = this.dialog.open(OpcImpresoraVisualizarComponent, {
+      width: '550px',
+      maxWidth: '550px',
+      maxHeight: '490px',
+      panelClass: 'modal-editar-equipo',   
+      autoFocus: false,
+      data: {
+        impresora: impresora,
+        recargarTabla: this.cargarImpresoras.bind(this)
+      }
+    });
+
+    dialogRef.afterClosed().subscribe(result => {
+      if (result === 'guardado') {
+        this.cargarImpresoras();
+      }
+    });
+  }
 }
