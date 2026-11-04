@@ -662,6 +662,8 @@
 .sug-tarjeta-alerta .sug-cuerpo {
     color: #c62828;
     background: #ffcdd2;
+    padding: 3px 8px;
+    border-radius: 5px;
 }
 
 .sug-dominio {
@@ -682,11 +684,15 @@
 .sug-activo {
     color: #2e7d32;
     background: #e8f5e9;
+    padding: 4px 8px;
+    border-radius: 5px;
 }
 
 .sug-inactivo {
     color: #c62828;
     background: #ffebee;
+    padding: 4px 8px;
+    border-radius: 5px;
 }
 
 .sug-contenedor::-webkit-scrollbar {

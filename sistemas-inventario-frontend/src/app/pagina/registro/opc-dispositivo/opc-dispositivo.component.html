@@ -23,23 +23,32 @@
                 <div class="contenido-opcion">
                     <label>TIPO DE DISPOSITIVO<br></label>
                     <select class="opcionForm select" [(ngModel)]="tipoSeleccionado" name="tipo"
-                        (change)="onTipoChange()" [compareWith]="compararPorCodigo" [disabled]="modoEdicion">
+    (change)="onTipoChange()" [compareWith]="compararPorCodigo" [disabled]="modoEdicion"
+    [class.input-error]="intentadoGuardar && !tipoSeleccionado">
                         <option [ngValue]="null"></option>
                         <option *ngFor="let t of tipos" [ngValue]="t">{{ t.descripcion }}</option>
                     </select>
+                    <span class="mensaje-error-campo" *ngIf="intentadoGuardar && !tipoSeleccionado">
+  Campo requerido
+</span>
                 </div>
 
                 <div class="contenido-opcion">
                     <label>SERIAL:<br></label>
                     <input class="opcionForm" type="text" [(ngModel)]="serial" name="serial" [disabled]="modoEdicion"
-                        (input)="serial = serial.toUpperCase()">
+                        (input)="onSerialInput($event)" autocomplete="off"
+                        [class.input-error]="intentadoGuardar && !serial?.trim()">
+                    <span class="mensaje-error-campo" *ngIf="intentadoGuardar && !serial?.trim()">
+                        Campo requerido
+                    </span>
                 </div>
 
 
                 <div class="contenido-opcion">
                     <label>MARCA<br></label>
                     <select class="opcionForm select" [(ngModel)]="marcaSeleccionada" name="marca"
-                        (change)="onMarcaChange()" [compareWith]="compararPorCodigo" [disabled]="modoEdicion">
+                        (change)="onMarcaChange()" [compareWith]="compararPorCodigo" [disabled]="modoEdicion"
+                        [class.input-error]="intentadoGuardar && !marcaSeleccionada">
                         <option [ngValue]="null"></option>
                         <option *ngFor="let m of marcas" [ngValue]="m"> {{ m.descripcion }} </option>
                         <!-- SOLO aparece NUEVA MARCA si hay un tipo seleccionado -->
@@ -48,12 +57,14 @@
                             <option value="new">NUEVA MARCA</option>
                         </ng-container>
                     </select>
+                    <span class="mensaje-error-campo" *ngIf="intentadoGuardar && !marcaSeleccionada">Campo requerido</span>
                 </div>
 
                 <div class="contenido-opcion">
                     <label>MODELO:<br></label>
                     <select class="opcionForm select" [(ngModel)]="modeloSeleccionado" name="modelo"
-                        (change)="onModeloChange()" [compareWith]="compararPorCodigo" [disabled]="modoEdicion">
+                        (change)="onModeloChange()" [compareWith]="compararPorCodigo" [disabled]="modoEdicion"
+                        [class.input-error]="intentadoGuardar && !modeloSeleccionado">
                         <option [ngValue]="null"></option>
                         <option *ngFor="let mod of modelos" [ngValue]="mod"> {{ mod.descripcion }} </option>
                         <!-- SOLO aparece NUEVO MODELO si hay tipo Y marca seleccionados -->
@@ -62,22 +73,24 @@
                             <option value="new">NUEVO MODELO</option>
                         </ng-container>
                     </select>
+                    <span class="mensaje-error-campo" *ngIf="intentadoGuardar && !modeloSeleccionado">Campo requerido</span>
                 </div>
 
 
                 <div class="contenido-opcion">
                     <label>SISTEMA OPERATIVO<br></label>
                     <select class="opcionForm select" [(ngModel)]="soSeleccionado" name="so" (change)="onSOChange()"
-                        [compareWith]="compararPorCodigo">
+                        [compareWith]="compararPorCodigo" [class.input-error]="intentadoGuardar && !soSeleccionado">
                         <option [ngValue]="null"></option>
                         <option *ngFor="let so of sistemasOperativos" [ngValue]="so">{{ so.descripcion }}</option>
                     </select>
+                    <span class="mensaje-error-campo" *ngIf="intentadoGuardar && !soSeleccionado">Campo requerido</span>
                 </div>
 
                 <div class="contenido-opcion">
                     <label>VERSION S.O.<br></label>
                     <select class="opcionForm select" [(ngModel)]="versionSOSeleccionada" name="versionSO"
-                        (change)="onVersionSOChange()" [compareWith]="compararPorCodigo">
+                        (change)="onVersionSOChange()" [compareWith]="compararPorCodigo" [class.input-error]="intentadoGuardar && !versionSOSeleccionada">
                         <option [ngValue]="null"></option>
                         <option *ngFor="let v of versionesSO" [ngValue]="v"> {{ v.descripcion }} </option>
                         <!-- SOLO aparece NUEVA VERSION si hay SO seleccionado -->
@@ -86,6 +99,7 @@
                             <option value="new">NUEVA VERSION</option>
                         </ng-container>
                     </select>
+                    <span class="mensaje-error-campo" *ngIf="intentadoGuardar && !versionSOSeleccionada">Campo requerido</span>
                 </div>
 
                 <div class="contenido-opcion">
@@ -118,7 +132,8 @@
                     <label>MEMORIA RAM<br></label>
                     <div class="input-group">
                         <input class="opcionForm" type="text" [(ngModel)]="ram" name="ram" (input)="formatearRam()"
-                            (keydown)="soloNumeros($event)">
+                            (keydown)="soloNumeros($event)" [class.input-error]="intentadoGuardar && !ram?.trim()">
+                        <span class="mensaje-error-campo" *ngIf="intentadoGuardar && !ram?.trim()">Campo requerido</span>
                     </div>
                 </div>
 
@@ -126,17 +141,19 @@
                     <label>ALMACENAMIENTO<br></label>
                     <div class="input-group">
                         <input class="opcionForm" type="text" [(ngModel)]="almacenamiento" name="almacenamiento"
-                            (input)="formatearAlmacenamiento()" (keydown)="soloNumeros($event)">
+                            (input)="formatearAlmacenamiento()" (keydown)="soloNumeros($event)" [class.input-error]="intentadoGuardar && !almacenamiento?.trim()">
+                        <span class="mensaje-error-campo" *ngIf="intentadoGuardar && !almacenamiento?.trim()">Campo requerido</span>
                     </div>
                 </div>
 
                 <div class="contenido-opcion">
                     <label>PROCESADOR<br></label>
                     <input class="opcionForm" type="text" [(ngModel)]="procesador" name="procesador"
-                        (input)="procesador = procesador.toUpperCase()">
+                        (input)="procesador = procesador.toUpperCase()" [class.input-error]="intentadoGuardar && !procesador?.trim()">
+                    <span class="mensaje-error-campo" *ngIf="intentadoGuardar && !procesador?.trim()">Campo requerido</span>
                 </div>
 
-                <div class="contenido-opcion">
+                    <div class="contenido-opcion">
                     <label>FACTURA</label><br>
                     <input class="opcionForm" type="text" [(ngModel)]="facturaCompra" name="facturaCompra">
                 </div>
@@ -148,7 +165,7 @@
 
                 <div class="contenido-opcion">
                     <label>ESTADO<br></label>
-                    <select class="opcionForm select" [(ngModel)]="estado" name="estado">
+                    <select class="opcionForm select" [(ngModel)]="estado" name="estado" [class.input-error]="intentadoGuardar && !estado">
                         <option value=""></option>
                         <option value="BUEN ESTADO"
                             title="El equipo está funcionando correctamente, Es un equipo que todavía cumple su función de manera eficiente.">
@@ -163,6 +180,7 @@
                             title="El equipo ya no está operativo debido a fallas graves en el hardware.">INOPERATIVO
                         </option>
                     </select>
+                    <span class="mensaje-error-campo" *ngIf="intentadoGuardar && !estado">Campo requerido</span>
                 </div>
 
                 <div class="contenido-opcion textarea">
@@ -203,6 +221,46 @@
             </div>
         </div>
     </form>
+
+
+    <!-- SUGERENCIAS DE SERIAL -->
+    <div class="sug-bloque" [class.sug-bloque-exito]="serialExisteExacto" [class.sug-bloque-error]="serialExisteExacto"
+        *ngIf="!modoEdicion && serial && serial.length >= 2 && coincidenciasSerial.length > 0">
+
+        <div class="sug-titulo" [class.sug-titulo-alerta]="serialExisteExacto"
+            [class.sug-titulo-exito]="!serialExisteExacto && coincidenciasSerial.length > 0">
+
+            <mat-icon [class.icono-verde]="!serialExisteExacto" [class.icono-rojo]="serialExisteExacto">
+                {{ serialExisteExacto ? 'warning' : 'info' }}
+            </mat-icon>
+
+            <div class="texto-titulo">
+                <ng-container *ngIf="serialExisteExacto">
+                    Este serial ya esta registrado:
+                </ng-container>
+                <ng-container *ngIf="!serialExisteExacto">
+                    Dispositivos existentes que coinciden:
+                </ng-container>
+            </div>
+        </div>
+
+        <div class="sug-contenedor">
+            <div class="sug-tarjeta" *ngFor="let item of coincidenciasSerial"
+                [class.sug-tarjeta-alerta]="esCoincidenciaExactaSerial(item)">
+                <div class="sug-info">
+                    <strong class="sug-cuerpo">{{ item.serial }}</strong>
+                    <span class="sug-dominio"> - <strong>{{item.tipo?.descripcion}} </strong> - {{
+                        item.marca?.descripcion }} {{ item.modelo?.descripcion }}</span>
+                    <span class="sug-estado" [class.sug-activo]="item.activo" [class.sug-inactivo]="!item.activo">
+                        ● {{ item.activo ? 'Activo' : 'Inactivo' }}
+                    </span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+
+
 </div>
 <br><br><br>
 
@@ -352,68 +410,70 @@
 
 <!-- Modal para buscar dispositivo -->
 <div class="modal" [class.show]="mostrarModalBuscarDispositivo" *ngIf="mostrarModalBuscarDispositivo">
-  <div class="modal-contenido">
-    <div class="modal-cabezera">
-      <div class="titulo">
-        <h2>
-          <mat-icon class="cargoicon">search</mat-icon>
-          Buscar Telefono
-        </h2>
-      </div>
-    </div>
-
-    <div class="buscar-contenido">
-      <mat-form-field appearance="outline" class="full-width">
-        <mat-label>Buscar Telefono</mat-label>
-        <input matInput [(ngModel)]="busquedaDispositivoModal" (input)="buscarDispositivosEnModal()"
-          placeholder="Ingrese serial, marca, modelo o imei" autocomplete="off">
-        <mat-icon matSuffix>device_unknown</mat-icon>
-      </mat-form-field>
-
-      <div class="filtro" [class.con-resultados]="resultadosBusquedaModal.length > 0">
-        <!-- Resultados de búsqueda -->
-        <div class="resultado-item-modal" *ngFor="let dispositivo of resultadosBusquedaModal"
-          (click)="seleccionarDispositivoDelModal(dispositivo)">
-
-          <!-- Imagen a la izquierda -->
-          <div class="resultado-imagen">
-            <img *ngIf="dispositivo.modelo.rutaImagen" [src]="imagenDispositivosFiltrados(dispositivo.modelo.rutaImagen)"
-              alt="Imagen del modelo" class="imagen-resultado">
-            <mat-icon *ngIf="!dispositivo.modelo.rutaImagen" class="icono-imagen-default">image</mat-icon>
-          </div>
-
-          <!-- Contenido a la derecha (apilado verticalmente) -->
-          <div class="resultado-info-modal">
-            <strong>{{ dispositivo.serial }}</strong>
-            <span>{{ dispositivo.marca.descripcion }} - {{ dispositivo.modelo.descripcion }}</span>
-            <small>{{ dispositivo.tipo.descripcion }} | {{ dispositivo.estado }}</small>
-          </div>
-
-          <!-- Icono de selección -->
-          <mat-icon>touch_app</mat-icon>
+    <div class="modal-contenido">
+        <div class="modal-cabezera">
+            <div class="titulo">
+                <h2>
+                    <mat-icon class="cargoicon">search</mat-icon>
+                    Buscar Telefono
+                </h2>
+            </div>
         </div>
-      </div>
+
+        <div class="buscar-contenido">
+            <mat-form-field appearance="outline" class="full-width">
+                <mat-label>Buscar Telefono</mat-label>
+                <input matInput [(ngModel)]="busquedaDispositivoModal" (input)="buscarDispositivosEnModal()"
+                    placeholder="Ingrese serial, marca, modelo o imei" autocomplete="off">
+                <mat-icon matSuffix>device_unknown</mat-icon>
+            </mat-form-field>
+
+            <div class="filtro" [class.con-resultados]="resultadosBusquedaModal.length > 0">
+                <!-- Resultados de búsqueda -->
+                <div class="resultado-item-modal" *ngFor="let dispositivo of resultadosBusquedaModal"
+                    (click)="seleccionarDispositivoDelModal(dispositivo)">
+
+                    <!-- Imagen a la izquierda -->
+                    <div class="resultado-imagen">
+                        <img *ngIf="dispositivo.modelo.rutaImagen"
+                            [src]="imagenDispositivosFiltrados(dispositivo.modelo.rutaImagen)" alt="Imagen del modelo"
+                            class="imagen-resultado">
+                        <mat-icon *ngIf="!dispositivo.modelo.rutaImagen" class="icono-imagen-default">image</mat-icon>
+                    </div>
+
+                    <!-- Contenido a la derecha (apilado verticalmente) -->
+                    <div class="resultado-info-modal">
+                        <strong>{{ dispositivo.serial }}</strong>
+                        <span>{{ dispositivo.marca.descripcion }} - {{ dispositivo.modelo.descripcion }}</span>
+                        <small>{{ dispositivo.tipo.descripcion }} | {{ dispositivo.estado }}</small>
+                    </div>
+
+                    <!-- Icono de selección -->
+                    <mat-icon>touch_app</mat-icon>
+                </div>
+            </div>
 
 
-      <div class="sin-resultados"
-        *ngIf="!buscandoModal && busquedaDispositivoModal.length >= 2 && resultadosBusquedaModal.length === 0">
-        <mat-icon>info</mat-icon>
-        <p>
-          No se encontraron dispositivos con: <br>
-          <strong>{{ busquedaDispositivoModal }}</strong>
-        </p>
-      </div>
+            <div class="sin-resultados"
+                *ngIf="!buscandoModal && busquedaDispositivoModal.length >= 2 && resultadosBusquedaModal.length === 0">
+                <mat-icon>info</mat-icon>
+                <p>
+                    No se encontraron dispositivos con: <br>
+                    <strong>{{ busquedaDispositivoModal }}</strong>
+                </p>
+            </div>
 
-      <div class="sin-resultados" *ngIf="busquedaDispositivoModal.length < 2 && busquedaDispositivoModal.length > 0">
-        <mat-icon>info</mat-icon>
-        <p>Ingrese al menos 2 caracteres para buscar</p>
-      </div>
+            <div class="sin-resultados"
+                *ngIf="busquedaDispositivoModal.length < 2 && busquedaDispositivoModal.length > 0">
+                <mat-icon>info</mat-icon>
+                <p>Ingrese al menos 2 caracteres para buscar</p>
+            </div>
+        </div>
+
+        <div class="modal-footer">
+            <button mat-button type="button" class="btn-cancelar" (click)="cerrarModalBuscarDispositivo()">
+                <mat-icon>cancel</mat-icon> Cancelar
+            </button>
+        </div>
     </div>
-
-    <div class="modal-footer">
-      <button mat-button type="button" class="btn-cancelar" (click)="cerrarModalBuscarDispositivo()">
-        <mat-icon>cancel</mat-icon> Cancelar
-      </button>
-    </div>
-  </div>
 </div>

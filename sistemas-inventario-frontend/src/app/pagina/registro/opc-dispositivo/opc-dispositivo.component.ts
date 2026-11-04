@@ -42,7 +42,7 @@ export class OpcDispositivoComponent implements OnInit {
   sistemasOperativos: SOLlamarDatos[] = [];
   versionesSO: VersionSOLlamarDatos[] = [];
 
-  // Variables para guardar la selección actual del usuario
+  // Variables para guardar la seleccion actual del usuario
   serial: string = '';
   plaqueta: string = '';
   facturaCompra: string = '';
@@ -72,6 +72,7 @@ export class OpcDispositivoComponent implements OnInit {
 
   // =========== VARIABLES DE ESTADO ==============
   enviando = false;
+  intentadoGuardar = false;
 
   // ========== VARIABLES PARA MODAL DE MODELO ==========
   mostrarModalModelo = false;
@@ -85,7 +86,7 @@ export class OpcDispositivoComponent implements OnInit {
   versionesFiltradas: VersionSOLlamarDatos[] = [];
   todasLasVersionesSo: VersionSOLlamarDatos[] = [];
 
-  // ========== MODO EDICIÓN ==========
+  // ========== MODO EDICIoN ==========
   modoEdicion: boolean = false;
   serialOriginal: string = '';
   equipoSeleccionado: any = null;
@@ -111,19 +112,19 @@ export class OpcDispositivoComponent implements OnInit {
     return this.permisoModuloService.puede('registro', 'editar');
   }
 
-  // Determina si debe mostrar el botón Editar
+  // Determina si debe mostrar el boton Editar
   get mostrarBotonEditar(): boolean {
-    // SOLO si tiene permiso Y no está editando
+    // SOLO si tiene permiso Y no esta editando
     if (this.puedeEditarRegistro && !this.modoEdicion) {
       return true;
     }
     return false;
   }
 
-  // Determina si debe mostrar el botón Limpiar
+  // Determina si debe mostrar el boton Limpiar
   get mostrarBotonLimpiar(): boolean {
     // Muestra Limpiar en dos casos:
-    // 1. Está en modo edición (cualquier usuario)
+    // 1. Esta en modo edicion (cualquier usuario)
     // 2. No tiene permiso de editar (siempre)
     if (this.modoEdicion || !this.puedeEditarRegistro) {
       return true;
@@ -175,7 +176,7 @@ export class OpcDispositivoComponent implements OnInit {
 
   // Al cambiar marca, carga modelos correspondientes
   onMarcaChange(): void {
-    // Si seleccionó "NUEVA MARCA"
+    // Si selecciono "NUEVA MARCA"
     if (this.marcaSeleccionada === ('new' as any)) {
       this.abrirModalMarca();
       this.marcaSeleccionada = null;
@@ -198,7 +199,7 @@ export class OpcDispositivoComponent implements OnInit {
 
   // Cuando cambia el modelo, actualizar la imagen
   onModeloChange(): void {
-    // Si seleccionó "NUEVO MODELO"
+    // Si selecciono "NUEVO MODELO"
     if (this.modeloSeleccionado === ('new' as any)) {
       this.abrirModalModelo();
       this.modeloSeleccionado = null;
@@ -222,19 +223,19 @@ export class OpcDispositivoComponent implements OnInit {
     }
   }
 
-  // Al cambiar versión SO
+  // Al cambiar version SO
   onVersionSOChange(): void {
-    // Si seleccionó "NUEVA VERSION"
+    // Si selecciono "NUEVA VERSION"
     if (this.versionSOSeleccionada === ('new' as any)) {
       this.abrirModalVersionSO();
       this.versionSOSeleccionada = null;
       return;
     }
 
-    // Aquí puedes agregar lógica adicional si es necesario
-    // Por ejemplo, validar o cargar algo cuando se selecciona una versión existente
+    // Aqui puedes agregar logica adicional si es necesario
+    // Por ejemplo, validar o cargar algo cuando se selecciona una version existente
     if (this.versionSOSeleccionada) {
-      console.log('Versión seleccionada:', this.versionSOSeleccionada);
+      console.log('Version seleccionada:', this.versionSOSeleccionada);
     }
   }
 
@@ -281,7 +282,7 @@ export class OpcDispositivoComponent implements OnInit {
 
     if (marcaSeleccionada) {
       this.notificacionSnackbarService.info('Marca existente',
-        `La marca "${marcaSeleccionada.descripcion}" ya existe en ${this.tipoSeleccionado?.descripcion}. Se ha seleccionado automáticamente.`);
+        `La marca "${marcaSeleccionada.descripcion}" ya existe en ${this.tipoSeleccionado?.descripcion}. Se ha seleccionado automaticamente.`);
       this.marcaSeleccionada = marcaSeleccionada;
       this.cerrarModalMarca();
     }
@@ -386,7 +387,7 @@ export class OpcDispositivoComponent implements OnInit {
 
     if (modeloSeleccionado) {
       this.notificacionSnackbarService.info('Modelo existente',
-        `El modelo "${modeloSeleccionado.descripcion}" ya existe. Se ha seleccionado automáticamente.`);
+        `El modelo "${modeloSeleccionado.descripcion}" ya existe. Se ha seleccionado automaticamente.`);
       this.modeloSeleccionado = modeloSeleccionado;
       this.cerrarModalModelo();
     }
@@ -489,8 +490,8 @@ export class OpcDispositivoComponent implements OnInit {
     );
 
     if (versionSeleccionada) {
-      this.notificacionSnackbarService.info('Versión SO existente',
-        `La versión "${versionSeleccionada.descripcion}" ya existe. Se ha seleccionado automáticamente.`);
+      this.notificacionSnackbarService.info('Version SO existente',
+        `La version "${versionSeleccionada.descripcion}" ya existe. Se ha seleccionado automaticamente.`);
       this.versionSOSeleccionada = versionSeleccionada;  // ← CORREGIDO: versionSeleccionada
       this.cerrarModalVersionSO();
     }
@@ -500,7 +501,7 @@ export class OpcDispositivoComponent implements OnInit {
   // Crear VersionSO
   crearVersionSO(): void {
     if (!this.nuevaVersionSODescripcion.trim()) {
-      this.notificacionSnackbarService.warning('Campo requerido', 'Ingrese el nombre de la versión');
+      this.notificacionSnackbarService.warning('Campo requerido', 'Ingrese el nombre de la version');
       return;
     }
 
@@ -515,14 +516,14 @@ export class OpcDispositivoComponent implements OnInit {
     );
 
     if (versionExistente) {
-      this.notificacionSnackbarService.info('Versión existente',
-        `La versión "${versionExistente.descripcion}" ya existe para ${this.soSeleccionado?.descripcion}.`);
+      this.notificacionSnackbarService.info('Version existente',
+        `La version "${versionExistente.descripcion}" ya existe para ${this.soSeleccionado?.descripcion}.`);
       this.versionSOSeleccionada = versionExistente;
       this.cerrarModalVersionSO();
       return;
     }
 
-    // Crear nueva versión en el backend
+    // Crear nueva version en el backend
     this.registroCatalogoService.crearVersionSO(
       this.nuevaVersionSODescripcion.toUpperCase(),
       this.soSeleccionado.codigo
@@ -531,14 +532,14 @@ export class OpcDispositivoComponent implements OnInit {
         // Agregar a la lista de versiones
         this.versionesSO.push(nuevaVersion);
         this.versionesSO.sort((a, b) => a.descripcion.localeCompare(b.descripcion));
-        // Seleccionar la nueva versión
+        // Seleccionar la nueva version
         this.versionSOSeleccionada = nuevaVersion;
-        this.notificacionSnackbarService.success('Versión creada',
-          `Versión "${nuevaVersion.descripcion}" creada exitosamente`);
+        this.notificacionSnackbarService.success('Version creada',
+          `Version "${nuevaVersion.descripcion}" creada exitosamente`);
         this.cerrarModalVersionSO();
       },
       error: (err) => {
-        const mensaje = err.error?.message || 'Error al crear la versión';
+        const mensaje = err.error?.message || 'Error al crear la version';
         this.notificacionSnackbarService.error('Error', mensaje);
       }
     });
@@ -551,7 +552,7 @@ export class OpcDispositivoComponent implements OnInit {
   tamanoAlmacenamientoReal: number | null = null;
 
 
-  // Método genérico para permitir solo números
+  // Método genérico para permitir solo numeros
   soloNumeros(event: KeyboardEvent): void {
     const tecla = event.key;
     const teclasPermitidas = [
@@ -596,7 +597,7 @@ export class OpcDispositivoComponent implements OnInit {
 
 
 
-  // Convertir texto a mayúsculas mientras escribe
+  // Convertir texto a mayusculas mientras escribe
   convertirMayusculas(): void {
 
     this.nuevaMarcaDescripcion = this.nuevaMarcaDescripcion.toUpperCase();
@@ -618,13 +619,14 @@ export class OpcDispositivoComponent implements OnInit {
 
   registrarDispositivo(): void {
 
-    // Si está en modo edición, llamar a editarDispositivo()
+    // Si esta en modo edicion, llamar a editarDispositivo()
     if (this.modoEdicion) {
       this.editarDispositivo();
       return;
     }
 
-    if (this.enviando) return; // Evitar envíos múltiples
+    if (this.enviando) return; // Evitar envios multiples
+    this.intentadoGuardar = true;
 
     // ========== VALIDACIONES DE CAMPOS OBLIGATORIOS ==========
 
@@ -665,15 +667,15 @@ export class OpcDispositivoComponent implements OnInit {
       return;
     }
 
-    // Validar formato IMEI 1 (15 dígitos)
+    // Validar formato IMEI 1 (15 digitos)
     if (this.imei1 && this.imei1.trim() !== '' && !this.validarIMEI(this.imei1)) {
-      this.notificacionSnackbarService.warning('IMEI inválido', 'El IMEI 1 debe tener 15 dígitos numéricos');
+      this.notificacionSnackbarService.warning('IMEI invalido', 'El IMEI 1 debe tener 15 digitos numéricos');
       return;
     }
 
-    // IMEI 2 (opcional pero si se ingresa debe ser válido)
+    // IMEI 2 (opcional pero si se ingresa debe ser valido)
     if (this.imei2 && this.imei2.trim() !== '' && !this.validarIMEI(this.imei2)) {
-      this.notificacionSnackbarService.warning('IMEI inválido', 'El IMEI 2 debe tener 15 dígitos numéricos');
+      this.notificacionSnackbarService.warning('IMEI invalido', 'El IMEI 2 debe tener 15 digitos numéricos');
       return;
     }
 
@@ -721,28 +723,28 @@ export class OpcDispositivoComponent implements OnInit {
       return;
     }
 
-    // Descripción - Si está vacío, poner "SIN DESCRIPCION"
+    // Descripcion - Si esta vacio, poner "SIN DESCRIPCION"
     const descripcionFinal = this.descripcion && this.descripcion.trim() !== '' ? this.descripcion : 'SIN DESCRIPCION';
 
 
     // ========== ASIGNAR VALORES OPCIONALES CON "NO TIENE" ==========
 
-    // Plaqueta - Si está vacío, poner "NO TIENE"
+    // Plaqueta - Si esta vacio, poner "NO TIENE"
     const plaquetaFinal = this.plaqueta && this.plaqueta.trim() !== '' ? this.plaqueta : 'NO TIENE';
 
-    // Factura - Si está vacío, poner "NO TIENE"
+    // Factura - Si esta vacio, poner "NO TIENE"
     const facturaFinal = this.facturaCompra && this.facturaCompra.trim() !== '' ? this.facturaCompra : 'NO TIENE';
 
-    // pulgadas - Si está vacío, poner "NO ESPECIFICADO"
+    // pulgadas - Si esta vacio, poner "NO ESPECIFICADO"
     const pulgadasFinal = this.pulgadas && this.pulgadas.trim() !== '' ? this.pulgadas : 'NO ESPECIFICADO';
 
-    // Fecha Compra - Si está vacío, poner "NO TIENE"
+    // Fecha Compra - Si esta vacio, poner "NO TIENE"
     const fechaFinal = this.fechaCompra && this.fechaCompra.trim() !== '' ? this.fechaCompra : null;
 
-    // IMEI 1 - Si está vacío, poner "NO TIENE"
+    // IMEI 1 - Si esta vacio, poner "NO TIENE"
     const imei1Final = this.imei1 && this.imei1.trim() !== '' ? this.imei1 : 'NO TIENE';
 
-    // IMEI 2 - Si está vacío, poner "NO TIENE"
+    // IMEI 2 - Si esta vacio, poner "NO TIENE"
     const imei2Final = this.imei2 && this.imei2.trim() !== '' ? this.imei2 : 'NO TIENE';
 
 
@@ -773,11 +775,12 @@ export class OpcDispositivoComponent implements OnInit {
 
     this.registroDispositivoService.registrarDispositivo(dispositivoData).subscribe({
       next: (respuesta) => {
-        console.log('Dispositivo registrado:', respuesta);
+        // console.log('Dispositivo registrado:', respuesta);
         this.notificacionSnackbarService.success(
           'Registro exitoso',
           `Dispositivo ${respuesta.serial} registrado correctamente`
         );
+        this.intentadoGuardar = false;
         this.limpiarFormulario();
       },
       error: (error) => {
@@ -795,9 +798,9 @@ export class OpcDispositivoComponent implements OnInit {
     });
   }
 
-  // ========== MÉTODOS DE UTILERÍA ==========
+  // ========== METODOS DE UTILERiA ==========
 
-  // Validar formato IMEI (15 dígitos)
+  // Validar formato IMEI (15 digitos)
   validarIMEI(imei: string): boolean {
     const imeiRegex = /^[0-9]{15}$/;
     return imeiRegex.test(imei);
@@ -829,13 +832,20 @@ export class OpcDispositivoComponent implements OnInit {
     this.imagenModeloSeleccionado = '';
 
 
-    // Resetear modo edición
+    // Resetear modo edicion
     this.modoEdicion = false;
     this.serialOriginal = '';
 
 
+    this.intentadoGuardar = false;
     // Recargar datos iniciales (opcional)
     this.cargarDatosIniciales();
+
+    this.resultadosBusquedaModal = [];
+    if (this.timeoutBusquedaSerial) {
+      clearTimeout(this.timeoutBusquedaSerial);
+      this.timeoutBusquedaSerial = null;
+    }
   }
 
 
@@ -940,6 +950,7 @@ export class OpcDispositivoComponent implements OnInit {
   // ========== EDITAR DISPOSITIVO ==========
   editarDispositivo(): void {
     if (this.enviando) return;
+    this.intentadoGuardar = true;
 
     // Validaciones de campos obligatorios
     if (!this.serial || !this.tipoSeleccionado || !this.marcaSeleccionada ||
@@ -951,7 +962,7 @@ export class OpcDispositivoComponent implements OnInit {
 
     this.enviando = true;
 
-    // Convertir a mayúsculas
+    // Convertir a mayusculas
     const plaquetaFinal = this.plaqueta?.toUpperCase() || 'NO TIENE';
     const facturaFinal = this.facturaCompra?.toUpperCase() || 'NO TIENE';
     const pulgadasFinal = this.pulgadas?.toUpperCase() || 'NO ESPECIFICADO';
@@ -984,6 +995,7 @@ export class OpcDispositivoComponent implements OnInit {
       next: (respuesta) => {
         this.notificacionSnackbarService.success('Dispositivo actualizado', `Serial: ${respuesta.serial}`);
         this.limpiarFormulario();
+        this.intentadoGuardar = false;
         this.enviando = false;
       },
       error: (err) => {
@@ -1006,5 +1018,85 @@ export class OpcDispositivoComponent implements OnInit {
     }
     let urlLimpia = url.split('&token=')[0];
     return this.sanitizer.bypassSecurityTrustResourceUrl(urlLimpia);
+  }
+
+
+
+
+
+  // ========== SUGERENCIAS DE SERIAL ==========
+
+  private timeoutBusquedaSerial: any = null;
+
+  onSerialInput(event: Event): void {
+    const input = event.target as HTMLInputElement;
+    const valor = input.value || '';
+
+    this.serial = valor.toUpperCase();
+    input.value = this.serial;
+
+    if (this.timeoutBusquedaSerial) {
+      clearTimeout(this.timeoutBusquedaSerial);
+    }
+
+    this.timeoutBusquedaSerial = setTimeout(() => {
+      this.buscarCoincidenciasSerial();
+    }, 300);
+  }
+
+  buscarCoincidenciasSerial(): void {
+    const texto = this.serial?.trim() || '';
+
+    // Si estamos en edicion, no buscar
+    if (this.modoEdicion) {
+      this.resultadosBusquedaModal = [];
+      return;
+    }
+
+    if (texto.length < 2) {
+      this.resultadosBusquedaModal = [];
+      return;
+    }
+
+    this.registroDispositivoService.buscarDispositivos(texto).subscribe({
+      next: (dispositivos) => {
+        this.resultadosBusquedaModal = dispositivos;
+      },
+      error: () => {
+        this.resultadosBusquedaModal = [];
+      }
+    });
+  }
+
+  get coincidenciasSerial(): any[] {
+    if (!this.serial || this.serial.length < 2) {
+      return [];
+    }
+
+    const texto = this.serial.toLowerCase().trim();
+
+    if (this.modoEdicion) {
+      return [];
+    }
+
+    return this.resultadosBusquedaModal
+      .filter(disp => (disp.serial || '').toLowerCase().includes(texto))
+      .slice(0, 5);
+  }
+
+  get serialExisteExacto(): boolean {
+    if (!this.serial || this.modoEdicion) return false;
+    const texto = this.serial.toLowerCase().trim();
+    if (!texto) return false;
+
+    return this.resultadosBusquedaModal.some(disp =>
+      (disp.serial || '').toLowerCase() === texto
+    );
+  }
+
+  esCoincidenciaExactaSerial(item: any): boolean {
+    if (!this.serial || this.modoEdicion) return false;
+    const texto = this.serial.toLowerCase().trim();
+    return (item.serial || '').toLowerCase() === texto;
   }
 }
