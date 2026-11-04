@@ -1,0 +1,232 @@
+<div class="contenedor-regDispositivo">
+    <div class="contenido">
+        <div class="fila-de-tres">
+
+            <!-- Imagen -->
+            <div class="contenedor-imagen">
+                <div class="contenido-img">
+                    <img *ngIf="imagenModelo" [src]="imagenModelo" class="imagen-modelo" alt="Imagen del modelo">
+                    <mat-icon *ngIf="!imagenModelo" class="icono-img-prod">image</mat-icon>
+                </div>
+            </div>
+
+            <!-- TIPO (no editable) -->
+            <div class="contenido-opcion">
+                <label>TIPO DE DISPOSITIVO<br></label>
+                <input class="opcionForm" type="text" [value]="dispositivo.tipo?.descripcion" [class.campo-bloqueado]="modoEdicion" readonly>
+            </div>
+
+            <!-- SERIAL (no editable) -->
+            <div class="contenido-opcion">
+                <label>SERIAL:<br></label>
+                <input class="opcionForm" type="text" [value]="dispositivo.serial" readonly
+                    style="font-weight: bold; color: #1976d2;">
+            </div>
+
+            <!-- MARCA (no editable) -->
+            <div class="contenido-opcion">
+                <label>MARCA<br></label>
+                <input class="opcionForm" type="text" [value]="dispositivo.marca?.descripcion" [class.campo-bloqueado]="modoEdicion" readonly>
+            </div>
+
+            <!-- MODELO (no editable) -->
+            <div class="contenido-opcion">
+                <label>MODELO:<br></label>
+                <input class="opcionForm" type="text" [value]="dispositivo.modelo?.descripcion" [class.campo-bloqueado]="modoEdicion" readonly>
+            </div>
+
+            <!-- SO (no editable) -->
+            <div class="contenido-opcion">
+                <label>SISTEMA OPERATIVO<br></label>
+                <input class="opcionForm" type="text" [value]="dispositivo.sistemaOperativo?.descripcion" [class.campo-bloqueado]="modoEdicion" readonly>
+            </div>
+
+            <!-- VERSION SO -->
+            <div class="contenido-opcion">
+                <label>VERSION S.O.<br></label>
+                <select *ngIf="modoEdicion" class="opcionForm select" [(ngModel)]="dispositivoEdit.versionSO"
+                    [compareWith]="compararPorCodigo">
+                    <option [ngValue]="null"></option>
+                    <option *ngFor="let v of versionesSO" [ngValue]="v">{{ v.descripcion }}</option>
+                </select>
+                <input *ngIf="!modoEdicion" class="opcionForm" type="text" [value]="dispositivo.versionSO?.descripcion"
+                    readonly>
+            </div>
+
+            <!-- PULGADAS CON EDICION -->
+            <!-- <div class="contenido-opcion">
+                <label>PULGADAS<br></label>
+                <input class="opcionForm" type="text" [(ngModel)]="dispositivoEdit.pulgadas" [readonly]="!modoEdicion">
+            </div> -->
+
+            <!-- PULGADAS (no editable) -->
+            <div class="contenido-opcion">
+                <label>PULGADAS<br></label>
+                <input class="opcionForm" type="text" [(ngModel)]="dispositivoEdit.pulgadas" readonly
+                    [class.campo-bloqueado]="modoEdicion">
+            </div>
+
+            <!-- PLACA CON EDICION -->
+            <div class="contenido-opcion">
+                <label>NÚMERO DE PLACA<br></label>
+                <input class="opcionForm" type="text" [(ngModel)]="dispositivoEdit.plaqueta" [readonly]="!modoEdicion">
+            </div>
+
+            <!-- IMEI 1 CON EDICION -->
+            <!-- <div class="contenido-opcion">
+                <label>IMEI 1<br></label>
+                <input class="opcionForm" type="text" [(ngModel)]="dispositivoEdit.imei1" [readonly]="!modoEdicion">
+            </div> -->
+
+            <!-- IMEI 1 (no editable) -->
+            <div class="contenido-opcion">
+                <label>IMEI 1<br></label>
+                <input class="opcionForm" type="text" [(ngModel)]="dispositivoEdit.imei1" readonly
+                    [class.campo-bloqueado]="modoEdicion">
+            </div>
+
+            <!-- IMEI 2 CON EDICION -->
+            <!-- <div class="contenido-opcion">
+                <label>IMEI 2<br></label>
+                <input class="opcionForm" type="text" [(ngModel)]="dispositivoEdit.imei2" [readonly]="!modoEdicion">
+            </div> -->
+
+            <!-- IMEI 2 (no editable) -->
+            <div class="contenido-opcion">
+                <label>IMEI 2<br></label>
+                <input class="opcionForm" type="text" [(ngModel)]="dispositivoEdit.imei2" readonly
+                    [class.campo-bloqueado]="modoEdicion">
+            </div>
+
+            <!-- RAM CON EDICION -->
+            <!-- <div class="contenido-opcion">
+                <label>MEMORIA RAM<br></label>
+                <input *ngIf="modoEdicion" class="opcionForm" type="text" [(ngModel)]="dispositivoEdit.ram"
+                    (input)="formatearRamEdicion()" (keydown)="soloNumerosEdicion($event)">
+                <input *ngIf="!modoEdicion" class="opcionForm" type="text" [(ngModel)]="dispositivoEdit.ram" readonly>
+            </div> -->
+
+            <!-- RAM (no editable) -->
+            <div class="contenido-opcion">
+                <label>MEMORIA RAM<br></label>
+                <input class="opcionForm" type="text" [(ngModel)]="dispositivoEdit.ram" readonly
+                    [class.campo-bloqueado]="modoEdicion">
+            </div>
+
+            <!-- ALMACENAMIENTO CON EDICION -->
+            <!-- <div class="contenido-opcion">
+                <label>ALMACENAMIENTO<br></label>
+                <input *ngIf="modoEdicion" class="opcionForm" type="text" [(ngModel)]="dispositivoEdit.almacenamiento"
+                    (input)="formatearAlmacenamientoEdicion()" (keydown)="soloNumerosEdicion($event)">
+                <input *ngIf="!modoEdicion" class="opcionForm" type="text" [(ngModel)]="dispositivoEdit.almacenamiento"
+                    readonly>
+            </div> -->
+
+            <!-- ALMACENAMIENTO (no editable) -->
+            <div class="contenido-opcion">
+                <label>ALMACENAMIENTO<br></label>
+                <input class="opcionForm" type="text" [(ngModel)]="dispositivoEdit.almacenamiento" readonly
+                    [class.campo-bloqueado]="modoEdicion">
+            </div>
+
+            <!-- PROCESADOR CON EDICION -->
+            <!-- <div class="contenido-opcion">
+                <label>PROCESADOR<br></label>
+                <input class="opcionForm" type="text" [(ngModel)]="dispositivoEdit.procesador"
+                    [readonly]="!modoEdicion">
+            </div> -->
+
+            <!-- PROCESADOR (no editable) -->
+            <div class="contenido-opcion">
+                <label>PROCESADOR<br></label>
+                <input class="opcionForm" type="text" [(ngModel)]="dispositivoEdit.procesador" readonly
+                    [class.campo-bloqueado]="modoEdicion">
+            </div>
+
+            <!-- FACTURA  CON EDICION -->
+            <!-- <div class="contenido-opcion">
+                <label>FACTURA<br></label>
+                <input class="opcionForm" type="text" [(ngModel)]="dispositivoEdit.facturaCompra"
+                    [readonly]="!modoEdicion">
+            </div> -->
+
+            <!-- FACTURA  (no editable)-->
+            <div class="contenido-opcion">
+                <label>FACTURA<br></label>
+                <input class="opcionForm" type="text" [(ngModel)]="dispositivoEdit.facturaCompra"
+                    [readonly]="!modoEdicion" [class.campo-bloqueado]="modoEdicion">
+            </div>
+
+            <!-- FECHA  CON EDICION-->
+            <!-- <div class="contenido-opcion">
+                <label>FECHA DE COMPRA<br></label>
+                <input *ngIf="modoEdicion" class="opcionForm" type="date" [(ngModel)]="dispositivoEdit.fechaCompra">
+                <input *ngIf="!modoEdicion" class="opcionForm" type="text"
+                    [value]="(dispositivo.fechaCompra | date:'dd/MM/yyyy') || 'NO TIENE'" readonly>
+            </div> -->
+
+            <!-- FECHA  (no editable) -->
+            <div class="contenido-opcion">
+                <label>FECHA DE COMPRA<br></label>
+                <input class="opcionForm" type="text"
+                    [value]="(dispositivo.fechaCompra | date:'dd/MM/yyyy') || 'NO TIENE'" readonly
+                    [class.campo-bloqueado]="modoEdicion">
+            </div>
+
+            <!-- ESTADO -->
+            <div class="contenido-opcion">
+                <label>ESTADO<br></label>
+                <select *ngIf="modoEdicion" class="opcionForm select" [(ngModel)]="dispositivoEdit.estado"
+                    (change)="onEstadoChange()">
+                    <option value="BUEN ESTADO">BUEN ESTADO</option>
+                    <option value="ESTADO REGULAR">ESTADO REGULAR</option>
+                    <option value="ESTADO DEFICIENTE">ESTADO DEFICIENTE</option>
+                    <option value="INOPERATIVO">INOPERATIVO</option>
+                </select>
+                <input *ngIf="!modoEdicion" class="opcionForm" type="text" [value]="dispositivo.estado" readonly
+                    [style.color]="getEstadoColor(dispositivo.estado)" style="font-weight: bold;">
+
+                <span id="mensaje-advertencia"
+                    *ngIf="modoEdicion && dispositivoEdit.estado === 'INOPERATIVO' && dispositivo.asignado">
+                    * No se puede inactivar porque está en uso.
+                </span>
+            </div>
+
+            <!-- DESCRIPCION -->
+            <div class="contenido-opcion textarea">
+                <label for="descripcion">DESCRIPCION:<br></label>
+                <textarea [(ngModel)]="dispositivoEdit.descripcion" [readonly]="!modoEdicion"></textarea>
+            </div>
+
+            <!-- BOTONES -->
+            <div class="botones-registroeditar">
+                <!-- Cerrar (siempre) -->
+                <div>
+                    <input type="button" id="checkboxInput" (click)="cerrar()">
+                    <label for="checkboxInput" class="bookmark">
+                        <mat-icon>bookmark</mat-icon>
+                    </label>
+                </div>
+
+                <!-- Editar (solo si puede y no está editando) -->
+                <div *ngIf="puedeEditar && !modoEdicion" (click)="activarEdicion()">
+                    <input id="checkboxInput2">
+                    <label for="checkboxInput2" class="bookmark2">
+                        <mat-icon>bookmark</mat-icon>
+                    </label>
+                </div>
+
+                <!-- Guardar (solo si está editando) -->
+                <div *ngIf="modoEdicion" (click)="guardarCambios()"
+                    [style.pointer-events]="(dispositivoEdit.estado === 'INOPERATIVO' && dispositivo.asignado) ? 'none' : 'auto'"
+                    [style.opacity]="(dispositivoEdit.estado === 'INOPERATIVO' && dispositivo.asignado) ? '0.5' : '1'">
+                    <input id="checkboxInput4">
+                    <label for="checkboxInput4" class="bookmark4" title="Guardar">
+                        <mat-icon>bookmark</mat-icon>
+                    </label>
+                </div>
+            </div>
+
+        </div>
+    </div>
+</div>

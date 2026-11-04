@@ -234,7 +234,10 @@
                     </td>
 
                     <td class="serial">
-                        <span class="badge-serial">{{ dispositivo.serial }}</span>
+                        <span class="badge-serial clickable" (click)="abrirEditarDispositivo(dispositivo)"
+                            title="Ver detalle del dispositivo">
+                            {{ dispositivo.serial }}
+                        </span>
                     </td>
 
                     <td class="ram">
@@ -316,16 +319,19 @@
                             <div class="tooltip-asignacion-container">
 
                                 <!-- ICONO DE ASIGNACION -->
-                                <mat-icon *ngIf="dispositivo.asignado" class="icono-asignado" (click)="abrirModalAsignacion(dispositivo)">person</mat-icon>
+                                <mat-icon *ngIf="dispositivo.asignado" class="icono-asignado"
+                                    (click)="abrirModalAsignacion(dispositivo)">person</mat-icon>
                                 <div *ngIf="dispositivo.asignado" class="tooltip-asignacion-content">
                                     <div class="tooltip-header">
                                         <span>{{ dispositivo.asignadoArea }}</span>
-                                          <hr>
+                                        <hr>
                                         <span>{{ dispositivo.asignadoA }}</span>
                                     </div>
                                 </div>
-                                <mat-icon *ngIf="!dispositivo.asignado" class="icono-disponible" (click)="abrirModalAsignacion(dispositivo)">person_outline</mat-icon>
-                                <div *ngIf="!dispositivo.asignado" class="tooltip-asignacion-content tooltip-disponible">
+                                <mat-icon *ngIf="!dispositivo.asignado" class="icono-disponible"
+                                    (click)="abrirModalAsignacion(dispositivo)">person_outline</mat-icon>
+                                <div *ngIf="!dispositivo.asignado"
+                                    class="tooltip-asignacion-content tooltip-disponible">
                                     <div class="tooltip-header">
                                         <a>DISPONIBLE</a>
                                     </div>

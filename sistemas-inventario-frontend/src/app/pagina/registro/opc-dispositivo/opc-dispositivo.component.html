@@ -23,14 +23,14 @@
                 <div class="contenido-opcion">
                     <label>TIPO DE DISPOSITIVO<br></label>
                     <select class="opcionForm select" [(ngModel)]="tipoSeleccionado" name="tipo"
-    (change)="onTipoChange()" [compareWith]="compararPorCodigo" [disabled]="modoEdicion"
-    [class.input-error]="intentadoGuardar && !tipoSeleccionado">
+                        (change)="onTipoChange()" [compareWith]="compararPorCodigo" [disabled]="modoEdicion"
+                        [class.input-error]="intentadoGuardar && !tipoSeleccionado">
                         <option [ngValue]="null"></option>
                         <option *ngFor="let t of tipos" [ngValue]="t">{{ t.descripcion }}</option>
                     </select>
                     <span class="mensaje-error-campo" *ngIf="intentadoGuardar && !tipoSeleccionado">
-  Campo requerido
-</span>
+                        Campo requerido
+                    </span>
                 </div>
 
                 <div class="contenido-opcion">
@@ -57,7 +57,8 @@
                             <option value="new">NUEVA MARCA</option>
                         </ng-container>
                     </select>
-                    <span class="mensaje-error-campo" *ngIf="intentadoGuardar && !marcaSeleccionada">Campo requerido</span>
+                    <span class="mensaje-error-campo" *ngIf="intentadoGuardar && !marcaSeleccionada">Campo
+                        requerido</span>
                 </div>
 
                 <div class="contenido-opcion">
@@ -73,7 +74,8 @@
                             <option value="new">NUEVO MODELO</option>
                         </ng-container>
                     </select>
-                    <span class="mensaje-error-campo" *ngIf="intentadoGuardar && !modeloSeleccionado">Campo requerido</span>
+                    <span class="mensaje-error-campo" *ngIf="intentadoGuardar && !modeloSeleccionado">Campo
+                        requerido</span>
                 </div>
 
 
@@ -90,7 +92,8 @@
                 <div class="contenido-opcion">
                     <label>VERSION S.O.<br></label>
                     <select class="opcionForm select" [(ngModel)]="versionSOSeleccionada" name="versionSO"
-                        (change)="onVersionSOChange()" [compareWith]="compararPorCodigo" [class.input-error]="intentadoGuardar && !versionSOSeleccionada">
+                        (change)="onVersionSOChange()" [compareWith]="compararPorCodigo"
+                        [class.input-error]="intentadoGuardar && !versionSOSeleccionada">
                         <option [ngValue]="null"></option>
                         <option *ngFor="let v of versionesSO" [ngValue]="v"> {{ v.descripcion }} </option>
                         <!-- SOLO aparece NUEVA VERSION si hay SO seleccionado -->
@@ -99,7 +102,8 @@
                             <option value="new">NUEVA VERSION</option>
                         </ng-container>
                     </select>
-                    <span class="mensaje-error-campo" *ngIf="intentadoGuardar && !versionSOSeleccionada">Campo requerido</span>
+                    <span class="mensaje-error-campo" *ngIf="intentadoGuardar && !versionSOSeleccionada">Campo
+                        requerido</span>
                 </div>
 
                 <div class="contenido-opcion">
@@ -133,7 +137,8 @@
                     <div class="input-group">
                         <input class="opcionForm" type="text" [(ngModel)]="ram" name="ram" (input)="formatearRam()"
                             (keydown)="soloNumeros($event)" [class.input-error]="intentadoGuardar && !ram?.trim()">
-                        <span class="mensaje-error-campo" *ngIf="intentadoGuardar && !ram?.trim()">Campo requerido</span>
+                        <span class="mensaje-error-campo" *ngIf="intentadoGuardar && !ram?.trim()">Campo
+                            requerido</span>
                     </div>
                 </div>
 
@@ -141,19 +146,23 @@
                     <label>ALMACENAMIENTO<br></label>
                     <div class="input-group">
                         <input class="opcionForm" type="text" [(ngModel)]="almacenamiento" name="almacenamiento"
-                            (input)="formatearAlmacenamiento()" (keydown)="soloNumeros($event)" [class.input-error]="intentadoGuardar && !almacenamiento?.trim()">
-                        <span class="mensaje-error-campo" *ngIf="intentadoGuardar && !almacenamiento?.trim()">Campo requerido</span>
+                            (input)="formatearAlmacenamiento()" (keydown)="soloNumeros($event)"
+                            [class.input-error]="intentadoGuardar && !almacenamiento?.trim()">
+                        <span class="mensaje-error-campo" *ngIf="intentadoGuardar && !almacenamiento?.trim()">Campo
+                            requerido</span>
                     </div>
                 </div>
 
                 <div class="contenido-opcion">
                     <label>PROCESADOR<br></label>
                     <input class="opcionForm" type="text" [(ngModel)]="procesador" name="procesador"
-                        (input)="procesador = procesador.toUpperCase()" [class.input-error]="intentadoGuardar && !procesador?.trim()">
-                    <span class="mensaje-error-campo" *ngIf="intentadoGuardar && !procesador?.trim()">Campo requerido</span>
+                        (input)="procesador = procesador.toUpperCase()"
+                        [class.input-error]="intentadoGuardar && !procesador?.trim()">
+                    <span class="mensaje-error-campo" *ngIf="intentadoGuardar && !procesador?.trim()">Campo
+                        requerido</span>
                 </div>
 
-                    <div class="contenido-opcion">
+                <div class="contenido-opcion">
                     <label>FACTURA</label><br>
                     <input class="opcionForm" type="text" [(ngModel)]="facturaCompra" name="facturaCompra">
                 </div>
@@ -165,16 +174,17 @@
 
                 <div class="contenido-opcion">
                     <label>ESTADO<br></label>
-                    <select class="opcionForm select" [(ngModel)]="estado" name="estado" [class.input-error]="intentadoGuardar && !estado">
+                    <select class="opcionForm select" [(ngModel)]="estado" name="estado"
+                        [class.input-error]="intentadoGuardar && !estado">
                         <option value=""></option>
                         <option value="BUEN ESTADO"
-                            title="El equipo está funcionando correctamente, Es un equipo que todavía cumple su función de manera eficiente.">
+                            title="El equipo está funcionando correctamente, Es un equipo que todavía cumple su funcion de manera eficiente.">
                             BUEN ESTADO</option>
                         <option value="ESTADO REGULAR"
-                            title="El equipo muestra algunos signos de desgaste o mal uso, pero aún es funcional.">
+                            title="El equipo muestra algunos signos de desgaste o mal uso, pero aun es funcional.">
                             ESTADO REGULAR</option>
                         <option value="ESTADO DEFICIENTE"
-                            title="El equipo tiene daños visibles y/o problemas de funcionamiento que afectan su rendimiento.  Es posible que aún funcione, pero no de manera óptima.">
+                            title="El equipo tiene daños visibles y/o problemas de funcionamiento que afectan su rendimiento.  Es posible que aun funcione, pero no de manera optima.">
                             ESTADO DEFICIENTE</option>
                         <option value="INOPERATIVO"
                             title="El equipo ya no está operativo debido a fallas graves en el hardware.">INOPERATIVO
@@ -191,7 +201,7 @@
 
                 <div class="botones-registroeditar">
 
-                    <!-- Botón Registrar/Actualizar -->
+                    <!-- Boton Registrar/Actualizar -->
                     <div>
                         <input type="submit" id="checkboxInput" [value]="modoEdicion ? 'Actualizar' : 'Registrar'">
                         <label for="checkboxInput" class="bookmark">
@@ -199,7 +209,7 @@
                         </label>
                     </div>
 
-                    <!-- Botón Editar (solo si tiene permiso) -->
+                    <!-- Boton Editar (solo si tiene permiso) -->
                     <div *ngIf="puedeEditarRegistro && !modoEdicion" (click)="abrirModalBuscarDispositivo()">
                         <input id="checkboxInput2">
                         <label for="checkboxInput2" class="bookmark2">
@@ -207,7 +217,7 @@
                         </label>
                     </div>
 
-                    <!-- Botón Limpiar (se oculta en modo edición) -->
+                    <!-- Boton Limpiar (se oculta en modo edicion) -->
                     <div *ngIf="!puedeEditarRegistro || modoEdicion" (click)="limpiarFormularioEditar()">
                         <input id="checkboxInput3">
                         <label for="checkboxInput3" class="bookmark3">
@@ -363,13 +373,13 @@
 
 
 
-<!-- Modal para crear Versión de SO -->
+<!-- Modal para crear Version de SO -->
 <div class="modal" [class.show]="mostrarModalVersionSO" *ngIf="mostrarModalVersionSO">
     <div class="modal-contenido">
         <div class="modal-cabezera">
             <div class="titulo">
                 <h2>
-                    <mat-icon class="cargoicon">select_all</mat-icon> Nueva Versión de SO <br>
+                    <mat-icon class="cargoicon">select_all</mat-icon> Nueva Version de SO <br>
                     <strong *ngIf="soSeleccionado">{{ soSeleccionado.descripcion }}</strong>
                 </h2>
             </div>
@@ -377,7 +387,7 @@
 
         <div class="crear">
             <mat-form-field appearance="outline" class="full-width">
-                <mat-label>Nueva Versión</mat-label>
+                <mat-label>Nueva Version</mat-label>
                 <input matInput [(ngModel)]="nuevaVersionSODescripcion" [matAutocomplete]="autoVersion"
                     (input)="convertirMayusculas()" (input)="filtrarVersionesSo()"
                     placeholder="Ejemplo: Kitkat, Lollipop" autocomplete="off">
@@ -429,7 +439,7 @@
             </mat-form-field>
 
             <div class="filtro" [class.con-resultados]="resultadosBusquedaModal.length > 0">
-                <!-- Resultados de búsqueda -->
+                <!-- Resultados de busqueda -->
                 <div class="resultado-item-modal" *ngFor="let dispositivo of resultadosBusquedaModal"
                     (click)="seleccionarDispositivoDelModal(dispositivo)">
 
@@ -448,7 +458,7 @@
                         <small>{{ dispositivo.tipo.descripcion }} | {{ dispositivo.estado }}</small>
                     </div>
 
-                    <!-- Icono de selección -->
+                    <!-- Icono de seleccion -->
                     <mat-icon>touch_app</mat-icon>
                 </div>
             </div>

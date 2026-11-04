@@ -12,6 +12,7 @@ import { forkJoin } from 'rxjs';
 import { MatDialog } from '@angular/material/dialog';
 import { AsigDispositivoComponent } from '../../asignaciones/asig-dispositivo/asig-dispositivo.component';
 import { AreaLlamarDatos } from './../../../arquitectura/interface/LlamarDatos/AreaRespuesta.interface';
+import { OpcDispositivoVisualizarComponent } from '../../registro/opc-dispositivo-visualizar/opc-dispositivo-visualizar.component';
 
 
 @Component({
@@ -52,74 +53,74 @@ export class DispositivosComponent implements OnInit {
 
   cargarDispositivos(): void {
     this.consultarDispositivoService.listarDispositivos().subscribe({
-        next: (dispositivos) => {
-            const peticiones = dispositivos.map(dispositivo =>
-                this.consultarAsignacionesService.obtenerAsignacionActual(dispositivo.serial)
-            );
-            forkJoin(peticiones).subscribe({
-                next: (respuestas: any[]) => {
-                    console.log('Respuestas asignaciones:', respuestas); // ← Para depurar
-                    
-                    this.dispositivos = dispositivos.map((dispositivo, index) => {
-                        const asignacion = respuestas[index];
-                        console.log(`Dispositivo ${dispositivo.serial} - Asignacion:`, asignacion); // ← Para depurar
-                        
-                        if (asignacion && asignacion.activo === true) {
-                            dispositivo.asignado = true;
-                            
-                            // Verificar si tiene empleado asignado
-                            if (asignacion.empleadoNombre) {
-                                dispositivo.tipoAsignacion = 'empleado';
-                                dispositivo.asignadoA = `${asignacion.empleadoNombre} ${asignacion.empleadoApellido}`;
-                                dispositivo.asignadoCedula = asignacion.empleadoCedula;
-                                dispositivo.asignadoArea = asignacion.areaDescripcion || null;
-                                dispositivo.fechaAsignacion = asignacion.fechaAsignacion;
-                            } 
-                            // Verificar si tiene área asignada
-                            else if (asignacion.areaDescripcion) {
-                                dispositivo.tipoAsignacion = 'area';
-                                dispositivo.asignadoA = asignacion.areaDescripcion;
-                                dispositivo.fechaAsignacion = asignacion.fechaAsignacion;
-                            }
-                            
-                            // Guardar el ID correctamente (usar codigo, no consecutivo)
-                            dispositivo.asignacionId = asignacion.codigo || asignacion.consecutivo;
-                            
-                            // Guardar observaciones
-                            let obs = asignacion.observaciones || '';
-                            dispositivo.observacionesOriginal = obs.replace(/^ASIGNACION:\s*/, '');
-                            dispositivo.observaciones = asignacion.observaciones;
-                        } else {
-                            dispositivo.asignado = false;
-                            dispositivo.tipoAsignacion = null;
-                            dispositivo.asignadoA = null;
-                            dispositivo.asignadoCedula = null;
-                            dispositivo.asignadoArea = null;
-                            dispositivo.fechaAsignacion = null;
-                            dispositivo.observaciones = null;
-                            dispositivo.observacionesOriginal = null;
-                            dispositivo.asignacionId = null;
-                        }
-                        return dispositivo;
-                    });
-                    
-                    this.dispositivosFiltrados = [...this.dispositivos];
-                    this.actualizarPaginacion();
-                },
-                error: (err) => {
-                    console.error('Error al obtener asignaciones de dispositivos:', err);
-                    this.dispositivos = dispositivos;
-                    this.dispositivosFiltrados = [...this.dispositivos];
-                    this.actualizarPaginacion();
+      next: (dispositivos) => {
+        const peticiones = dispositivos.map(dispositivo =>
+          this.consultarAsignacionesService.obtenerAsignacionActual(dispositivo.serial)
+        );
+        forkJoin(peticiones).subscribe({
+          next: (respuestas: any[]) => {
+            console.log('Respuestas asignaciones:', respuestas); // ← Para depurar
+
+            this.dispositivos = dispositivos.map((dispositivo, index) => {
+              const asignacion = respuestas[index];
+              console.log(`Dispositivo ${dispositivo.serial} - Asignacion:`, asignacion); // ← Para depurar
+
+              if (asignacion && asignacion.activo === true) {
+                dispositivo.asignado = true;
+
+                // Verificar si tiene empleado asignado
+                if (asignacion.empleadoNombre) {
+                  dispositivo.tipoAsignacion = 'empleado';
+                  dispositivo.asignadoA = `${asignacion.empleadoNombre} ${asignacion.empleadoApellido}`;
+                  dispositivo.asignadoCedula = asignacion.empleadoCedula;
+                  dispositivo.asignadoArea = asignacion.areaDescripcion || null;
+                  dispositivo.fechaAsignacion = asignacion.fechaAsignacion;
                 }
+                // Verificar si tiene área asignada
+                else if (asignacion.areaDescripcion) {
+                  dispositivo.tipoAsignacion = 'area';
+                  dispositivo.asignadoA = asignacion.areaDescripcion;
+                  dispositivo.fechaAsignacion = asignacion.fechaAsignacion;
+                }
+
+                // Guardar el ID correctamente (usar codigo, no consecutivo)
+                dispositivo.asignacionId = asignacion.codigo || asignacion.consecutivo;
+
+                // Guardar observaciones
+                let obs = asignacion.observaciones || '';
+                dispositivo.observacionesOriginal = obs.replace(/^ASIGNACION:\s*/, '');
+                dispositivo.observaciones = asignacion.observaciones;
+              } else {
+                dispositivo.asignado = false;
+                dispositivo.tipoAsignacion = null;
+                dispositivo.asignadoA = null;
+                dispositivo.asignadoCedula = null;
+                dispositivo.asignadoArea = null;
+                dispositivo.fechaAsignacion = null;
+                dispositivo.observaciones = null;
+                dispositivo.observacionesOriginal = null;
+                dispositivo.asignacionId = null;
+              }
+              return dispositivo;
             });
-        },
-        error: (err) => {
-            console.error('Error al cargar dispositivos:', err);
-            this.notificacionSnackbarService.error('Error', 'No se pudieron cargar los dispositivos');
-        }
+
+            this.dispositivosFiltrados = [...this.dispositivos];
+            this.actualizarPaginacion();
+          },
+          error: (err) => {
+            console.error('Error al obtener asignaciones de dispositivos:', err);
+            this.dispositivos = dispositivos;
+            this.dispositivosFiltrados = [...this.dispositivos];
+            this.actualizarPaginacion();
+          }
+        });
+      },
+      error: (err) => {
+        console.error('Error al cargar dispositivos:', err);
+        this.notificacionSnackbarService.error('Error', 'No se pudieron cargar los dispositivos');
+      }
     });
-}
+  }
 
 
   // ========== FILTROS ==========
@@ -764,34 +765,59 @@ export class DispositivosComponent implements OnInit {
 
 
 
-  // MODAL ASIGNAR IMPRESORA
-  
-    abrirModalAsignacion(dispositivo: DispositivoMovilLlamarDatos): void {
-      const dialogRef = this.dialog.open(AsigDispositivoComponent, {
-        width: '900px',
-        data: { dispositivo, areas: this.areas }
-      });
-  
-      dialogRef.afterClosed().subscribe(result => {
-        if (result?.success) {
-          if (result.devuelta) {
-            // Si fue una devolución
-            this.notificacionSnackbarService.success('Devolucion Realizada', 'Movil devuelto correctamente');
-          } else {
-            // Si fue una asignación
-            this.registrarAsignacionesService.asignar(result.data).subscribe({
-              next: () => {
-                this.notificacionSnackbarService.success('Asignacion Realizada', 'Movil asignada correctamente');
-                this.cargarDispositivos();
-              },
-              error: (err) => {
-                this.notificacionSnackbarService.error('Error', err.error?.error || 'Error al asignar');
-              }
-            });
-          }
-          this.cargarDispositivos(); // Recargar lista
+  // MODAL ASIGNAR DISPOSITIVO ASIGNADO
+
+  abrirModalAsignacion(dispositivo: DispositivoMovilLlamarDatos): void {
+    const dialogRef = this.dialog.open(AsigDispositivoComponent, {
+      width: '900px',
+      data: { dispositivo, areas: this.areas }
+    });
+
+    dialogRef.afterClosed().subscribe(result => {
+      if (result?.success) {
+        if (result.devuelta) {
+          // Si fue una devolución
+          this.notificacionSnackbarService.success('Devolucion Realizada', 'Movil devuelto correctamente');
+        } else {
+          // Si fue una asignación
+          this.registrarAsignacionesService.asignar(result.data).subscribe({
+            next: () => {
+              this.notificacionSnackbarService.success('Asignacion Realizada', 'Movil asignada correctamente');
+              this.cargarDispositivos();
+            },
+            error: (err) => {
+              this.notificacionSnackbarService.error('Error', err.error?.error || 'Error al asignar');
+            }
+          });
         }
-      });
-  
-    }
+        this.cargarDispositivos(); // Recargar lista
+      }
+    });
+
+  }
+
+
+
+
+  // 2. Abre el modal de visualizacion
+
+  abrirEditarDispositivo(dispositivo: DispositivoMovilLlamarDatos): void {
+    const dialogRef = this.dialog.open(OpcDispositivoVisualizarComponent, {
+      width: '550px',
+      maxWidth: '550px',
+      maxHeight: '490px',
+      panelClass: 'modal-editar-equipo',
+      autoFocus: false,
+      data: {
+        dispositivo: dispositivo,
+        recargarTabla: this.cargarDispositivos.bind(this)  // <--- Le pasamos la funcion de cambios realizados
+      }
+    });
+
+    dialogRef.afterClosed().subscribe(result => {
+      if (result === 'guardado') {
+        this.cargarDispositivos();
+      }
+    });
+  }
 }
