@@ -28,7 +28,7 @@ import { PermisoModuloService } from '../../../arquitectura/servicio/autenticaci
 })
 export class OpcImpresoraComponent implements OnInit {
 
-  // ID catálogo IMPRESORA
+  // ID catalogo IMPRESORA
   private readonly CATALOGO_IMPRESORA_ID = 3;
 
   // LISTAS
@@ -37,7 +37,7 @@ export class OpcImpresoraComponent implements OnInit {
   modelos: ModeloLlamarDatos[] = [];
   imagenModeloSeleccionado: SafeResourceUrl = '';
 
-  // Variables para guardar la selección actual del usuario
+  // Variables para guardar la seleccion actual del usuario
   serial: string = '';
   plaqueta: string = '';
   facturaCompra: string = '';
@@ -54,6 +54,7 @@ export class OpcImpresoraComponent implements OnInit {
 
   // =========== VARIABLES DE ESTADO ==============
   enviando = false;
+  intentadoGuardar = false;
 
 
   // ========== VARIABLES PARA MODAL DE MARCA ==========
@@ -68,7 +69,7 @@ export class OpcImpresoraComponent implements OnInit {
   modelosFiltrados: ModeloLlamarDatos[] = [];
   todasLasModelo: ModeloLlamarDatos[] = [];
 
-  // ========== MODO EDICIÓN ==========
+  // ========== MODO EDICIoN ==========
   modoEdicion: boolean = false;
   serialOriginal: string = '';
   equipoSeleccionado: any = null;
@@ -88,25 +89,25 @@ export class OpcImpresoraComponent implements OnInit {
     private permisoModuloService: PermisoModuloService
   ) { }
 
-  
+
   // Propiedad computada para el permiso
   get puedeEditarRegistro(): boolean {
     return this.permisoModuloService.puede('registro', 'editar');
   }
 
-  // Determina si debe mostrar el botón Editar
+  // Determina si debe mostrar el boton Editar
   get mostrarBotonEditar(): boolean {
-    // SOLO si tiene permiso Y no está editando
+    // SOLO si tiene permiso Y no esta editando
     if (this.puedeEditarRegistro && !this.modoEdicion) {
       return true;
     }
     return false;
   }
 
-  // Determina si debe mostrar el botón Limpiar
+  // Determina si debe mostrar el boton Limpiar
   get mostrarBotonLimpiar(): boolean {
     // Muestra Limpiar en dos casos:
-    // 1. Está en modo edición (cualquier usuario)
+    // 1. Esta en modo edicion (cualquier usuario)
     // 2. No tiene permiso de editar (siempre)
     if (this.modoEdicion || !this.puedeEditarRegistro) {
       return true;
@@ -156,7 +157,7 @@ export class OpcImpresoraComponent implements OnInit {
 
   // Al cambiar marca, carga modelos correspondientes
   onMarcaChange(): void {
-    // Si seleccionó "NUEVA MARCA"
+    // Si selecciono "NUEVA MARCA"
     if (this.marcaSeleccionada === ('new' as any)) {
       this.abrirModalMarca();
       this.marcaSeleccionada = null;
@@ -180,7 +181,7 @@ export class OpcImpresoraComponent implements OnInit {
 
   // Cuando cambia el modelo, actualizar la imagen
   onModeloChange(): void {
-    // Si seleccionó "NUEVO MODELO"
+    // Si selecciono "NUEVO MODELO"
     if (this.modeloSeleccionado === ('new' as any)) {
       this.abrirModalModelo();
       this.modeloSeleccionado = null;
@@ -198,7 +199,7 @@ export class OpcImpresoraComponent implements OnInit {
 
 
 
-  // ========== MÉTODOS PARA MODAL DE MARCA ==========
+  // ========== MeTODOS PARA MODAL DE MARCA ==========
 
   // Abrir modal
   abrirModalMarca(): void {
@@ -297,7 +298,7 @@ export class OpcImpresoraComponent implements OnInit {
 
 
 
-  // ========== MÉTODOS PARA MODAL MODELO ==========
+  // ========== MeTODOS PARA MODAL MODELO ==========
 
   // Abrir modal
   abrirModalModelo(): void {
@@ -344,7 +345,7 @@ export class OpcImpresoraComponent implements OnInit {
 
     if (modeloSeleccionado) {
       this.notificacionSnackbarService.info('Modelo existente',
-        `El modelo "${modeloSeleccionado.descripcion}" ya existe. Se ha seleccionado automáticamente.`);
+        `El modelo "${modeloSeleccionado.descripcion}" ya existe. Se ha seleccionado automaticamente.`);
       this.modeloSeleccionado = modeloSeleccionado;
       this.cerrarModalModelo();
     }
@@ -406,14 +407,14 @@ export class OpcImpresoraComponent implements OnInit {
 
 
 
-  // Convertir texto a mayúsculas mientras escribe
+  // Convertir texto a mayusculas mientras escribe
   convertirMayusculas(): void {
 
     this.nuevaMarcaDescripcion = this.nuevaMarcaDescripcion.toUpperCase();
-    this.filtrarMarcas(); // Llamar al filtro después de convertir
+    this.filtrarMarcas(); // Llamar al filtro despues de convertir
 
     this.nuevaModeloDescripcion = this.nuevaModeloDescripcion.toUpperCase();
-    this.filtrarModelos(); // Llamar al filtro después de convertir
+    this.filtrarModelos(); // Llamar al filtro despues de convertir
   }
 
 
@@ -423,14 +424,15 @@ export class OpcImpresoraComponent implements OnInit {
 
   registrarImpresora(): void {
 
-    // Si está en modo edición, llamar a editarImpresora()
+    // Si esta en modo edicion, llamar a editarImpresora()
     if (this.modoEdicion) {
       this.editarImpresora();
       return;
     }
 
 
-    if (this.enviando) return; // Evitar envíos múltiples
+    if (this.enviando) return; // Evitar envios multiples
+    this.intentadoGuardar = true;
 
 
     // ===== VALIDACIONES DE CAMPOS OBLIGATORIOS =====
@@ -558,15 +560,22 @@ export class OpcImpresoraComponent implements OnInit {
     this.modelos = [];
     this.imagenModeloSeleccionado = '';
 
-    this.modoEdicion = false;  // ← Asegúrate que esta línea existe
-    this.serialOriginal = '';  // ← También resetear serialOriginal
+    this.modoEdicion = false;  // ← Asegurate que esta linea existe
+    this.serialOriginal = '';  // ← Tambien resetear serialOriginal
 
     // Recargar datos iniciales
     this.cargarDatosIniciales();
+
+    this.intentadoGuardar = false;
+    this.resultadosBusquedaModal = [];
+    if (this.timeoutBusquedaSerial) {
+      clearTimeout(this.timeoutBusquedaSerial);
+      this.timeoutBusquedaSerial = null;
+    }
   }
 
 
-  // ========== MÉTODOS PARA BUSCADOR ==========
+  // ========== MeTODOS PARA BUSCADOR ==========
 
   compararPorCodigo(obj1: any, obj2: any): boolean {
     if (!obj1 || !obj2) return obj1 === obj2;
@@ -655,6 +664,8 @@ export class OpcImpresoraComponent implements OnInit {
   editarImpresora(): void {
     if (this.enviando) return;
 
+    this.intentadoGuardar = true;
+
     // Validaciones
     if (!this.serial || !this.propiedad || !this.tipoSeleccionado || !this.marcaSeleccionada ||
       !this.modeloSeleccionado || !this.tipoRecarga || !this.estado) {
@@ -665,7 +676,7 @@ export class OpcImpresoraComponent implements OnInit {
     this.enviando = true;
 
     const plaquetaFinal = this.plaqueta?.toUpperCase() || 'NO TIENE';
-    const descripcionFinal = this.descripcion?.toUpperCase() || 'SIN DESCRIPCIÓN';
+    const descripcionFinal = this.descripcion?.toUpperCase() || 'SIN DESCRIPCIoN';
     const facturaFinal = this.facturaCompra?.toUpperCase() || 'NO TIENE';
     const fechaFinal = this.fechaCompra || null;
 
@@ -702,13 +713,13 @@ export class OpcImpresoraComponent implements OnInit {
   limpiarFormularioEditar(): void {
     this.limpiarFormulario();
 
-    // Mensaje de éxito al limpiar formulario
+    // Mensaje de exito al limpiar formulario
     this.notificacionSnackbarService.info('Formulario limpiado',
       'Todos los campos han sido restablecidos');
   }
 
 
-  // ========== MÉTODO PARA SANITIZAR IMÁGENES ==========
+  // ========== METODO PARA SANITIZAR IMAGENES ==========
   imagenImpresorasFiltradas(url: string | undefined): SafeResourceUrl {
     if (!url || url === '') {
       return '';
@@ -716,6 +727,85 @@ export class OpcImpresoraComponent implements OnInit {
     // Limpiar la URL de tokens si es necesario
     let urlLimpia = url.split('&token=')[0];
     return this.sanitizer.bypassSecurityTrustResourceUrl(urlLimpia);
+  }
+
+
+
+
+  // ========== SUGERENCIAS DE SERIAL ==========
+
+  private timeoutBusquedaSerial: any = null;
+
+  onSerialInput(event: Event): void {
+    const input = event.target as HTMLInputElement;
+    const valor = input.value || '';
+
+    this.serial = valor.toUpperCase();
+    input.value = this.serial;
+
+    if (this.timeoutBusquedaSerial) {
+      clearTimeout(this.timeoutBusquedaSerial);
+    }
+
+    this.timeoutBusquedaSerial = setTimeout(() => {
+      this.buscarCoincidenciasSerial();
+    }, 300);
+  }
+
+  buscarCoincidenciasSerial(): void {
+    const texto = this.serial?.trim() || '';
+
+    // Si estamos en edicion, no buscar
+    if (this.modoEdicion) {
+      this.resultadosBusquedaModal = [];
+      return;
+    }
+
+    if (texto.length < 2) {
+      this.resultadosBusquedaModal = [];
+      return;
+    }
+
+    this.impresoraService.buscarImpresoras(texto).subscribe({
+      next: (impresoras) => {
+        this.resultadosBusquedaModal = impresoras;
+      },
+      error: () => {
+        this.resultadosBusquedaModal = [];
+      }
+    });
+  }
+
+  get coincidenciasSerial(): any[] {
+    if (!this.serial || this.serial.length < 2) {
+      return [];
+    }
+
+    const texto = this.serial.toLowerCase().trim();
+
+    if (this.modoEdicion) {
+      return [];
+    }
+
+    return this.resultadosBusquedaModal
+      .filter(imp => (imp.serial || '').toLowerCase().includes(texto))
+      .slice(0, 5);
+  }
+
+  get serialExisteExacto(): boolean {
+    if (!this.serial || this.modoEdicion) return false;
+    const texto = this.serial.toLowerCase().trim();
+    if (!texto) return false;
+
+    return this.resultadosBusquedaModal.some(imp =>
+      (imp.serial || '').toLowerCase() === texto
+    );
+  }
+
+  esCoincidenciaExactaSerial(item: any): boolean {
+    if (!this.serial || this.modoEdicion) return false;
+    const texto = this.serial.toLowerCase().trim();
+    return (item.serial || '').toLowerCase() === texto;
   }
 
 }
