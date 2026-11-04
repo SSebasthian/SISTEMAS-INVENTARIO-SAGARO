@@ -13,8 +13,14 @@ import { A11yModule } from "@angular/cdk/a11y";
 import { forkJoin } from 'rxjs';
 import { MatDialog } from '@angular/material/dialog';
 import { OpcEquipoVisualizarComponent } from '../../registro/opc-equipo-visualizar/opc-equipo-visualizar.component';
+import { OpcDispositivoVisualizarComponent } from '../../registro/opc-dispositivo-visualizar/opc-dispositivo-visualizar.component';
+import { OpcImpresoraVisualizarComponent } from '../../registro/opc-impresora-visualizar/opc-impresora-visualizar.component';
 import { ConsultarEquipoService } from './../../../arquitectura/servicio/consulta/ConsultarEquipo.service';
+import { ConsultarImpresoraService } from '../../../arquitectura/servicio/consulta/ConsultarImpresora.service';
+import { ConsultarDispositivoService } from '../../../arquitectura/servicio/consulta/ConsultarDispositivo.service';
 import { EquipoDeComputoLlamarDatos } from './../../../arquitectura/interface/LlamarDatos/EquipoDeComputoRespuesta.interface';
+import { DispositivoMovilLlamarDatos } from './../../../arquitectura/interface/LlamarDatos/DispositivoMovil.interface';
+import { ImpresoraLlamarDatos } from './../../../arquitectura/interface/LlamarDatos/ImpresoraRespuesta.interface';
 
 
 
@@ -51,7 +57,9 @@ export class EmpleadosComponent implements OnInit {
     private consultarAsignacionesService: ConsultarAsignacionesService,
     private elementRef: ElementRef, //CERRAR FILTRO AL DAR CLIC AFUERA,
     private dialog: MatDialog,
-    private consultarEquipoService: ConsultarEquipoService
+    private consultarEquipoService: ConsultarEquipoService,
+    private consultarDispositivoService: ConsultarDispositivoService,
+    private consultarImpresoraService: ConsultarImpresoraService
   ) { }
 
   ngOnInit(): void {
@@ -639,6 +647,15 @@ export class EmpleadosComponent implements OnInit {
 
 
 
+
+  getPrimerSerialPorCatalogo(asignaciones: AsignacionPorEmpleado[], catalogoCodigo: number): string {
+    const filtradas = asignaciones.filter(a => a.catalogoCodigo === catalogoCodigo);
+    return filtradas.length > 0 ? filtradas[0].serialActivo : '';
+  }
+
+  
+
+  // ========== DETALLE EQUIPO ==========
   abrirModalDetalleEquipo(serial: string): void {
     this.consultarEquipoService.obtenerEquipo(serial).subscribe({
       next: (equipoCompleto: EquipoDeComputoLlamarDatos) => {
@@ -663,6 +680,54 @@ export class EmpleadosComponent implements OnInit {
     });
   }
 
+
+  // ========== DETALLE DISPOSITIVO ==========
+  abrirModalDetalleDispositivo(serial: string): void {
+    this.consultarDispositivoService.obtenerDispositivo(serial).subscribe({
+      next: (dispositivoCompleto: DispositivoMovilLlamarDatos) => {
+        dispositivoCompleto.asignado = true;
+        this.dialog.open(OpcDispositivoVisualizarComponent, {
+          width: '550px',
+          maxWidth: '550px',
+          maxHeight: '490px',
+          panelClass: 'modal-editar-equipo',
+          autoFocus: false,
+          data: {
+            dispositivo: dispositivoCompleto,
+            recargarTabla: () => { }   // no recargamos la tabla de empleados
+          }
+        });
+      },
+      error: (err) => {
+        console.error('Error al cargar dispositivo:', err);
+        this.notificacionSnackbarService.error('Error', 'No se pudo cargar la informacion del dispositivo');
+      }
+    });
+  }
+
+  // ========== DETALLE IMPRESORA ==========
+  abrirModalDetalleImpresora(serial: string): void {
+    this.consultarImpresoraService.obtenerImpresora(serial).subscribe({
+      next: (impresoraCompleta: ImpresoraLlamarDatos) => {
+        impresoraCompleta.asignado = true;
+        this.dialog.open(OpcImpresoraVisualizarComponent, {
+          width: '550px',
+          maxWidth: '550px',
+          maxHeight: '490px',
+          panelClass: 'modal-editar-equipo',
+          autoFocus: false,
+          data: {
+            impresora: impresoraCompleta,
+            recargarTabla: () => { }
+          }
+        });
+      },
+      error: (err) => {
+        console.error('Error al cargar impresora:', err);
+        this.notificacionSnackbarService.error('Error', 'No se pudo cargar la informacion de la impresora');
+      }
+    });
+  }
 
 }
 

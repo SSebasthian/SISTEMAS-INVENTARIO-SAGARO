@@ -137,29 +137,23 @@
 
                                 <!-- Icono de Equipos (catalogoCodigo = 1) -->
                                 <div *ngIf="contarPorCatalogo(asignaciones, 1) > 0" class="tooltip-container">
-
-
-                                    <div *ngIf="contarPorCatalogo(asignaciones, 1) > 0" class="tooltip-container">
-                                        <!-- AGREGA EL (click) AQUÍ -->
-                                        <mat-icon class="icono-asignacion equipo" style="cursor: pointer;"
-                                            (click)="abrirModalDetalleEquipo(asignaciones[0].serialActivo)">
-                                            desktop_mac
-                                        </mat-icon>
-
-
-
-                                        <div class="tooltip-modern"
-                                            *ngFor="let item of getTooltipItems(asignaciones, 1)">
-                                            <span class="tooltip-marca">{{ item.marca }}</span>
-                                            <br><span class="tooltip-modelo">{{ item.modelo }}</span>
-                                            <br><span class="tooltip-serial">{{ item.serial }}</span>
-                                        </div>
+                                    <mat-icon class="icono-asignacion equipo" style="cursor: pointer;"
+                                        (click)="abrirModalDetalleEquipo(getPrimerSerialPorCatalogo(asignaciones, 1))">
+                                        desktop_mac
+                                    </mat-icon>
+                                    <div class="tooltip-modern" *ngFor="let item of getTooltipItems(asignaciones, 1)">
+                                        <span class="tooltip-marca">{{ item.marca }}</span>
+                                        <br><span class="tooltip-modelo">{{ item.modelo }}</span>
+                                        <br><span class="tooltip-serial">{{ item.serial }}</span>
                                     </div>
                                 </div>
 
                                 <!-- Icono de Moviles (catalogoCodigo = 2) -->
                                 <div *ngIf="contarPorCatalogo(asignaciones, 2) > 0" class="tooltip-container">
-                                    <mat-icon class="icono-asignacion movil">smartphone</mat-icon>
+                                    <mat-icon class="icono-asignacion movil" style="cursor: pointer;"
+                                        (click)="abrirModalDetalleDispositivo(getPrimerSerialPorCatalogo(asignaciones, 2))">
+                                        smartphone
+                                    </mat-icon>
                                     <div class="tooltip-modern" *ngFor="let item of getTooltipItems(asignaciones, 2)">
                                         <span class="tooltip-marca">{{ item.marca }}</span>
                                         <br><span class="tooltip-modelo">{{ item.modelo }}</span>
@@ -169,7 +163,10 @@
 
                                 <!-- Icono de Impresoras (catalogoCodigo = 3) -->
                                 <div *ngIf="contarPorCatalogo(asignaciones, 3) > 0" class="tooltip-container">
-                                    <mat-icon class="icono-asignacion impresora">print</mat-icon>
+                                    <mat-icon class="icono-asignacion impresora" style="cursor: pointer;"
+                                        (click)="abrirModalDetalleImpresora(getPrimerSerialPorCatalogo(asignaciones, 3))">
+                                        print
+                                    </mat-icon>
                                     <div class="tooltip-modern" *ngFor="let item of getTooltipItems(asignaciones, 3)">
                                         <span class="tooltip-marca">{{ item.marca }}</span>
                                         <br><span class="tooltip-modelo">{{ item.modelo }}</span>
@@ -185,6 +182,7 @@
                             </ng-template>
                         </ng-container>
                     </td>
+
 
                 <tr *ngIf="empleadosFiltrados.length === 0">
                     <td colspan="8" class="sin-datos">
@@ -205,7 +203,7 @@
         </table>
     </div>
 
-    <!-- Paginación -->
+    <!-- Paginacion -->
     <div class="paginacion-container" *ngIf="empleadosFiltrados.length > 0">
         <div class="info-paginacion">
             Mostrando {{ (paginaActual - 1) * registrosPorPagina + 1 }} -
@@ -234,7 +232,7 @@
                 </button>
 
                 <span class="pagina-info">
-                    Página {{ paginaActual }} de {{ totalPaginas }}
+                    Pagina {{ paginaActual }} de {{ totalPaginas }}
                 </span>
 
                 <button class="btn-paginacion" (click)="paginaSiguiente()" [disabled]="paginaActual === totalPaginas">
