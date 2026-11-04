@@ -20,6 +20,7 @@ import { DispositivoMovilRegistro } from './../../../arquitectura/interface/Regi
 import { DispositivoMovilLlamarDatos } from '../../../arquitectura/interface/LlamarDatos/DispositivoMovil.interface';
 
 import { PermisoModuloService } from '../../../arquitectura/servicio/autenticacion/permiso-modulo.service';
+import { ConsultarAsignacionesService } from '../../../arquitectura/servicio/consulta/ConsultarAsignaciones.service';
 
 
 
@@ -97,13 +98,15 @@ export class OpcDispositivoComponent implements OnInit {
   resultadosBusquedaModal: DispositivoMovilLlamarDatos[] = [];
   buscandoModal: boolean = false;
 
+  dispositivoEnUso: boolean = false;
 
   constructor(
     private registroCatalogoService: RegistroCatalogoService,
     private sanitizer: DomSanitizer,
     private notificacionSnackbarService: NotificacionSnackbarService,
     private registroDispositivoService: RegistroDispositivoService,
-    private permisoModuloService: PermisoModuloService
+    private permisoModuloService: PermisoModuloService,
+    private consultarAsignacionesService: ConsultarAsignacionesService
   ) { }
 
 
@@ -619,6 +622,15 @@ export class OpcDispositivoComponent implements OnInit {
 
   registrarDispositivo(): void {
 
+    // Bloqueo si intenta inactivar un dispositivo en uso
+    if (this.estado === 'INOPERATIVO' && this.dispositivoEnUso) {
+      this.notificacionSnackbarService.error(
+        'Accion bloqueada',
+        'El dispositivo esta en uso. No debe ser inactivado.'
+      );
+      return;
+    }
+
     // Si esta en modo edicion, llamar a editarDispositivo()
     if (this.modoEdicion) {
       this.editarDispositivo();
@@ -834,6 +846,7 @@ export class OpcDispositivoComponent implements OnInit {
 
     // Resetear modo edicion
     this.modoEdicion = false;
+    this.dispositivoEnUso = false;
     this.serialOriginal = '';
 
 
@@ -896,6 +909,19 @@ export class OpcDispositivoComponent implements OnInit {
     this.modoEdicion = true;
     this.serialOriginal = dispositivo.serial;
 
+
+    // --- VALIDACION CON LA BASE DE DATOS ---
+    this.consultarAsignacionesService.verificarSiEquipoEstaEnUso(dispositivo.serial).subscribe({
+      next: (respuesta: any) => {
+        this.dispositivoEnUso = respuesta?.asignado === true;
+      },
+      error: (err) => {
+        console.error('Error al verificar si esta en uso', err);
+        this.dispositivoEnUso = false;
+      }
+    });
+
+
     this.serial = dispositivo.serial;
     this.plaqueta = dispositivo.plaqueta || 'NO TIENE';
     this.facturaCompra = dispositivo.facturaCompra || 'NO TIENE';
@@ -949,6 +975,17 @@ export class OpcDispositivoComponent implements OnInit {
 
   // ========== EDITAR DISPOSITIVO ==========
   editarDispositivo(): void {
+
+    // Bloqueo si intenta inactivar un dispositivo en uso
+    if (this.estado === 'INOPERATIVO' && this.dispositivoEnUso) {
+      this.notificacionSnackbarService.error(
+        'Accion bloqueada',
+        'El dispositivo esta en uso. No debe ser inactivado.'
+      );
+      return;
+    }
+
+
     if (this.enviando) return;
     this.intentadoGuardar = true;
 
@@ -1020,6 +1057,14 @@ export class OpcDispositivoComponent implements OnInit {
     return this.sanitizer.bypassSecurityTrustResourceUrl(urlLimpia);
   }
 
+  onEstadoChange(): void {
+    if (this.estado === 'INOPERATIVO' && this.dispositivoEnUso) {
+      this.notificacionSnackbarService.warning(
+        'Dispositivo en uso',
+        'No se puede inactivar porque esta en uso.'
+      );
+    }
+  }
 
 
 

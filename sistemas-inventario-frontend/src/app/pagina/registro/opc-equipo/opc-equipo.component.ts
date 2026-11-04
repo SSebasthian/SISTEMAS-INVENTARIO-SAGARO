@@ -102,6 +102,7 @@ export class OpcEquipoComponent implements OnInit {
   buscandoModal: boolean = false;
 
   equipoEnUso: boolean = false;
+  
 
 
   constructor(
@@ -250,7 +251,7 @@ export class OpcEquipoComponent implements OnInit {
 
 
 
-  // ========== MÉTODOS PARA MODAL DE MARCA ==========
+  // ========== MeTODOS PARA MODAL DE MARCA ==========
 
   // Abrir modal
   abrirModalMarca(): void {
@@ -350,7 +351,7 @@ export class OpcEquipoComponent implements OnInit {
 
 
 
-  // ========== MÉTODOS PARA MODAL DE MODELO  ==========
+  // ========== MeTODOS PARA MODAL DE MODELO  ==========
 
   // Abrir modal
   abrirModalModelo(): void {
@@ -459,7 +460,7 @@ export class OpcEquipoComponent implements OnInit {
 
 
 
-  // ========== MÉTODOS PARA MODAL DE VERSION SO ==========
+  // ========== MeTODOS PARA MODAL DE VERSION SO ==========
 
   // Abrir modal
   abrirModalVersionSO(): void {
@@ -639,13 +640,13 @@ export class OpcEquipoComponent implements OnInit {
   convertirMayusculas(): void {
 
     this.nuevaMarcaDescripcion = this.nuevaMarcaDescripcion.toUpperCase();
-    this.filtrarMarcas(); // Llamar al filtro después de convertir
+    this.filtrarMarcas(); // Llamar al filtro despues de convertir
 
     this.nuevaModeloDescripcion = this.nuevaModeloDescripcion.toUpperCase();
-    this.filtrarModelos(); // Llamar al filtro después de convertir
+    this.filtrarModelos(); // Llamar al filtro despues de convertir
 
     this.nuevaVersionSODescripcion = this.nuevaVersionSODescripcion.toUpperCase();
-    this.filtrarVersionesSo(); // Llamar al filtro después de convertir
+    this.filtrarVersionesSo(); // Llamar al filtro despues de convertir
   }
 
 
@@ -881,7 +882,7 @@ export class OpcEquipoComponent implements OnInit {
 
 
 
-  // ========== MÉTODOS PARA BUSCADOR ==========
+  // ========== METODOS PARA BUSCADOR ==========
 
   compararPorCodigo(obj1: any, obj2: any): boolean {
     if (!obj1 || !obj2) return obj1 === obj2;
@@ -1064,12 +1065,12 @@ export class OpcEquipoComponent implements OnInit {
   limpiarFormularioEditar(): void {
     this.limpiarFormulario();
 
-    // Mensaje de éxito al limpiar formulario
+    // Mensaje de exito al limpiar formulario
     this.notificacionSnackbarService.info('Formulario limpiado',
       'Todos los campos han sido restablecidos');
   }
 
-  // ========== MÉTODO PARA SANITIZAR IMaGENES ==========
+  // ========== METODO PARA SANITIZAR IMaGENES ==========
   imagenEquiposFiltrados(url: string | undefined): SafeResourceUrl {
     if (!url || url === '') {
       return '';

@@ -18,6 +18,7 @@ import { ImpresoraRegistro } from './../../../arquitectura/interface/Registro/Im
 import { ImpresoraLlamarDatos } from '../../../arquitectura/interface/LlamarDatos/ImpresoraRespuesta.interface';
 
 import { PermisoModuloService } from '../../../arquitectura/servicio/autenticacion/permiso-modulo.service';
+import { ConsultarAsignacionesService } from '../../../arquitectura/servicio/consulta/ConsultarAsignaciones.service';
 
 
 @Component({
@@ -81,12 +82,15 @@ export class OpcImpresoraComponent implements OnInit {
   buscandoModal: boolean = false;
 
 
+  impresoraEnUso: boolean = false;
+
   constructor(
     private registroCatalogoService: RegistroCatalogoService,
     private sanitizer: DomSanitizer,
     private notificacionSnackbarService: NotificacionSnackbarService,
     private impresoraService: ImpresoraService,
-    private permisoModuloService: PermisoModuloService
+    private permisoModuloService: PermisoModuloService,
+    private consultarAsignacionesService: ConsultarAsignacionesService
   ) { }
 
 
@@ -424,6 +428,16 @@ export class OpcImpresoraComponent implements OnInit {
 
   registrarImpresora(): void {
 
+
+    // Bloqueo si intenta inactivar un dispositivo en uso
+    if (this.estado === 'INOPERATIVO' && this.impresoraEnUso) {
+      this.notificacionSnackbarService.error(
+        'Accion bloqueada',
+        'El dispositivo esta en uso. No debe ser inactivado.'
+      );
+      return;
+    }
+
     // Si esta en modo edicion, llamar a editarImpresora()
     if (this.modoEdicion) {
       this.editarImpresora();
@@ -561,6 +575,7 @@ export class OpcImpresoraComponent implements OnInit {
     this.imagenModeloSeleccionado = '';
 
     this.modoEdicion = false;  // ← Asegurate que esta linea existe
+    this.impresoraEnUso = false;  
     this.serialOriginal = '';  // ← Tambien resetear serialOriginal
 
     // Recargar datos iniciales
@@ -621,6 +636,17 @@ export class OpcImpresoraComponent implements OnInit {
     this.modoEdicion = true;
     this.serialOriginal = impresora.serial;
 
+    // --- VALIDACION CON LA BASE DE DATOS ---
+    this.consultarAsignacionesService.verificarSiEquipoEstaEnUso(impresora.serial).subscribe({
+      next: (respuesta: any) => {
+        this.impresoraEnUso = respuesta?.asignado === true;
+      },
+      error: (err) => {
+        console.error('Error al verificar si esta en uso', err);
+        this.impresoraEnUso = false;
+      }
+    });
+
     this.serial = impresora.serial;
     this.propiedad = impresora.propiedad;
     this.plaqueta = impresora.plaqueta || 'NO TIENE';
@@ -662,6 +688,17 @@ export class OpcImpresoraComponent implements OnInit {
 
   // ========== EDITAR IMPRESORA ==========
   editarImpresora(): void {
+
+    // Bloqueo si intenta inactivar un dispositivo en uso
+    if (this.estado === 'INOPERATIVO' && this.impresoraEnUso) {
+      this.notificacionSnackbarService.error(
+        'Accion bloqueada',
+        'La impresora esta en uso. No debe ser inactivada.'
+      );
+      return;
+    }
+
+
     if (this.enviando) return;
 
     this.intentadoGuardar = true;
@@ -727,6 +764,15 @@ export class OpcImpresoraComponent implements OnInit {
     // Limpiar la URL de tokens si es necesario
     let urlLimpia = url.split('&token=')[0];
     return this.sanitizer.bypassSecurityTrustResourceUrl(urlLimpia);
+  }
+
+  onEstadoChange(): void {
+    if (this.estado === 'INOPERATIVO' && this.impresoraEnUso) {
+      this.notificacionSnackbarService.warning(
+        'Impresora en uso',
+        'No se puede inactivar porque esta en uso.'
+      );
+    }
   }
 
 

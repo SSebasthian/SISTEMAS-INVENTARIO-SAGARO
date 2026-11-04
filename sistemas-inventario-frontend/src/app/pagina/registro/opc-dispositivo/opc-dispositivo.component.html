@@ -174,23 +174,30 @@
 
                 <div class="contenido-opcion">
                     <label>ESTADO<br></label>
-                    <select class="opcionForm select" [(ngModel)]="estado" name="estado"
+                    <select class="opcionForm select" [(ngModel)]="estado" name="estado" (change)="onEstadoChange()"
+                        [style.border-color]="(estado === 'INOPERATIVO' && dispositivoEnUso) ? '#d32f2f' : '#ddd'"
                         [class.input-error]="intentadoGuardar && !estado">
                         <option value=""></option>
                         <option value="BUEN ESTADO"
-                            title="El equipo está funcionando correctamente, Es un equipo que todavía cumple su funcion de manera eficiente.">
+                            title="El equipo esta funcionando correctamente, Es un equipo que todavía cumple su funcion de manera eficiente.">
                             BUEN ESTADO</option>
                         <option value="ESTADO REGULAR"
-                            title="El equipo muestra algunos signos de desgaste o mal uso, pero aun es funcional.">
+                            title="El dispositivo muestra algunos signos de desgaste o mal uso, pero aun es funcional.">
                             ESTADO REGULAR</option>
                         <option value="ESTADO DEFICIENTE"
-                            title="El equipo tiene daños visibles y/o problemas de funcionamiento que afectan su rendimiento.  Es posible que aun funcione, pero no de manera optima.">
+                            title="El dispositivo tiene daños visibles y/o problemas de funcionamiento que afectan su rendimiento.  Es posible que aun funcione, pero no de manera optima.">
                             ESTADO DEFICIENTE</option>
                         <option value="INOPERATIVO"
-                            title="El equipo ya no está operativo debido a fallas graves en el hardware.">INOPERATIVO
+                            title="El dispositivo ya no esta operativo debido a fallas graves en el hardware.">
+                            INOPERATIVO
                         </option>
                     </select>
                     <span class="mensaje-error-campo" *ngIf="intentadoGuardar && !estado">Campo requerido</span>
+
+                    <!-- Mensaje de advertencia usando la nueva variable -->
+                    <span id="mensaje-advertencia" *ngIf="estado === 'INOPERATIVO' && dispositivoEnUso">
+                        * No se puede inactivar porque esta en uso.
+                    </span>
                 </div>
 
                 <div class="contenido-opcion textarea">
@@ -307,7 +314,7 @@
                     </mat-option>
                     <!-- Mensaje cuando no hay coincidencias -->
                     <mat-option *ngIf="marcasFiltradas.length === 0 && nuevaMarcaDescripcion" disabled>
-                        No hay marcas coincidentes. Se creará una nueva.
+                        No hay marcas coincidentes. Se creara una nueva.
                     </mat-option>
                 </mat-autocomplete>
 
