@@ -44,7 +44,7 @@ export class OpcDispositivoVisualizarComponent implements OnInit {
   enviando = false;
   puedeEditar = false;
 
-  // Catálogos
+  // Catalogos
   tipos: any[] = [];
   marcas: any[] = [];
   modelos: any[] = [];
@@ -228,7 +228,7 @@ export class OpcDispositivoVisualizarComponent implements OnInit {
       } else {
         this.notificacionSnackbarService.warning(
           'Dispositivo en uso',
-          'No se puede inactivar porque está en uso.'
+          'No se puede inactivar porque esta en uso.'
         );
       }
     } else {

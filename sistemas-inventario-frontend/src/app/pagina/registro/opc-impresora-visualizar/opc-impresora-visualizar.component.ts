@@ -108,6 +108,7 @@ export class OpcImpresoraVisualizarComponent implements OnInit {
           // Refresca la tabla del listado (sin cerrar el modal)
           if (this.data?.recargarTabla) this.data.recargarTabla();
         },
+        
         error: (err: any) => {
           const mensaje = err.error?.message || 'Error al actualizar la impresora';
           this.notificacionSnackbarService.error('Error', mensaje);
@@ -138,7 +139,7 @@ export class OpcImpresoraVisualizarComponent implements OnInit {
       } else {
         this.notificacionSnackbarService.warning(
           'Impresora en uso',
-          'No se puede inactivar porque está en uso.'
+          'No se puede inactivar porque esta en uso.'
         );
       }
     } else {

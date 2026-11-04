@@ -251,37 +251,44 @@
                         <div class="icon-asignacion">
                             <div class="tooltip-asignacion-container">
 
-                                <!-- Asignado a Empleado -->
-                                <mat-icon *ngIf="impresora.asignado && impresora.tipoAsignacion === 'empleado'"
-                                    class="icono-asignado" (click)="abrirModalAsignacion(impresora)">person</mat-icon>
-                                <div *ngIf="impresora.asignado && impresora.tipoAsignacion === 'empleado'"
-                                    class="tooltip-asignacion-content">
+
+                                <!-- ICONO DE ASIGNACION - SI EL EQUIPO ES INOPERATIVO -->
+                                <mat-icon *ngIf="impresora.estado === 'INOPERATIVO'" class="icono-inoperativo"
+                                    style="color: #d32f2f; cursor: not-allowed;">
+                                    block
+                                </mat-icon>
+                                <div *ngIf="impresora.estado === 'INOPERATIVO'" class="tooltip-asignacion-content">
                                     <div class="tooltip-header">
-                                        <span>{{ impresora.asignadoArea }}</span>
+                                        <span>IMPRESORA INOPERATIVA</span>
                                         <hr>
-                                        {{ impresora.asignadoA }}
+                                        <span>NO SE PUEDE ASIGNAR</span>
                                     </div>
                                 </div>
 
-                                <!-- Asignado a Area -->
-                                <mat-icon *ngIf="impresora.asignado && impresora.tipoAsignacion === 'area'"
-                                    class="icono-area" (click)="abrirModalAsignacion(impresora)">pin_drop</mat-icon>
-                                <div *ngIf="impresora.asignado && impresora.tipoAsignacion === 'area'"
-                                    class="tooltip-asignacion-content tooltip-area-content">
-                                    <div class="tooltip-header">
-                                        {{ impresora.asignadoA }}
-                                    </div>
-                                </div>
 
-                                <!-- Disponible (no asignado) -->
-                                <mat-icon *ngIf="!impresora.asignado" class="icono-disponible"
-                                    (click)="abrirModalAsignacion(impresora)">person_outline</mat-icon>
-                                <div *ngIf="!impresora.asignado" class="tooltip-asignacion-content tooltip-disponible">
-                                    <div class="tooltip-header">
-                                        <a>DISPONIBLE</a>
+                                <!-- ICONO DE ASIGNACION - SI ESTA ASIGNADO Y NO ES INOPERATIVO -->
+                                <ng-container *ngIf="impresora.estado !== 'INOPERATIVO' && impresora.asignado">
+                                    <mat-icon class="icono-asignado"
+                                        (click)="abrirModalAsignacion(impresora)">person</mat-icon>
+                                    <div class="tooltip-asignacion-content">
+                                        <div class="tooltip-header">
+                                            <span>{{ impresora.asignadoArea }}</span>
+                                            <hr>
+                                            <span>{{ impresora.asignadoA }}</span>
+                                        </div>
                                     </div>
-                                </div>
+                                </ng-container>
 
+                                <!-- ICONO DE ASIGNACION - SI ESTA DISPONIBLE Y NO ES INOPERATIVO -->
+                                <ng-container *ngIf="impresora.estado !== 'INOPERATIVO' && !impresora.asignado">
+                                    <mat-icon class="icono-disponible"
+                                        (click)="abrirModalAsignacion(impresora)">person_outline</mat-icon>
+                                    <div class="tooltip-asignacion-content tooltip-disponible">
+                                        <div class="tooltip-header">
+                                            <a>DISPONIBLE</a>
+                                        </div>
+                                    </div>
+                                </ng-container>
                             </div>
                         </div>
                     </td>
@@ -334,7 +341,7 @@
                 </button>
 
                 <span class="pagina-info">
-                    Página {{ paginaActual }} de {{ totalPaginas }}
+                    Pagina {{ paginaActual }} de {{ totalPaginas }}
                 </span>
 
                 <button class="btn-paginacion" (click)="paginaSiguiente()" [disabled]="paginaActual === totalPaginas">

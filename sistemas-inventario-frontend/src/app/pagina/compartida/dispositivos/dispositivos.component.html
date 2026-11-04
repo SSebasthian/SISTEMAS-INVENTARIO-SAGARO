@@ -264,7 +264,7 @@
 
                     <td class="imei">
                         <div class="imei-info">
-                            <!-- IMEI 1: si es "NO TIENE" o está vacío -->
+                            <!-- IMEI 1: si es "NO TIENE" o esta vacio -->
                             <ng-container *ngIf="dispositivo.imei1 && dispositivo.imei1 !== 'NO TIENE'; else noImei1">
                                 <span class="imei-principal">{{ dispositivo.imei1 }}</span>
                             </ng-container>
@@ -272,7 +272,7 @@
                                 <span class="imei-no-tiene">NO TIENE</span>
                             </ng-template>
 
-                            <!-- IMEI 2: solo se muestra si existe, no es "NO TIENE" y no está vacío -->
+                            <!-- IMEI 2: solo se muestra si existe, no es "NO TIENE" y no esta vacio -->
                             <span class="imei-secundario"
                                 *ngIf="dispositivo.imei2 && dispositivo.imei2 !== 'NO TIENE' && dispositivo.imei2 !== ''">
                                 {{ dispositivo.imei2 }}
@@ -318,24 +318,44 @@
                         <div class="icon-asignacion">
                             <div class="tooltip-asignacion-container">
 
-                                <!-- ICONO DE ASIGNACION -->
-                                <mat-icon *ngIf="dispositivo.asignado" class="icono-asignado"
-                                    (click)="abrirModalAsignacion(dispositivo)">person</mat-icon>
-                                <div *ngIf="dispositivo.asignado" class="tooltip-asignacion-content">
+
+                                <!-- ICONO DE ASIGNACION - SI EL EQUIPO ES INOPERATIVO -->
+                                <mat-icon *ngIf="dispositivo.estado === 'INOPERATIVO'" class="icono-inoperativo"
+                                    style="color: #d32f2f; cursor: not-allowed;">
+                                    block
+                                </mat-icon>
+                                <div *ngIf="dispositivo.estado === 'INOPERATIVO'" class="tooltip-asignacion-content">
                                     <div class="tooltip-header">
-                                        <span>{{ dispositivo.asignadoArea }}</span>
+                                        <span>DISPOSITIVO INOPERATIVO</span>
                                         <hr>
-                                        <span>{{ dispositivo.asignadoA }}</span>
+                                        <span>NO SE PUEDE ASIGNAR</span>
                                     </div>
                                 </div>
-                                <mat-icon *ngIf="!dispositivo.asignado" class="icono-disponible"
-                                    (click)="abrirModalAsignacion(dispositivo)">person_outline</mat-icon>
-                                <div *ngIf="!dispositivo.asignado"
-                                    class="tooltip-asignacion-content tooltip-disponible">
-                                    <div class="tooltip-header">
-                                        <a>DISPONIBLE</a>
+
+
+                                <!-- ICONO DE ASIGNACION - SI ESTA ASIGNADO Y NO ES INOPERATIVO -->
+                                <ng-container *ngIf="dispositivo.estado !== 'INOPERATIVO' && dispositivo.asignado">
+                                    <mat-icon class="icono-asignado"
+                                        (click)="abrirModalAsignacion(dispositivo)">person</mat-icon>
+                                    <div class="tooltip-asignacion-content">
+                                        <div class="tooltip-header">
+                                            <span>{{ dispositivo.asignadoArea }}</span>
+                                            <hr>
+                                            <span>{{ dispositivo.asignadoA }}</span>
+                                        </div>
                                     </div>
-                                </div>
+                                </ng-container>
+
+                                <!-- ICONO DE ASIGNACION - SI ESTA DISPONIBLE Y NO ES INOPERATIVO -->
+                                <ng-container *ngIf="dispositivo.estado !== 'INOPERATIVO' && !dispositivo.asignado">
+                                    <mat-icon class="icono-disponible"
+                                        (click)="abrirModalAsignacion(dispositivo)">person_outline</mat-icon>
+                                    <div class="tooltip-asignacion-content tooltip-disponible">
+                                        <div class="tooltip-header">
+                                            <a>DISPONIBLE</a>
+                                        </div>
+                                    </div>
+                                </ng-container>
                             </div>
                         </div>
                     </td>
@@ -389,7 +409,7 @@
                 </button>
 
                 <span class="pagina-info">
-                    Página {{ paginaActual }} de {{ totalPaginas }}
+                    Pagina {{ paginaActual }} de {{ totalPaginas }}
                 </span>
 
                 <button class="btn-paginacion" (click)="paginaSiguiente()" [disabled]="paginaActual === totalPaginas">

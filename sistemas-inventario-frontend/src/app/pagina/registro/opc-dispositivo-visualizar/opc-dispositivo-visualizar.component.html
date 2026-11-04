@@ -188,7 +188,7 @@
 
                 <span id="mensaje-advertencia"
                     *ngIf="modoEdicion && dispositivoEdit.estado === 'INOPERATIVO' && dispositivo.asignado">
-                    * No se puede inactivar porque está en uso.
+                    * No se puede inactivar porque esta en uso.
                 </span>
             </div>
 
@@ -208,7 +208,7 @@
                     </label>
                 </div>
 
-                <!-- Editar (solo si puede y no está editando) -->
+                <!-- Editar (solo si puede y no esta editando) -->
                 <div *ngIf="puedeEditar && !modoEdicion" (click)="activarEdicion()">
                     <input id="checkboxInput2">
                     <label for="checkboxInput2" class="bookmark2">
@@ -216,7 +216,7 @@
                     </label>
                 </div>
 
-                <!-- Guardar (solo si está editando) -->
+                <!-- Guardar (solo si esta editando) -->
                 <div *ngIf="modoEdicion" (click)="guardarCambios()"
                     [style.pointer-events]="(dispositivoEdit.estado === 'INOPERATIVO' && dispositivo.asignado) ? 'none' : 'auto'"
                     [style.opacity]="(dispositivoEdit.estado === 'INOPERATIVO' && dispositivo.asignado) ? '0.5' : '1'">

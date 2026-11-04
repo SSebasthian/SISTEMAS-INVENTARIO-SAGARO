@@ -768,6 +768,15 @@ export class DispositivosComponent implements OnInit {
   // MODAL ASIGNAR DISPOSITIVO ASIGNADO
 
   abrirModalAsignacion(dispositivo: DispositivoMovilLlamarDatos): void {
+    // 🔒 No permitir asignar si está inoperativo
+    if (dispositivo.estado === 'INOPERATIVO') {
+      this.notificacionSnackbarService.warning(
+        'No asignable',
+        'El dispositivo está inoperativo y no se puede asignar.'
+      );
+      return;
+    }
+
     const dialogRef = this.dialog.open(AsigDispositivoComponent, {
       width: '900px',
       data: { dispositivo, areas: this.areas }
@@ -776,10 +785,8 @@ export class DispositivosComponent implements OnInit {
     dialogRef.afterClosed().subscribe(result => {
       if (result?.success) {
         if (result.devuelta) {
-          // Si fue una devolución
           this.notificacionSnackbarService.success('Devolucion Realizada', 'Movil devuelto correctamente');
         } else {
-          // Si fue una asignación
           this.registrarAsignacionesService.asignar(result.data).subscribe({
             next: () => {
               this.notificacionSnackbarService.success('Asignacion Realizada', 'Movil asignada correctamente');
@@ -790,10 +797,9 @@ export class DispositivosComponent implements OnInit {
             }
           });
         }
-        this.cargarDispositivos(); // Recargar lista
+        this.cargarDispositivos();
       }
     });
-
   }
 
 
