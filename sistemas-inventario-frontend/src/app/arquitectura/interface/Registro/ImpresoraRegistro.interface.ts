@@ -6,6 +6,7 @@ export interface ImpresoraRegistro{
     facturaCompra: string;
     fechaCompra: string | null;
     estado: string;
+    activo: boolean;
     descripcion: string;
     
     // Relaciones ManyToOne con catalogos

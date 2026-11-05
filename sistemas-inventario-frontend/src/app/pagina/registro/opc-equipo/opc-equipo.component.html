@@ -26,10 +26,12 @@
           </span>
         </div>
 
+
         <div class="contenido-opcion">
           <label>SERIAL:<br></label>
           <input class="opcionForm" type="text" [(ngModel)]="serial" name="serial" (input)="onSerialInput($event)"
-            [disabled]="modoEdicion" [class.input-error]="intentadoGuardar && !serial?.trim()" autocomplete="off">
+            (keydown)="bloquearEspacios($event)" [disabled]="modoEdicion"
+            [class.input-error]="intentadoGuardar && !serial?.trim()" autocomplete="off">
           <span class="mensaje-error-campo" *ngIf="intentadoGuardar && !serial?.trim()">
             Campo requerido
           </span>
@@ -286,8 +288,9 @@
       <div class="sug-tarjeta" *ngFor="let item of coincidenciasSerial"
         [class.sug-tarjeta-alerta]="esCoincidenciaExactaSerial(item)">
         <div class="sug-info">
-          <strong class="sug-cuerpo">{{ item.serial }}</strong> 
-          <span class="sug-dominio"> - <strong>{{item.tipo?.descripcion}} </strong>  - {{ item.marca?.descripcion }} {{ item.modelo?.descripcion }}</span>
+          <strong class="sug-cuerpo">{{ item.serial }}</strong>
+          <span class="sug-dominio"> - <strong>{{item.tipo?.descripcion}} </strong> - {{ item.marca?.descripcion }} {{
+            item.modelo?.descripcion }}</span>
           <span class="sug-estado" [class.sug-activo]="item.activo" [class.sug-inactivo]="!item.activo">
             ● {{ item.activo ? 'Activo' : 'Inactivo' }}
           </span>
@@ -334,7 +337,7 @@
           </mat-option>
           <!-- Mensaje cuando no hay coincidencias -->
           <mat-option *ngIf="marcasFiltradas.length === 0 && nuevaMarcaDescripcion" disabled>
-            No hay marcas coincidentes. Se creará una nueva.
+            No hay marcas coincidentes. Se creara una nueva.
           </mat-option>
         </mat-autocomplete>
       </mat-form-field>
@@ -457,13 +460,13 @@
     <div class="buscar-contenido">
       <mat-form-field appearance="outline" class="full-width">
         <mat-label>Buscar Equipo</mat-label>
-        <input matInput [(ngModel)]="busquedaEquipoModal" (input)="buscarEquiposEnModal()"
-          placeholder="Ingrese serial, marca o modelo" autocomplete="off">
+        <input class="inputbuscar" matInput [(ngModel)]="busquedaEquipoModal" (input)="buscarEquiposEnModal()"
+          (keydown)="bloquearEspacios($event)" placeholder="Ingrese serial, marca o modelo" autocomplete="off">
         <mat-icon matSuffix>devices</mat-icon>
       </mat-form-field>
 
       <div class="filtro" [class.con-resultados]="resultadosBusquedaModal.length > 0">
-        <!-- Resultados de búsqueda -->
+        <!-- Resultados de busqueda -->
         <div class="resultado-item-modal" *ngFor="let equipo of resultadosBusquedaModal"
           (click)="seleccionarEquipoDelModal(equipo)">
 
@@ -482,7 +485,12 @@
           </div>
 
           <!-- Icono de seleccion -->
-          <mat-icon>touch_app</mat-icon>
+          <div class="resultado-estado-modal">
+            <span class="estado-badge" [class.estado-activo]="equipo.activo" [class.estado-inactivo]="!equipo.activo">
+              {{ equipo .activo ? 'Activo' : 'Inactivo' }}
+            </span>
+            <mat-icon>touch_app</mat-icon>
+          </div>
         </div>
       </div>
 

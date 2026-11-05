@@ -458,7 +458,8 @@
           <ng-container *ngIf="tipoSeleccionado?.nombre === 'LINEATELEFONICA'">numero</ng-container>
           <ng-container *ngIf="tipoSeleccionado?.nombre === 'PLATAFORMA'">usuario o plataforma</ng-container>
         </mat-label>
-        <input matInput [(ngModel)]="filtroBusquedaModal" placeholder="Ingrese al menos 2 caracteres">
+        <input matInput class="inputbuscar" [(ngModel)]="filtroBusquedaModal" (input)="onFiltroBusquedaInput($event)"
+          placeholder="Ingrese al menos 2 caracteres">
         <mat-icon matSuffix>
           <ng-container *ngIf="tipoSeleccionado?.nombre === 'CORREO'">email</ng-container>
           <ng-container *ngIf="tipoSeleccionado?.nombre === 'LINEATELEFONICA'">phone</ng-container>
@@ -489,28 +490,33 @@
               <span class="operador"> ( {{ item.recursoTipo?.nombre || '' }} - {{ item.operador }} )</span>
             </div>
 
+
             <!-- Detalles PLATAFORMAS -->
             <div class="resultado-plataforma" *ngIf="tipoSeleccionado?.nombre === 'PLATAFORMA'">
               <div class="plataforma-info">
                 <span class="plataforma-nombre">{{ item.plataforma?.descripcion || 'Sin plataforma' }}</span>
-                <span class="usuario"> - {{ item.usuario }}</span><br>
+                <br>
+                <!-- USUARIO -->
+                <div class="resultado-estado">
+                  <span class="usuario">{{ item.usuario }}</span>
+                </div>
+
                 <span class="plataforma-rol" *ngIf="item.plataformaRol">
-                  ({{ item.plataformaRol.rol }} {{ item.plataformaRol.descripcion }})
+                  ROL {{ item.plataformaRol.rol }} {{ item.plataformaRol.descripcion }}
                 </span>
               </div>
             </div>
 
-            <!-- Estado -->
-            <div class="resultado-estado">
-              <span class="estado">Estado:</span>
-              <span class="estado-badge" [class.activo]="item.activo" [class.inactivo]="!item.activo">
-                {{ item.activo ? 'ACTIVO' : 'INACTIVO' }}
-              </span>
-            </div>
+
           </div>
 
           <!-- Accion tactil -->
-          <mat-icon class="resultado-accion">touch_app</mat-icon>
+          <div class="resultado-estado-modal">
+            <span class="estado-badge" [class.estado-activo]="item.activo" [class.estado-inactivo]="!item.activo">
+              {{ item.activo ? 'Activo' : 'Inactivo' }}
+            </span>
+            <mat-icon>touch_app</mat-icon>
+          </div>
         </div>
       </div>
 

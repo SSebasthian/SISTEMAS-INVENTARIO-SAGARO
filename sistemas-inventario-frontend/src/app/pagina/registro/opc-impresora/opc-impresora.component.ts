@@ -47,6 +47,7 @@ export class OpcImpresoraComponent implements OnInit {
   estado: string = '';
   propiedad: string = '';
   tipoRecarga: string = '';
+  activo: boolean = true;
 
   // SELECCIONES
   tipoSeleccionado: TipoLlamarDatos | null = null;
@@ -520,6 +521,7 @@ export class OpcImpresoraComponent implements OnInit {
       tipoRecarga: this.tipoRecarga,
       facturaCompra: facturaFinal,
       fechaCompra: fechaFinal,
+      activo: this.estado !== 'INOPERATIVO',  // solo INOPERATIVO → false
       estado: this.estado,
       descripcion: descripcionFinal,
       tipo: { codigo: this.tipoSeleccionado.codigo },
@@ -554,6 +556,13 @@ export class OpcImpresoraComponent implements OnInit {
     });
   }
 
+
+  bloquearEspacios(event: KeyboardEvent): void {
+    if (event.key === ' ' || event.code === 'Space') {
+      event.preventDefault();
+    }
+  }
+
   // ========== LIMPIAR FORMULARIO ==========
 
   limpiarFormulario(): void {
@@ -565,6 +574,7 @@ export class OpcImpresoraComponent implements OnInit {
     this.fechaCompra = '';
     this.descripcion = '';
     this.estado = '';
+    this.activo = true;
 
     this.tipoSeleccionado = null;
     this.marcaSeleccionada = null;
@@ -575,7 +585,7 @@ export class OpcImpresoraComponent implements OnInit {
     this.imagenModeloSeleccionado = '';
 
     this.modoEdicion = false;  // ← Asegurate que esta linea existe
-    this.impresoraEnUso = false;  
+    this.impresoraEnUso = false;
     this.serialOriginal = '';  // ← Tambien resetear serialOriginal
 
     // Recargar datos iniciales
@@ -655,6 +665,7 @@ export class OpcImpresoraComponent implements OnInit {
     this.fechaCompra = impresora.fechaCompra || '';
     this.descripcion = impresora.descripcion || '';
     this.estado = impresora.estado;
+    this.activo = impresora.estado !== 'INOPERATIVO';
 
     // Cargar selecciones
     this.tipoSeleccionado = impresora.tipo;
@@ -684,6 +695,28 @@ export class OpcImpresoraComponent implements OnInit {
 
     this.notificacionSnackbarService.success('Impresora cargada', `Editando: ${impresora.serial}`);
     this.cerrarModalBuscarImpresora();
+  }
+
+
+  onBusquedaImpresoraInput(event: Event): void {
+    const input = event.target as HTMLInputElement;
+    const valorOriginal = input.value || '';
+
+    // Convertir a mayusculas
+    const valorMayus = valorOriginal.toUpperCase();
+
+    // Mantener el cursor si cambió
+    if (valorOriginal !== valorMayus) {
+      const pos = input.selectionStart ?? 0;
+      input.value = valorMayus;
+      input.setSelectionRange(pos, pos);
+    }
+
+    // Actualizar el modelo
+    this.busquedaImpresoraModal = valorMayus;
+
+    // Ejecutar busqueda
+    this.buscarImpresorasEnModal();
   }
 
   // ========== EDITAR IMPRESORA ==========
@@ -725,6 +758,7 @@ export class OpcImpresoraComponent implements OnInit {
       facturaCompra: facturaFinal,
       fechaCompra: fechaFinal,
       estado: this.estado,
+      activo: this.estado !== 'INOPERATIVO',  // solo INOPERATIVO → false
       descripcion: descripcionFinal,
       tipo: { codigo: this.tipoSeleccionado.codigo },
       marca: { codigo: this.marcaSeleccionada.codigo },
@@ -767,6 +801,9 @@ export class OpcImpresoraComponent implements OnInit {
   }
 
   onEstadoChange(): void {
+    // Sincronizar activo con el estado
+    this.activo = this.estado !== 'INOPERATIVO';
+
     if (this.estado === 'INOPERATIVO' && this.impresoraEnUso) {
       this.notificacionSnackbarService.warning(
         'Impresora en uso',

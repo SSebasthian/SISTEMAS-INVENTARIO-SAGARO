@@ -56,6 +56,7 @@ export class OpcDispositivoComponent implements OnInit {
   imei1: string = '';
   imei2: string = '';
   procesador: string = '';
+  activo: boolean = true;
 
 
   // SELECCIONES
@@ -99,6 +100,8 @@ export class OpcDispositivoComponent implements OnInit {
   buscandoModal: boolean = false;
 
   dispositivoEnUso: boolean = false;
+  tamanoPulgadasReal: number | null = null;
+
 
   constructor(
     private registroCatalogoService: RegistroCatalogoService,
@@ -598,6 +601,28 @@ export class OpcDispositivoComponent implements OnInit {
     }
   }
 
+  formatearPulgadas(): void {
+    const numeros = this.pulgadas.replace(/[^0-9]/g, '');
+
+    if (numeros && numeros !== '') {
+      this.tamanoPulgadasReal = parseInt(numeros);
+      this.pulgadas = `${numeros}"`;   // 👈 símbolo de pulgadas
+    } else {
+      this.tamanoPulgadasReal = null;
+      this.pulgadas = '';
+    }
+  }
+
+
+  formatearIMEI(campo: 'imei1' | 'imei2'): void {
+    if (campo === 'imei1') {
+      const soloNumeros = this.imei1.replace(/\D/g, '').slice(0, 15);
+      this.imei1 = soloNumeros;
+    } else {
+      const soloNumeros = this.imei2.replace(/\D/g, '').slice(0, 15);
+      this.imei2 = soloNumeros;
+    }
+  }
 
 
   // Convertir texto a mayusculas mientras escribe
@@ -769,7 +794,7 @@ export class OpcDispositivoComponent implements OnInit {
       plaqueta: plaquetaFinal,
       facturaCompra: facturaFinal,
       fechaCompra: fechaFinal,
-      activo: true,
+      activo: this.estado !== 'INOPERATIVO',   // SOLO INOPERATIVO → false
       descripcion: descripcionFinal,
       estado: this.estado,
       pulgadas: pulgadasFinal,
@@ -826,12 +851,14 @@ export class OpcDispositivoComponent implements OnInit {
     this.fechaCompra = '';
     this.descripcion = '';
     this.pulgadas = '';
+    this.tamanoPulgadasReal = null;
     this.imei1 = '';
     this.imei2 = '';
     this.procesador = '';
     this.ram = '';
     this.almacenamiento = '';
     this.estado = '';
+    this.activo = true;
     this.tamanoAlmacenamientoReal = null;
     this.tipoSeleccionado = null;
     this.marcaSeleccionada = null;
@@ -861,6 +888,33 @@ export class OpcDispositivoComponent implements OnInit {
     }
   }
 
+
+  bloquearEspacios(event: KeyboardEvent): void {
+    if (event.key === ' ' || event.code === 'Space') {
+      event.preventDefault();
+    }
+  }
+
+  onBusquedaDispositivoInput(event: Event): void {
+    const input = event.target as HTMLInputElement;
+    const valorOriginal = input.value || '';
+
+    // Convertir a mayusculas
+    const valorMayus = valorOriginal.toUpperCase();
+
+    // Mantener el cursor si cambio
+    if (valorOriginal !== valorMayus) {
+      const pos = input.selectionStart ?? 0;
+      input.value = valorMayus;
+      input.setSelectionRange(pos, pos);
+    }
+
+    // Actualizar el modelo
+    this.busquedaDispositivoModal = valorMayus;
+
+    // Ejecutar busqueda
+    this.buscarDispositivosEnModal();
+  }
 
 
   // ========== MÉTODOS PARA BUSCADOR ==========
@@ -934,6 +988,7 @@ export class OpcDispositivoComponent implements OnInit {
     this.imei1 = dispositivo.imei1;
     this.imei2 = dispositivo.imei2 || 'NO TIENE';
     this.procesador = dispositivo.procesador;
+    this.activo = dispositivo.estado !== 'INOPERATIVO';
 
     // Cargar selecciones
     this.tipoSeleccionado = dispositivo.tipo;
@@ -1012,7 +1067,7 @@ export class OpcDispositivoComponent implements OnInit {
       plaqueta: plaquetaFinal,
       facturaCompra: facturaFinal,
       fechaCompra: this.fechaCompra || null,
-      activo: true,
+      activo: this.estado !== 'INOPERATIVO',   // SOLO INOPERATIVO → false
       descripcion: descripcionFinal,
       estado: this.estado,
       pulgadas: pulgadasFinal,
@@ -1058,6 +1113,9 @@ export class OpcDispositivoComponent implements OnInit {
   }
 
   onEstadoChange(): void {
+    // Sincronizar activo con el estado
+    this.activo = this.estado !== 'INOPERATIVO';
+
     if (this.estado === 'INOPERATIVO' && this.dispositivoEnUso) {
       this.notificacionSnackbarService.warning(
         'Dispositivo en uso',

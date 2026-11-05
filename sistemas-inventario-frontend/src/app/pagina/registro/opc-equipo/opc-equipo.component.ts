@@ -57,6 +57,7 @@ export class OpcEquipoComponent implements OnInit {
   tipoDisco: string = '';
   procesador: string = '';
   bits: number | null = null;
+  activo: boolean = true;
 
 
   tipoSeleccionado: TipoLlamarDatos | null = null;
@@ -102,7 +103,7 @@ export class OpcEquipoComponent implements OnInit {
   buscandoModal: boolean = false;
 
   equipoEnUso: boolean = false;
-  
+
 
 
   constructor(
@@ -596,6 +597,14 @@ export class OpcEquipoComponent implements OnInit {
     }
   }
 
+  // Bloquear la tecla espacio
+  bloquearEspacios(event: KeyboardEvent): void {
+    if (event.key === ' ' || event.code === 'Space') {
+      event.preventDefault();
+    }
+  }
+  
+
 
   // ================== TAMAÑO DISCO (para servidor) ==========================
 
@@ -809,7 +818,7 @@ export class OpcEquipoComponent implements OnInit {
       plaqueta: plaquetaFinal,
       facturaCompra: facturaFinal,
       fechaCompra: fechaFinal,
-      activo: true,
+      activo: this.estado !== 'INOPERATIVO',   // SOLO INOPERATIVO → false
       descripcion: descripcionFinal,
       estado: this.estado,
       ram: this.ram,
@@ -847,6 +856,7 @@ export class OpcEquipoComponent implements OnInit {
     this.fechaCompra = '';
     this.descripcion = '';
     this.estado = '';
+    this.activo = true;
     this.procesador = '';
     this.ram = '';
     this.tipoRam = '';
@@ -952,6 +962,7 @@ export class OpcEquipoComponent implements OnInit {
     this.disco = equipo.disco;
     this.tipoDisco = equipo.tipoDisco;
     this.bits = equipo.bits;
+    this.activo = equipo.estado !== 'INOPERATIVO';
 
     // Cargar selecciones (los objetos completos)
     this.tipoSeleccionado = equipo.tipo;
@@ -1029,7 +1040,7 @@ export class OpcEquipoComponent implements OnInit {
       plaqueta: this.plaqueta || 'NO TIENE',
       facturaCompra: this.facturaCompra || 'NO TIENE',
       fechaCompra: this.fechaCompra || null,
-      activo: true,
+      activo: this.estado !== 'INOPERATIVO',   // SOLO INOPERATIVO → false
       descripcion: this.descripcion || 'SIN DESCRIPCION',
       estado: this.estado,
       ram: this.ram,
@@ -1082,6 +1093,9 @@ export class OpcEquipoComponent implements OnInit {
 
 
   onEstadoChange(): void {
+    // Sincronizar activo con el estado seleccionado
+    this.activo = this.estado !== 'INOPERATIVO';
+
     if (this.estado === 'INOPERATIVO' && this.equipoEnUso) {
       this.notificacionSnackbarService.warning(
         'Equipo en uso',

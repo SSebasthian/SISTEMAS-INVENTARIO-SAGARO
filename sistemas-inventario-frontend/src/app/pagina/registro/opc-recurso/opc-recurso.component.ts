@@ -664,6 +664,25 @@ export class OpcRecursoComponent {
   }
 
 
+  onFiltroBusquedaInput(event: Event): void {
+    const input = event.target as HTMLInputElement;
+    const valorOriginal = input.value || '';
+
+    //Convertir a mayusculas
+    const valorMayus = valorOriginal.toUpperCase();
+
+    // Si cambio, actualizar el DOM y mantener el cursor
+    if (valorOriginal !== valorMayus) {
+      const pos = input.selectionStart ?? 0;
+      input.value = valorMayus;
+      input.setSelectionRange(pos, pos);
+    }
+
+    // Actualizar el modelo
+    this.filtroBusquedaModal = valorMayus;
+
+  }
+
 
 
   // ============ CORREOS ============
@@ -902,7 +921,7 @@ export class OpcRecursoComponent {
 
     const texto = this.recurso.usuario.toLowerCase().trim();
 
-    // 2. Si ya seleccionó plataforma, buscar solo en esa plataforma
+    // 2. Si ya selecciono plataforma, buscar solo en esa plataforma
     if (this.recurso.plataformaCodigo) {
       return this.registrosActivos
         .filter(item =>

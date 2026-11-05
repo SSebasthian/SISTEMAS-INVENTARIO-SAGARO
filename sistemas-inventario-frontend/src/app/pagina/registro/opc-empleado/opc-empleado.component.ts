@@ -38,7 +38,8 @@ export class OpcEmpleadoComponent implements OnInit {
     apellido: '',
     fechaIngreso: '',
     areaCodigo: 0,
-    cargoCodigo: 0
+    cargoCodigo: 0,
+    activo: true
   };
 
   // ========== VARIABLES DE ESTADO ==========
@@ -80,7 +81,7 @@ export class OpcEmpleadoComponent implements OnInit {
     return this.permisoModuloService.puede('registro', 'editar');
   }
 
-  // Determina si debe mostrar el botón Editar
+  // Determina si debe mostrar el boton Editar
   get mostrarBotonEditar(): boolean {
     // SOLO si tiene permiso Y no esta editando
     if (this.puedeEditarRegistro && !this.modoEdicion) {
@@ -89,10 +90,10 @@ export class OpcEmpleadoComponent implements OnInit {
     return false;
   }
 
-  // Determina si debe mostrar el botón Limpiar
+  // Determina si debe mostrar el boton Limpiar
   get mostrarBotonLimpiar(): boolean {
     // Muestra Limpiar en dos casos:
-    // 1. Esta en modo edición (cualquier usuario)
+    // 1. Esta en modo edicion (cualquier usuario)
     // 2. No tiene permiso de editar (siempre)
     if (this.modoEdicion || !this.puedeEditarRegistro) {
       return true;
@@ -128,7 +129,7 @@ export class OpcEmpleadoComponent implements OnInit {
   onAreaChange(event: any): void {
     const valorSeleccionado = event.target.value;
 
-    // Si seleccionó la opción de crear nueva area (valor 'new' como string)
+    // Si selecciono la opcion de crear nueva area (valor 'new' como string)
     if (valorSeleccionado === 'new') {
       this.abrirModalArea();
       // Restaurar el valor anterior del select a 0 (numero)
@@ -172,7 +173,7 @@ export class OpcEmpleadoComponent implements OnInit {
   onCargoChange(event: any): void {
     const valorSeleccionado = event.target.value;
 
-    // Si seleccionó la opción de crear nuevo cargo
+    // Si selecciono la opcion de crear nuevo cargo
     if (valorSeleccionado === 'new') {
       this.abrirModalCargo();
       // Restaurar el valor anterior del select a 0
@@ -183,6 +184,28 @@ export class OpcEmpleadoComponent implements OnInit {
     // Convertir a numero
     this.empleado.cargoCodigo = Number(valorSeleccionado);
   }
+
+  onBusquedaEmpleadoInput(event: Event): void {
+    const input = event.target as HTMLInputElement;
+    const valorOriginal = input.value || '';
+
+    // Convertir a mayusculas
+    const valorMayus = valorOriginal.toUpperCase();
+
+    // Si cambio, actualizar el DOM manteniendo el cursor
+    if (valorOriginal !== valorMayus) {
+      const pos = input.selectionStart ?? 0;
+      input.value = valorMayus;
+      input.setSelectionRange(pos, pos);
+    }
+
+    // Actualizar el modelo
+    this.busquedaCedulaModal = valorMayus;
+
+    // Ejecutar la busqueda
+    this.buscarEmpleadosEnModal();
+  }
+
 
   registrar(): void {
     if (this.enviando) return;
@@ -227,11 +250,12 @@ export class OpcEmpleadoComponent implements OnInit {
       apellido: '',
       fechaIngreso: '',
       areaCodigo: 0,
-      cargoCodigo: 0
+      cargoCodigo: 0,
+      activo: true
     };
     // Limpiar listas
     this.cargos = [];
-    // Resetear modo edición
+    // Resetear modo edicion
     this.modoEdicion = false;
     this.cedulaOriginal = '';
     // Limpiar variables de busqueda
@@ -244,7 +268,7 @@ export class OpcEmpleadoComponent implements OnInit {
 
   }
 
-  // ========== MÉTODOS PARA CREAR aREA ==========
+  // ========== METODOS PARA CREAR aREA ==========
   abrirModalArea(): void {
     this.mostrarModalArea = true;
     this.nuevaAreaDescripcion = '';
@@ -294,7 +318,7 @@ export class OpcEmpleadoComponent implements OnInit {
 
   crearArea(): void {
     if (!this.nuevaAreaDescripcion.trim()) {
-      this.notificacionSnackbarService.warning('Campo requerido', 'Ingrese la descripción del area');
+      this.notificacionSnackbarService.warning('Campo requerido', 'Ingrese la descripcion del area');
       return;
     }
 
@@ -337,7 +361,7 @@ export class OpcEmpleadoComponent implements OnInit {
 
 
 
-  // ========== MÉTODOS PARA CREAR CARGO ==========
+  // ========== METODOS PARA CREAR CARGO ==========
   abrirModalCargo(): void {
     if (!this.empleado.areaCodigo || this.empleado.areaCodigo === 0) {
       this.notificacionSnackbarService.warning('area requerida', 'Primero debe seleccionar un area');
@@ -358,7 +382,7 @@ export class OpcEmpleadoComponent implements OnInit {
 
   asignarCargoSeleccionado(): void {
     if (!this.cargoSeleccionadoId) {
-      this.notificacionSnackbarService.warning('Selección requerida', 'Debe seleccionar un cargo');
+      this.notificacionSnackbarService.warning('Seleccion requerida', 'Debe seleccionar un cargo');
       return;
     }
 
@@ -432,6 +456,7 @@ export class OpcEmpleadoComponent implements OnInit {
         this.empleado.fechaIngreso = empleado.fechaIngreso;
         this.empleado.areaCodigo = empleado.area?.codigo || 0;
         this.empleado.cargoCodigo = empleado.cargo?.codigo || 0;
+        this.empleado.activo = empleado.activo;
 
         // Cargar cargos del area seleccionada
         if (this.empleado.areaCodigo && this.empleado.areaCodigo !== 0) {
@@ -443,7 +468,7 @@ export class OpcEmpleadoComponent implements OnInit {
           });
         }
 
-        this.notificacionSnackbarService.info('Modo edición', `Editando: ${empleado.nombre} ${empleado.apellido}`);
+        this.notificacionSnackbarService.info('Modo edicion', `Editando: ${empleado.nombre} ${empleado.apellido}`);
       },
       error: (error) => {
         this.notificacionSnackbarService.error('Error', 'No se pudo cargar el empleado');
@@ -535,6 +560,7 @@ export class OpcEmpleadoComponent implements OnInit {
     this.empleado.fechaIngreso = empleado.fechaIngreso;
     this.empleado.areaCodigo = empleado.area?.codigo || 0;
     this.empleado.cargoCodigo = empleado.cargo?.codigo || 0;
+    this.empleado.activo = empleado.activo;
     this.cargos = [];
 
     // Cargar cargos del area seleccionada
@@ -574,7 +600,7 @@ export class OpcEmpleadoComponent implements OnInit {
     //Quitar todo lo que no sea numero
     const soloNumeros = input.value.replace(/\D/g, '');
 
-    // Actualizar el modelo y el input (por si escribió letras)
+    // Actualizar el modelo y el input (por si escribio letras)
     this.empleado.cedula = soloNumeros;
     input.value = soloNumeros;
 

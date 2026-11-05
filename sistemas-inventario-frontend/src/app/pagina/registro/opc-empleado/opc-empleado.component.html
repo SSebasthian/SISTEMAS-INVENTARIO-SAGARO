@@ -72,11 +72,13 @@
           </span>
         </p>
 
+
         <p class="checkbox-wrapper-10">
           <label>ESTADO</label>
-          <!-- Checkbox deshabilitado y siempre marcado (el backend asigna activo=true) -->
-          <input type="checkbox" id="cb5" class="tgl tgl-flip" checked disabled>
-          <label for="cb5" data-tg-on="ACTIVO" data-tg-off="INACTIVO" class="tgl-btn"></label>
+          <input type="checkbox" id="cb5" class="tgl tgl-flip" [(ngModel)]="empleado.activo" name="activo"
+            [disabled]="!modoEdicion">
+          <label for="cb5" data-tg-on="ACTIVO" data-tg-off="INACTIVO" class="tgl-btn">
+          </label>
         </p>
       </div>
 
@@ -243,7 +245,7 @@
 
 
 
-<!-- Modal para buscar cédula -->
+<!-- Modal para buscar cedula -->
 <div class="modal" [class.show]="mostrarModalBuscarCedula" *ngIf="mostrarModalBuscarCedula">
   <div class="modal-contenido">
     <div class="modal-cabezera">
@@ -258,12 +260,12 @@
     <div class="buscar-contenido">
       <mat-form-field appearance="outline" class="full-width">
         <mat-label>Buscar Empleado</mat-label>
-        <input matInput [(ngModel)]="busquedaCedulaModal" (input)="buscarEmpleadosEnModal()"
+        <input matInput class="inputbuscar" [(ngModel)]="busquedaCedulaModal" (input)="onBusquedaEmpleadoInput($event)"
           placeholder="Ingrese cedula, nombre o apellido" autocomplete="off">
         <mat-icon matSuffix>badge</mat-icon>
       </mat-form-field>
 
-      <!-- Resultados de búsqueda -->
+      <!-- Resultados de busqueda -->
       <div class="resultados-modal" *ngIf="resultadosBusquedaModal.length > 0">
         <div class="resultado-item-modal" *ngFor="let empleado of resultadosBusquedaModal"
           (click)="seleccionarEmpleadoDelModal( empleado)">
@@ -272,7 +274,14 @@
             <span>{{ empleado.nombre }} {{ empleado.apellido }}</span><br>
             <small>{{ empleado.area.descripcion }} - {{ empleado.cargo.descripcion }}</small>
           </div>
-          <mat-icon>touch_app</mat-icon>
+          <div class="resultado-estado-modal">
+            <span class="estado-badge" [class.estado-activo]="empleado.activo"
+              [class.estado-inactivo]="!empleado.activo">
+              {{ empleado.activo ? 'Activo' : 'Inactivo' }}
+            </span>
+            <mat-icon>touch_app</mat-icon>
+          </div>
+
         </div>
       </div>
 

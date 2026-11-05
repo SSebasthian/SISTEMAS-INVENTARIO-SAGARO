@@ -531,6 +531,43 @@
 }
 
 
+.resultado-estado-modal {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+    flex-shrink: 0;
+    margin-right: -10px;   
+}
+
+
+
+/* Badge de estado */
+.estado-badge {
+    display: inline-block;
+    padding: 2px 8px;
+    font-size: 10.5px;
+    font-weight: 700;
+    border-radius: 5px;
+    letter-spacing: 0.3px;
+    white-space: nowrap;
+}
+
+.estado-activo {
+    color: #2e7d32;
+    background: #e8f5e9;
+    border: 1px solid #a5d6a7;
+}
+
+.estado-inactivo {
+    color: #c62828;
+    background: #ffebee;
+    border: 1px solid #ef9a9a;
+}
+
+
+
 /* ========== SIN RESULTADOS ========== */
 .sin-resultados {
     display: flex;

@@ -37,7 +37,7 @@
                     <label>SERIAL:<br></label>
                     <input class="opcionForm" type="text" [(ngModel)]="serial" name="serial" [disabled]="modoEdicion"
                         (input)="onSerialInput($event)" autocomplete="off"
-                        [class.input-error]="intentadoGuardar && !serial?.trim()">
+                        [class.input-error]="intentadoGuardar && !serial?.trim()" (keydown)="bloquearEspacios($event)">
                     <span class="mensaje-error-campo" *ngIf="intentadoGuardar && !serial?.trim()">
                         Campo requerido
                     </span>
@@ -109,25 +109,25 @@
                 <div class="contenido-opcion">
                     <label>PULGADAS<br></label>
                     <input class="opcionForm" type="text" [(ngModel)]="pulgadas" name="pulgadas"
-                        (input)="pulgadas = pulgadas.toUpperCase()">
+                        (input)="formatearPulgadas()" (keydown)="soloNumeros($event)">
                 </div>
 
                 <div class="contenido-opcion">
                     <label>NUMERO DE PLACA<br></label>
                     <input class="opcionForm" type="text" [(ngModel)]="plaqueta" name="plaqueta"
-                        (input)="plaqueta = plaqueta.toUpperCase()">
+                        (input)="plaqueta = plaqueta.toUpperCase()" (keydown)="bloquearEspacios($event)">
                 </div>
 
                 <div class="contenido-opcion">
                     <label>IMEI 1<br></label>
                     <input class="opcionForm" type="text" [(ngModel)]="imei1" name="imei1"
-                        (input)="imei1 = imei1.toUpperCase()">
+                        (input)="formatearIMEI('imei1')" (keydown)="soloNumeros($event)" maxlength="15">
                 </div>
 
                 <div class="contenido-opcion">
                     <label>IMEI 2<br></label>
                     <input class="opcionForm" type="text" [(ngModel)]="imei2" name="imei2"
-                        (input)="imei2 = imei2.toUpperCase()">
+                        (input)="formatearIMEI('imei2')" (keydown)="soloNumeros($event)" maxlength="15">
                 </div>
 
 
@@ -164,7 +164,8 @@
 
                 <div class="contenido-opcion">
                     <label>FACTURA</label><br>
-                    <input class="opcionForm" type="text" [(ngModel)]="facturaCompra" name="facturaCompra">
+                    <input class="opcionForm" type="text" [(ngModel)]="facturaCompra" name="facturaCompra"
+                        (keydown)="bloquearEspacios($event)">
                 </div>
 
                 <div class="contenido-opcion">
@@ -440,8 +441,9 @@
         <div class="buscar-contenido">
             <mat-form-field appearance="outline" class="full-width">
                 <mat-label>Buscar Telefono</mat-label>
-                <input matInput [(ngModel)]="busquedaDispositivoModal" (input)="buscarDispositivosEnModal()"
-                    placeholder="Ingrese serial, marca, modelo o imei" autocomplete="off">
+                <input matInput class="inputbuscar" [(ngModel)]="busquedaDispositivoModal"
+                    (input)="onBusquedaDispositivoInput($event)" placeholder="Ingrese serial, marca, modelo o imei"
+                    autocomplete="off">
                 <mat-icon matSuffix>device_unknown</mat-icon>
             </mat-form-field>
 
@@ -466,7 +468,13 @@
                     </div>
 
                     <!-- Icono de seleccion -->
-                    <mat-icon>touch_app</mat-icon>
+                    <div class="resultado-estado-modal">
+                        <span class="estado-badge" [class.estado-activo]="dispositivo.activo"
+                            [class.estado-inactivo]="!dispositivo.activo">
+                            {{ dispositivo.activo ? 'Activo' : 'Inactivo' }}
+                        </span>
+                        <mat-icon>touch_app</mat-icon>
+                    </div>
                 </div>
             </div>
 

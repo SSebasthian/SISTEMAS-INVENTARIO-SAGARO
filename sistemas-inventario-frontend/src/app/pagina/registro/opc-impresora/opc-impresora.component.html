@@ -41,13 +41,12 @@
                 <div class="contenido-opcion">
                     <label>SERIAL:</label><br>
                     <input class="opcionForm" type="text" [(ngModel)]="serial" name="serial" [disabled]="modoEdicion"
-                        (input)="onSerialInput($event)" autocomplete="off"
+                        (input)="onSerialInput($event)" (keydown)="bloquearEspacios($event)" autocomplete="off"
                         [class.input-error]="intentadoGuardar && !serial?.trim()">
                     <span class="mensaje-error-campo" *ngIf="intentadoGuardar && !serial?.trim()">
                         Campo requerido
                     </span>
                 </div>
-
 
                 <!-----------------------  ----------------------->
                 <!-- OPCIONES DE MARCAS SEGUN EL TIPO DE IMPRESORA -->
@@ -145,7 +144,7 @@
                 <div class="contenido-opcion">
                     <label>NUMERO DE PLACA</label><br>
                     <input class="opcionForm" type="text" [(ngModel)]="plaqueta" name="plaqueta"
-                        (input)="plaqueta = plaqueta.toUpperCase()">
+                        (input)="plaqueta = plaqueta.toUpperCase()" (keydown)="bloquearEspacios($event)">
                 </div>
 
 
@@ -154,7 +153,7 @@
 
                 <div class="contenido-opcion">
                     <label>FACTURA</label><br>
-                    <input class="opcionForm" type="text" [(ngModel)]="facturaCompra" name="facturaCompra">
+                    <input class="opcionForm" type="text" [(ngModel)]="facturaCompra" name="facturaCompra" (keydown)="bloquearEspacios($event)">
                 </div>
 
                 <div class="contenido-opcion">
@@ -396,8 +395,9 @@
         <div class="buscar-contenido">
             <mat-form-field appearance="outline" class="full-width">
                 <mat-label>Buscar Impresora</mat-label>
-                <input matInput [(ngModel)]="busquedaImpresoraModal" (input)="buscarImpresorasEnModal()"
-                    placeholder="Ingrese serial, marca o modelo" autocomplete="off">
+                <input matInput class="inputbuscar" [(ngModel)]="busquedaImpresoraModal"
+                    (input)="onBusquedaImpresoraInput($event)" placeholder="Ingrese serial, marca o modelo"
+                    autocomplete="off">
                 <mat-icon matSuffix>local_printshop</mat-icon>
             </mat-form-field>
 
@@ -422,7 +422,13 @@
                     </div>
 
                     <!-- Icono de selección -->
-                    <mat-icon>touch_app</mat-icon>
+                    <div class="resultado-estado-modal">
+                        <span class="estado-badge" [class.estado-activo]="impresora.activo"
+                            [class.estado-inactivo]="!impresora.activo">
+                            {{ impresora .activo ? 'Activo' : 'Inactivo' }}
+                        </span>
+                        <mat-icon>touch_app</mat-icon>
+                    </div>
                 </div>
             </div>
 
