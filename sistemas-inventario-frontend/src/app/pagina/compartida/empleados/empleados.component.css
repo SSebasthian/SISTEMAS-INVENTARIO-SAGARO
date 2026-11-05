@@ -689,6 +689,7 @@
 
   .tabla-empleados {
     width: 98.5%;
+    position: relative;
   }
 
   .tabla-empleados th {

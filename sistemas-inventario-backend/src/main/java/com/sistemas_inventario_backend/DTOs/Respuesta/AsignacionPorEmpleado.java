@@ -16,4 +16,5 @@ public class AsignacionPorEmpleado {
     private String modelo;
     private LocalDate fechaAsignacion;
 
+
 }

@@ -7,6 +7,7 @@ import com.sistemas_inventario_backend.entidades.Empleado;
 import com.sistemas_inventario_backend.repositorios.AreaRepository;
 import com.sistemas_inventario_backend.repositorios.CargoRepository;
 import com.sistemas_inventario_backend.repositorios.EmpleadoRepository;
+import com.sistemas_inventario_backend.repositorios.EquipoDeComputo_AsignacionRepository;
 import com.sistemas_inventario_backend.servicios.EmpleadoService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
@@ -26,6 +27,7 @@ public class EmpleadoController {
     private final CargoRepository cargoRepository;
     private final EmpleadoService empleadoService;
     private final EmpleadoRepository empleadoRepository;
+    private final EquipoDeComputo_AsignacionRepository asignacionRepository;
 
     //============================================================
     // Endpoint 1: Listar todas las areas (para el primer combo)
@@ -38,12 +40,12 @@ public class EmpleadoController {
 
 
     //======================================================================================
-    // Endpoint 2: Obtener los cargos asociados a un area específica (para el segundo combo)
+    // Endpoint 2: Obtener los cargos asociados a un area especifica (para el segundo combo)
     //======================================================================================
 
     @GetMapping("/areas/{areaCodigo}/cargos")
     public Set<Cargo> listarCargosPorArea(@PathVariable Long areaCodigo) {
-        // Usamos el método personalizado con JOIN FETCH para evitar LazyInitializationException
+        // Usamos el metodo personalizado con JOIN FETCH para evitar LazyInitializationException
         Area area = areaRepository.findByIdWithCargos(areaCodigo)
                 .orElseThrow(() -> new RuntimeException("Area no encontrada con codigo: " + areaCodigo));
         return area.getCargos();
@@ -230,6 +232,24 @@ public class EmpleadoController {
             return ResponseEntity.badRequest().body(Map.of("message", e.getMessage()));
         }
     }
+
+
+    // ========== VERIFICAR ASIGNACION ACTIVA ==========
+    @GetMapping("/{cedula}/asignacion-activa")
+    public ResponseEntity<?> tieneAsignacionActiva(@PathVariable String cedula) {
+        try {
+            if (!empleadoRepository.existsById(cedula)) {
+                return ResponseEntity.badRequest()
+                        .body(Map.of("message", "No existe empleado con cedula: " + cedula));
+            }
+            boolean tiene = asignacionRepository.existsByEmpleadoCedulaAndActivoTrue(cedula);
+            return ResponseEntity.ok(tiene);
+        } catch (Exception e) {
+            return ResponseEntity.internalServerError()
+                    .body(Map.of("message", e.getMessage()));
+        }
+    }
+
 }
 
 /// //////////////////////////////////////////////////////////////////////////////

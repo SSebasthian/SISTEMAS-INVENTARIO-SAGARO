@@ -29,4 +29,12 @@ export class ConsultarEmpleadoService {
   }
 
 
+  // Verifica si un empleado tiene una asignacion activa
+  tieneAsignacionActiva(cedula: string): Observable<boolean> {
+    return this.http.get<boolean>(
+      `${this.apiUrlConsultarEmpleado}/${cedula}/asignacion-activa`
+    );
+  }
+
+
 }

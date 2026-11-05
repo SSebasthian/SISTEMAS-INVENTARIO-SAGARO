@@ -31,4 +31,8 @@ public class Empleado {
     @ManyToOne
     @JoinColumn(name = "cargo_codigo")
     private Cargo cargo;
+
+
+    @Transient
+    private Boolean tieneAsignacionActiva;
 }

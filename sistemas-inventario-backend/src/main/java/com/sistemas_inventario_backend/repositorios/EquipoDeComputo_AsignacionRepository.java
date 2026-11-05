@@ -20,4 +20,8 @@ public interface EquipoDeComputo_AsignacionRepository extends JpaRepository<Equi
 
     // Todas las asignaciones de un empleado (historial completo)
     List<EquipoDeComputo_Asignacion> findByEmpleadoCedulaOrderByFechaAsignacionDesc(String cedula);
+
+
+    // agregar un exists para evitar traer toda la lista
+    boolean existsByEmpleadoCedulaAndActivoTrue(String cedula);
 }

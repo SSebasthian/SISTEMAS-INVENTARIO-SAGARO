@@ -5,5 +5,6 @@ export interface EmpleadoRegistro{
     areaCodigo: number;               
     cargoCodigo: number;             
     fechaIngreso: string; 
+    fechaRetiro?: string | null;
     activo?: boolean;
 }

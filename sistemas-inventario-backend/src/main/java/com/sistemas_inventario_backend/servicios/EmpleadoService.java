@@ -7,10 +7,12 @@ import com.sistemas_inventario_backend.entidades.Empleado;
 import com.sistemas_inventario_backend.repositorios.AreaRepository;
 import com.sistemas_inventario_backend.repositorios.CargoRepository;
 import com.sistemas_inventario_backend.repositorios.EmpleadoRepository;
+import com.sistemas_inventario_backend.repositorios.EquipoDeComputo_AsignacionRepository;
 import jakarta.transaction.Transactional;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 
+import java.time.LocalDate;
 import java.util.List;
 
 @Service
@@ -21,6 +23,7 @@ public class EmpleadoService {
     private final EmpleadoRepository empleadoRepository;
     private final AreaRepository areaRepository;
     private final CargoRepository cargoRepository;
+    private final EquipoDeComputo_AsignacionRepository asignacionRepository;
 
     // ========== METODO PARA REGISTRAR ==========
 
@@ -31,7 +34,7 @@ public class EmpleadoService {
             throw new RuntimeException("Ya existe la cedula: " + solicitud.getCedula());
         }
 
-        // 2. Obtener el área
+        // 2. Obtener el area
         Area area = areaRepository.findById(solicitud.getAreaCodigo())
                 .orElseThrow(() -> new RuntimeException("Area no encontrada con codigo: " + solicitud.getAreaCodigo()));
 
@@ -39,7 +42,7 @@ public class EmpleadoService {
         Cargo cargo = cargoRepository.findById(solicitud.getCargoCodigo())
                 .orElseThrow(() -> new RuntimeException("Cargo no encontrado con codigo: " + solicitud.getCargoCodigo()));
 
-        // 4. Validacion central: el cargo debe estar asociado al área (ManyToMany)
+        // 4. Validacion central: el cargo debe estar asociado al area (ManyToMany)
         if (!area.getCargos().contains(cargo)) {
             throw new RuntimeException(
                     String.format("El cargo '%s' no pertenece al area '%s'",
@@ -58,6 +61,7 @@ public class EmpleadoService {
         empleado.setFechaRetiro(null);
         empleado.setArea(area);
         empleado.setCargo(cargo);
+        empleado.setTieneAsignacionActiva(false);
 
         return empleadoRepository.save(empleado);
     }
@@ -72,7 +76,17 @@ public class EmpleadoService {
         Empleado empleadoExistente = empleadoRepository.findById(cedula)
                 .orElseThrow(() -> new RuntimeException("No se encontro un empleado con la cedula: " + cedula));
 
-        // Obtener el área
+        boolean tieneAsignacionActiva = asignacionRepository.existsByEmpleadoCedulaAndActivoTrue(cedula);
+
+        // No permitir inactivar si tiene asignacion activa
+        if (Boolean.FALSE.equals(solicitud.getActivo()) && tieneAsignacionActiva) {
+            throw new RuntimeException(
+                    "No se puede inactivar el empleado: tiene una asignacion activa. " +
+                            "Debe devolver los equipos asignados primero."
+            );
+        }
+
+        // Obtener el area
         Area area = areaRepository.findById(solicitud.getAreaCodigo())
                 .orElseThrow(() -> new RuntimeException("Area no encontrada con codigo: " + solicitud.getAreaCodigo()));
 
@@ -80,7 +94,7 @@ public class EmpleadoService {
         Cargo cargo = cargoRepository.findById(solicitud.getCargoCodigo())
                 .orElseThrow(() -> new RuntimeException("Cargo no encontrado con codigo: " + solicitud.getCargoCodigo()));
 
-        // Validacion: el cargo debe estar asociado al área
+        // Validacion: el cargo debe estar asociado al area
         if (!area.getCargos().contains(cargo)) {
             throw new RuntimeException(
                     String.format("El cargo '%s' no pertenece al area '%s'",
@@ -96,24 +110,49 @@ public class EmpleadoService {
         empleadoExistente.setArea(area);
         empleadoExistente.setCargo(cargo);
 
-        // Si se envía el campo activo, actualizarlo
+        // Si se envia el campo activo, actualizarlo
         if (solicitud.getActivo() != null) {
             empleadoExistente.setActivo(solicitud.getActivo());
+
+            if (!solicitud.getActivo()) {
+                // Inactivo → guardar fechaRetiro (si viene, sino hoy)
+                empleadoExistente.setFechaRetiro(
+                        solicitud.getFechaRetiro() != null ? solicitud.getFechaRetiro() : LocalDate.now());
+            } else {
+                // Activo → limpiar fechaRetiro
+                empleadoExistente.setFechaRetiro(null);
+            }
         }
 
-        return empleadoRepository.save(empleadoExistente);
+        // Devolver con el campo calculado para el frontend
+        Empleado guardado = empleadoRepository.save(empleadoExistente);
+        guardado.setTieneAsignacionActiva(
+                asignacionRepository.existsByEmpleadoCedulaAndActivoTrue(cedula));
+        return guardado;
+
     }
 
     // ========== METODO PARA OBTENER POR CEDULA ==========
 
     public Empleado obtenerPorCedula(String cedula) {
-        return empleadoRepository.findById(cedula)
-                .orElseThrow(() -> new RuntimeException("No se encontro un empleado con la cedula: " + cedula));
+        Empleado empleado = empleadoRepository.findById(cedula)
+                .orElseThrow(() -> new RuntimeException(
+                        "No se encontro un empleado con la cedula: " + cedula));
+
+        // Rellenar campo calculado
+        empleado.setTieneAsignacionActiva(
+                asignacionRepository.existsByEmpleadoCedulaAndActivoTrue(cedula));
+
+        return empleado;
     }
+
 
     // ========== METODO PARA LISTAR TODOS ==========
     public List<Empleado> listarTodos() {
-        return empleadoRepository.findAll();
+        List<Empleado> lista = empleadoRepository.findAll();
+        lista.forEach(e -> e.setTieneAsignacionActiva(
+                asignacionRepository.existsByEmpleadoCedulaAndActivoTrue(e.getCedula())));
+        return lista;
     }
 
 }

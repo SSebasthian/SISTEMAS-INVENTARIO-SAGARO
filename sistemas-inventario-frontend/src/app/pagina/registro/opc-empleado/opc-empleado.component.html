@@ -13,14 +13,24 @@
             Campo requerido
           </span>
         </p>
-        <p>
-          <label>FECHA DE INGRESO</label>
-          <input class="opcionForm" type="date" [(ngModel)]="empleado.fechaIngreso" name="fechaIngreso" required
-            [class.input-error]="intentadoGuardar && !empleado.fechaIngreso">
-          <span class="mensaje-error-campo" *ngIf="intentadoGuardar && !empleado.fechaIngreso">
+        <p *ngIf="empleado.activo">
+  <label>FECHA DE INGRESO</label>
+  <input class="opcionForm" type="date" [(ngModel)]="empleado.fechaIngreso" name="fechaIngreso" required
+    [class.input-error]="intentadoGuardar && !empleado.fechaIngreso">
+  <span class="mensaje-error-campo" *ngIf="intentadoGuardar && !empleado.fechaIngreso">
+    Campo requerido
+  </span>
+</p>
+
+        <p *ngIf="!empleado.activo">
+          <label>FECHA DE RETIRO</label>
+          <input class="opcionForm" type="date" [(ngModel)]="empleado.fechaRetiro" name="fechaRetiro"
+            [class.input-error]="intentadoGuardar && !empleado.fechaRetiro">
+          <span class="mensaje-error-campo" *ngIf="intentadoGuardar && !empleado.fechaRetiro">
             Campo requerido
           </span>
         </p>
+
         <p>
           <label>NOMBRE</label>
           <input class="opcionForm" type="text" [(ngModel)]="empleado.nombre" name="nombre"
@@ -75,17 +85,22 @@
 
         <p class="checkbox-wrapper-10">
           <label>ESTADO</label>
-          <input type="checkbox" id="cb5" class="tgl tgl-flip" [(ngModel)]="empleado.activo" name="activo"
-            [disabled]="!modoEdicion">
-          <label for="cb5" data-tg-on="ACTIVO" data-tg-off="INACTIVO" class="tgl-btn">
+          <input type="checkbox" id="cb5" class="tgl tgl-flip" [checked]="empleado.activo"
+            (change)="onEstadoChange($event)" name="activo" [disabled]="!modoEdicion || cargandoAsignacion">
+          <label for="cb5" data-tg-on="ACTIVO" data-tg-off="INACTIVO" class="tgl-btn"
+            [title]="tieneAsignacionActiva ? 'No se puede inactivar: tiene asignación activa' : ''">
           </label>
         </p>
+
+        <span class="mensaje-info-asignacion" *ngIf="modoEdicion && tieneAsignacionActiva && !empleado.activo">
+          * No se puede inactivar porque <br> tiene una asignacion activa.
+        </span>
       </div>
 
       <div class="botones-registroeditar">
 
 
-        <!-- Botón Registrar/Actualizar -->
+        <!-- Boton Registrar/Actualizar -->
         <div>
           <input type="submit" id="checkboxInput" [value]="modoEdicion ? 'Actualizar' : 'Registrar'">
           <label for="checkboxInput" class="bookmark">
@@ -93,7 +108,7 @@
           </label>
         </div>
 
-        <!-- Botón Editar (solo si tiene permiso) -->
+        <!-- Boton Editar (solo si tiene permiso) -->
         <div *ngIf="puedeEditarRegistro && !modoEdicion" (click)="abrirModalBuscarCedula()">
           <input id="checkboxInput2">
           <label for="checkboxInput2" class="bookmark2">
@@ -101,7 +116,7 @@
           </label>
         </div>
 
-        <!-- Botón Limpiar (se oculta en modo edición) -->
+        <!-- Boton Limpiar (se oculta en modo edicion) -->
         <div *ngIf="!puedeEditarRegistro || modoEdicion" (click)="limpiarFormularioEditar()">
           <input id="checkboxInput3">
           <label for="checkboxInput3" class="bookmark3">

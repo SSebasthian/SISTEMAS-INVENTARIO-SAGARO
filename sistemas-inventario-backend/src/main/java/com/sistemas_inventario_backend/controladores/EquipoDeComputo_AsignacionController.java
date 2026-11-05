@@ -21,6 +21,7 @@ public class EquipoDeComputo_AsignacionController {
 
     private final EquipoDeComputo_AsignacionService equipoDeComputoAsignacionesService;
 
+
     // ========== ASIGNAR ==========
 
     @PostMapping
@@ -136,8 +137,6 @@ public class EquipoDeComputo_AsignacionController {
             return ResponseEntity.badRequest().body(Map.of("error", e.getMessage()));
         }
     }
-
-
 
 
 }

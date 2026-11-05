@@ -11,4 +11,6 @@ export interface EmpleadoLlamarDatos {
   activo: boolean;
   area: AreaLlamarDatos;
   cargo: CargoLlamarDatos;
+
+  tieneAsignacionActiva?: boolean;
 }

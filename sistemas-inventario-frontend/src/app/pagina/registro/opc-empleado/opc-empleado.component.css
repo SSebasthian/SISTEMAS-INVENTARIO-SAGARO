@@ -523,7 +523,7 @@
     justify-content: space-between;
     gap: 6px;
     flex-shrink: 0;
-    margin-right: -10px;   
+    margin-right: -10px;
 }
 
 
@@ -550,6 +550,25 @@
     background: #ffebee;
     border: 1px solid #ef9a9a;
 }
+
+.tgl-disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+    pointer-events: none;
+}
+
+.mensaje-info-asignacion {
+    position: absolute;
+    bottom: -10px;
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    font-size: 12px;
+    color: #b45309;
+    margin-top: 4px;
+    grid-column: 1 / -1;
+}
+
 
 
 .input-error {
@@ -866,5 +885,3 @@
     }
 
 }
-
-

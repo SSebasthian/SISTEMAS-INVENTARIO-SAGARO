@@ -10,6 +10,7 @@ import { MatAutocompleteModule } from '@angular/material/autocomplete';
 import { MatSelectModule } from '@angular/material/select';
 import { ActivatedRoute, Router } from '@angular/router';
 import { RegistroEmpleadoService } from '../../../arquitectura/servicio/registro/RegistroEmpleado.service';
+import { ConsultarEmpleadoService } from '../../../arquitectura/servicio/consulta/ConsultarEmpleado.service';
 import { EmpleadoRegistro } from '../../../arquitectura/interface/Registro/EmpleadoRegistro.interface';
 import { EmpleadoLlamarDatos } from '../../../arquitectura/interface/LlamarDatos/EmpleadoRespuesta.interface';
 import { AreaLlamarDatos } from '../../../arquitectura/interface/LlamarDatos/AreaRespuesta.interface';
@@ -39,7 +40,8 @@ export class OpcEmpleadoComponent implements OnInit {
     fechaIngreso: '',
     areaCodigo: 0,
     cargoCodigo: 0,
-    activo: true
+    activo: true,
+    fechaRetiro: null
   };
 
   // ========== VARIABLES DE ESTADO ==========
@@ -66,13 +68,24 @@ export class OpcEmpleadoComponent implements OnInit {
   resultadosBusquedaModal: EmpleadoLlamarDatos[] = [];
   buscandoModal: boolean = false;
 
+  // ========== ASIGNACION ACTIVA ==========
+  tieneAsignacionActiva: boolean = false;
+  cargandoAsignacion: boolean = false;
+  mostrarMensajeNoInactivar: boolean = false;
+
+  // ========== CONTROL DE FECHA INGRESO AL REACTIVAR ==========
+  fechaIngresoOriginal: string = '';
+  fechaRetiroOriginal: string | null = null;
+  activoOriginal: boolean = true;
+
 
   constructor(
     private registroEmpleadoService: RegistroEmpleadoService,
     private notificacionSnackbarService: NotificacionSnackbarService,
     private route: ActivatedRoute,
     private router: Router,
-    private permisoModuloService: PermisoModuloService
+    private permisoModuloService: PermisoModuloService,
+    private consultarEmpleadoService: ConsultarEmpleadoService
   ) { }
 
 
@@ -106,7 +119,7 @@ export class OpcEmpleadoComponent implements OnInit {
     this.cargarAreas();
     this.cargarTodosLosCargos();
 
-    // Verificar si viene una cédula en la URL para editar
+    // Verificar si viene una cedula en la URL para editar
     const cedulaParam = this.route.snapshot.paramMap.get('cedula');
     if (cedulaParam) {
       this.cargarEmpleadoParaEditar(cedulaParam);
@@ -251,7 +264,8 @@ export class OpcEmpleadoComponent implements OnInit {
       fechaIngreso: '',
       areaCodigo: 0,
       cargoCodigo: 0,
-      activo: true
+      activo: true,
+      fechaRetiro: null
     };
     // Limpiar listas
     this.cargos = [];
@@ -263,6 +277,16 @@ export class OpcEmpleadoComponent implements OnInit {
     this.busquedaCedulaModal = ''; //
     this.resultadosBusquedaModal = [];
     this.intentadoGuardar = false;
+
+    // Resetear asignacion
+    this.tieneAsignacionActiva = false;
+    this.cargandoAsignacion = false;
+
+    this.fechaIngresoOriginal = '';
+    this.fechaRetiroOriginal = null; 
+    this.activoOriginal = true;
+
+
     // Recargar areas
     this.cargarAreas();
 
@@ -424,7 +448,7 @@ export class OpcEmpleadoComponent implements OnInit {
     });
   }
 
-  // Método para obtener el nombre del area seleccionada
+  // Metodo para obtener el nombre del area seleccionada
   obtenerNombreArea(): string {
     if (!this.empleado.areaCodigo || this.empleado.areaCodigo === 0) {
       return 'No seleccionada';
@@ -458,6 +482,17 @@ export class OpcEmpleadoComponent implements OnInit {
         this.empleado.cargoCodigo = empleado.cargo?.codigo || 0;
         this.empleado.activo = empleado.activo;
 
+        this.empleado.fechaRetiro = empleado.fechaRetiro || null;
+        this.fechaIngresoOriginal = empleado.fechaIngreso;
+        this.activoOriginal = empleado.activo;
+        this.fechaRetiroOriginal = empleado.fechaRetiro || null;
+
+        //Consultar asignacion activa
+        this.verificarAsignacionActiva(empleado.cedula);
+
+
+
+
         // Cargar cargos del area seleccionada
         if (this.empleado.areaCodigo && this.empleado.areaCodigo !== 0) {
           this.registroEmpleadoService.getCargosPorArea(this.empleado.areaCodigo).subscribe({
@@ -487,6 +522,25 @@ export class OpcEmpleadoComponent implements OnInit {
     if (!this.empleado.nombre || !this.empleado.apellido ||
       !this.empleado.fechaIngreso || !this.empleado.areaCodigo || !this.empleado.cargoCodigo) {
       this.notificacionSnackbarService.warning('Campos incompletos', 'Todos los campos son obligatorios');
+      return;
+    }
+
+
+    // No inactivar con asignacion activa
+    if (this.tieneAsignacionActiva && !this.empleado.activo) {
+      this.notificacionSnackbarService.warning(
+        'No se puede inactivar',
+        'El empleado tiene una asignacion activa.'
+      );
+      return;
+    }
+
+    // Si esta inactivo, la fecha de retiro es obligatoria
+    if (!this.empleado.activo && !this.empleado.fechaRetiro) {
+      this.notificacionSnackbarService.warning(
+        'Fecha requerida',
+        'Debe indicar la fecha de retiro al inactivar el empleado.'
+      );
       return;
     }
 
@@ -534,7 +588,7 @@ export class OpcEmpleadoComponent implements OnInit {
 
     this.buscandoModal = true;
 
-    // Un solo método que busca en cédula, nombre y apellido
+    // Un solo metodo que busca en cedula, nombre y apellido
     this.registroEmpleadoService.buscarEmpleados(this.busquedaCedulaModal).subscribe({
       next: (empleados) => {
         this.resultadosBusquedaModal = empleados;
@@ -561,7 +615,15 @@ export class OpcEmpleadoComponent implements OnInit {
     this.empleado.areaCodigo = empleado.area?.codigo || 0;
     this.empleado.cargoCodigo = empleado.cargo?.codigo || 0;
     this.empleado.activo = empleado.activo;
+
+    this.empleado.fechaRetiro = empleado.fechaRetiro || null;
+    this.fechaIngresoOriginal = empleado.fechaIngreso;
+    this.activoOriginal = empleado.activo;
+    this.fechaRetiroOriginal = empleado.fechaRetiro || null;
     this.cargos = [];
+
+    this.verificarAsignacionActiva(empleado.cedula);
+
 
     // Cargar cargos del area seleccionada
     if (this.empleado.areaCodigo && this.empleado.areaCodigo !== 0) {
@@ -573,7 +635,7 @@ export class OpcEmpleadoComponent implements OnInit {
       });
     }
 
-    // Mensaje de éxito al seleccionar usuario
+    // Mensaje de exito al seleccionar usuario
     this.notificacionSnackbarService.success('Usuario seleccionado', `${empleado.nombre} ${empleado.apellido}`);
 
     this.cerrarModalBuscarCedula();
@@ -582,7 +644,7 @@ export class OpcEmpleadoComponent implements OnInit {
   limpiarFormularioEditar(): void {
     this.limpiarFormulario();
 
-    // Mensaje de éxito al limpiar formulario
+    // Mensaje de exito al limpiar formulario
     this.notificacionSnackbarService.info('Formulario limpiado',
       'Todos los campos han sido restablecidos');
   }
@@ -590,63 +652,92 @@ export class OpcEmpleadoComponent implements OnInit {
 
 
 
-
-  // ============ COINCIDENCIAS CEDULA ============
-
-
-  onCedulaInput(event: Event): void {
+  // ========== CAMBIO DE ESTADO (con bloqueo si tiene asignacion) ==========
+  onEstadoChange(event: Event): void {
     const input = event.target as HTMLInputElement;
+    const estabaInactivo = !this.empleado.activo;
+    this.empleado.activo = input.checked;
 
-    //Quitar todo lo que no sea numero
-    const soloNumeros = input.value.replace(/\D/g, '');
+    if (this.empleado.activo) {
+      // Se activa → limpiar fechaRetiro (la original se conserva en fechaRetiroOriginal)
+      this.empleado.fechaRetiro = null;
 
-    // Actualizar el modelo y el input (por si escribio letras)
-    this.empleado.cedula = soloNumeros;
-    input.value = soloNumeros;
-
-    //Llamar a la busqueda de coincidencias
-    this.buscarCoincidenciasCedula();
+      if (estabaInactivo) {
+        // Viene de INACTIVO → decidir que hacer con fechaIngreso
+        if (this.activoOriginal) {
+          // Estaba ACTIVO en BD → restaurar fecha original
+          this.empleado.fechaIngreso = this.fechaIngresoOriginal;
+        } else {
+          // Estaba INACTIVO en BD → borrar para obligar a poner nueva
+          this.empleado.fechaIngreso = '';
+        }
+      }
+    } else {
+      // Se inactiva → si venia INACTIVO de BD, restaurar la fecha de retiro original
+      if (!this.activoOriginal && this.fechaRetiroOriginal) {
+        this.empleado.fechaRetiro = this.fechaRetiroOriginal;
+      }
+    }
   }
+
+
+
+    // ============ COINCIDENCIAS CEDULA ============
+
+
+    onCedulaInput(event: Event): void {
+      const input = event.target as HTMLInputElement;
+
+      //Quitar todo lo que no sea numero
+      const soloNumeros = input.value.replace(/\D/g, '');
+
+      // Actualizar el modelo y el input (por si escribio letras)
+      this.empleado.cedula = soloNumeros;
+      input.value = soloNumeros;
+
+      //Llamar a la busqueda de coincidencias
+      this.buscarCoincidenciasCedula();
+    }
 
   get coincidenciasCedula(): any[] {
-    if (!this.empleado.cedula || this.empleado.cedula.length < 2) {
-      return [];
+      if (!this.empleado.cedula || this.empleado.cedula.length < 2) {
+        return [];
+      }
+
+      const texto = this.empleado.cedula.toLowerCase().trim();
+
+      // Si estamos en modo edicion, no mostrar sugerencias
+      if (this.modoEdicion) {
+        return [];
+      }
+
+      return this.resultadosBusquedaModal
+        .filter(emp => (emp.cedula || '').toLowerCase().includes(texto))
+        .slice(0, 5);
     }
-
-    const texto = this.empleado.cedula.toLowerCase().trim();
-
-    // Si estamos en modo edicion, no mostrar sugerencias
-    if (this.modoEdicion) {
-      return [];
-    }
-
-    return this.resultadosBusquedaModal
-      .filter(emp => (emp.cedula || '').toLowerCase().includes(texto))
-      .slice(0, 5);
-  }
 
   get cedulaExisteExacta(): boolean {
-    if (!this.empleado.cedula || this.modoEdicion) return false;
-    const texto = this.empleado.cedula.toLowerCase().trim();
-    if (!texto) return false;
+      if (!this.empleado.cedula || this.modoEdicion) return false;
+      const texto = this.empleado.cedula.toLowerCase().trim();
+      if (!texto) return false;
 
-    return this.resultadosBusquedaModal.some(emp =>
-      (emp.cedula || '').toLowerCase() === texto
-    );
-  }
+      return this.resultadosBusquedaModal.some(emp =>
+        (emp.cedula || '').toLowerCase() === texto
+      );
+    }
 
-  esCoincidenciaExactaCedula(item: any): boolean {
-    if (!this.empleado.cedula || this.modoEdicion) return false;
-    const texto = this.empleado.cedula.toLowerCase().trim();
-    return (item.cedula || '').toLowerCase() === texto;
-  }
+    esCoincidenciaExactaCedula(item: any): boolean {
+      if (!this.empleado.cedula || this.modoEdicion) return false;
+      const texto = this.empleado.cedula.toLowerCase().trim();
+      return (item.cedula || '').toLowerCase() === texto;
+    }
 
 
-  buscarCoincidenciasCedula(): void {
-    const texto = this.empleado.cedula?.trim() || '';
+    buscarCoincidenciasCedula(): void {
+      const texto = this.empleado.cedula?.trim() || '';
 
-    // Si estamos en edicion, no buscar
-    if (this.modoEdicion) {
+      // Si estamos en edicion, no buscar
+      if(this.modoEdicion) {
       this.resultadosBusquedaModal = [];
       return;
     }
@@ -662,6 +753,28 @@ export class OpcEmpleadoComponent implements OnInit {
       },
       error: () => {
         this.resultadosBusquedaModal = [];
+      }
+    });
+  }
+
+
+  // ========== VERIFICAR ASIGNACION ACTIVA ==========
+  verificarAsignacionActiva(cedula: string): void {
+    this.cargandoAsignacion = true;
+    this.consultarEmpleadoService.tieneAsignacionActiva(cedula).subscribe({
+      next: (tiene) => {
+        this.tieneAsignacionActiva = tiene;
+        this.cargandoAsignacion = false;
+
+        // Si tiene asignacion activa, forzar estado ACTIVO
+        if (tiene) {
+          this.empleado.activo = true;
+        }
+      },
+      error: (err) => {
+        console.error('Error al verificar asignacion activa', err);
+        this.tieneAsignacionActiva = false;
+        this.cargandoAsignacion = false;
       }
     });
   }

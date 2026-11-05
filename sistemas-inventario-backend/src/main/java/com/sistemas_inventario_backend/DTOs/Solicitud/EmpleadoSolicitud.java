@@ -11,6 +11,7 @@ public class EmpleadoSolicitud {
     private String nombre;
     private String apellido;
     private LocalDate fechaIngreso;
+    private LocalDate fechaRetiro;
     private Long areaCodigo;
     private Long cargoCodigo;
     private Boolean activo;
