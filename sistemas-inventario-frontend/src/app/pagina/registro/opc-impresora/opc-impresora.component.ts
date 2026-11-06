@@ -75,6 +75,8 @@ export class OpcImpresoraComponent implements OnInit {
   modoEdicion: boolean = false;
   serialOriginal: string = '';
   equipoSeleccionado: any = null;
+  estadoOriginal: string = ''
+  descripcionOriginal: string = '';
 
   // ========== VARIABLES PARA BUSCADOR ==========
   mostrarModalBuscarImpresora: boolean = false;
@@ -489,9 +491,18 @@ export class OpcImpresoraComponent implements OnInit {
       return;
     }
 
-    // Estado
+    // Estado del equipo
     if (!this.estado || this.estado.trim() === '') {
       this.notificacionSnackbarService.warning('Campo requerido', 'Seleccione el estado de la impresora');
+      return;
+    }
+
+    // si el estado es REGULAR o DEFICIENTE, la descripcion es obligatoria
+    if (this.requiereDescripcionEstado && (!this.descripcion || this.descripcion.trim() === '')) {
+      this.notificacionSnackbarService.warning(
+        'Descripcion requerida',
+        'Debe explicar el motivo del estado seleccionado'
+      );
       return;
     }
 
@@ -508,7 +519,11 @@ export class OpcImpresoraComponent implements OnInit {
     }
 
     const plaquetaFinal = this.plaqueta && this.plaqueta.trim() !== '' ? this.plaqueta : 'NO TIENE';
-    const descripcionFinal = this.descripcion && this.descripcion.trim() !== '' ? this.descripcion : 'SIN DESCRIPCION';
+
+    const descripcionFinal = this.descripcion && this.descripcion.trim() !== ''
+      ? this.descripcion.toUpperCase()
+      : 'SE ENCUENTRA EN OPTIMAS CONDICIONES';
+
     const facturaFinal = this.facturaCompra && this.facturaCompra.trim() !== '' ? this.facturaCompra : 'NO TIENE';
     const fechaFinal = this.fechaCompra && this.fechaCompra.trim() !== '' ? this.fechaCompra : null;
 
@@ -587,6 +602,8 @@ export class OpcImpresoraComponent implements OnInit {
     this.modoEdicion = false;  // ← Asegurate que esta linea existe
     this.impresoraEnUso = false;
     this.serialOriginal = '';  // ← Tambien resetear serialOriginal
+    this.estadoOriginal = '';
+    this.descripcionOriginal = '';
 
     // Recargar datos iniciales
     this.cargarDatosIniciales();
@@ -645,6 +662,11 @@ export class OpcImpresoraComponent implements OnInit {
   seleccionarImpresoraDelModal(impresora: ImpresoraLlamarDatos): void {
     this.modoEdicion = true;
     this.serialOriginal = impresora.serial;
+
+
+    // guardar estado y descripcion originales para restaurar
+    this.estadoOriginal = impresora.estado;
+    this.descripcionOriginal = impresora.descripcion || '';
 
     // --- VALIDACION CON LA BASE DE DATOS ---
     this.consultarAsignacionesService.verificarSiEquipoEstaEnUso(impresora.serial).subscribe({
@@ -743,10 +765,22 @@ export class OpcImpresoraComponent implements OnInit {
       return;
     }
 
+    // si el estado es REGULAR o DEFICIENTE, la descripcion es obligatoria
+    if (this.requiereDescripcionEstado && (!this.descripcion || this.descripcion.trim() === '')) {
+      this.notificacionSnackbarService.warning(
+        'Descripcion requerida',
+        'Debe explicar el motivo del estado seleccionado'
+      );
+      return;
+    }
+
     this.enviando = true;
 
     const plaquetaFinal = this.plaqueta?.toUpperCase() || 'NO TIENE';
-    const descripcionFinal = this.descripcion?.toUpperCase() || 'SIN DESCRIPCIoN';
+    const descripcionFinal = this.descripcion && this.descripcion.trim() !== ''
+      ? this.descripcion.toUpperCase()
+      : 'SE ENCUENTRA EN OPTIMAS CONDICIONES';
+
     const facturaFinal = this.facturaCompra?.toUpperCase() || 'NO TIENE';
     const fechaFinal = this.fechaCompra || null;
 
@@ -801,13 +835,32 @@ export class OpcImpresoraComponent implements OnInit {
   }
 
   onEstadoChange(): void {
-    // Sincronizar activo con el estado
     this.activo = this.estado !== 'INOPERATIVO';
 
+    // en modo edicion, borrar o restaurar descripcion segun el estado
+    if (this.modoEdicion && this.estadoOriginal) {
+      if (this.estado === this.estadoOriginal) {
+        // Volvio al estado original → restaurar descripcion original
+        this.descripcion = this.descripcionOriginal;
+      } else {
+        // Cambio a otro estado → borrar descripcion
+        this.descripcion = '';
+      }
+    }
+
+    // Aviso si intenta inactivar una impresora en uso
     if (this.estado === 'INOPERATIVO' && this.impresoraEnUso) {
       this.notificacionSnackbarService.warning(
         'Impresora en uso',
         'No se puede inactivar porque esta en uso.'
+      );
+    }
+
+    // Aviso si el nuevo estado requiere descripcion
+    if (this.requiereDescripcionEstado && (!this.descripcion || this.descripcion.trim() === '')) {
+      this.notificacionSnackbarService.info(
+        'Descripcion requerida',
+        `El estado "${this.estado}" requiere que describa el motivo`
       );
     }
   }
@@ -889,6 +942,13 @@ export class OpcImpresoraComponent implements OnInit {
     if (!this.serial || this.modoEdicion) return false;
     const texto = this.serial.toLowerCase().trim();
     return (item.serial || '').toLowerCase() === texto;
+  }
+
+
+  get requiereDescripcionEstado(): boolean {
+    return this.estado === 'ESTADO REGULAR'
+      || this.estado === 'ESTADO DEFICIENTE'
+      || this.estado === 'INOPERATIVO';
   }
 
 }

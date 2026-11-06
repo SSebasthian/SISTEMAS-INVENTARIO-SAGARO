@@ -247,11 +247,14 @@ export class AsigImpresoraComponent {
 
 
   asignar(): void {
+    const tipoDesc = (this.impresora?.tipo?.descripcion ?? '').toUpperCase();
+    const estadoEquipo = this.impresora?.estado || 'SIN ESTADO';
+
     let observacionesFormateadas = '';
     if (this.observaciones && this.observaciones.trim() !== '') {
       observacionesFormateadas = `ASIGNACION: ${this.observaciones}`;
     } else {
-      observacionesFormateadas = 'ASIGNACION: SIN OBSERVACIONES';
+      observacionesFormateadas = `ASIGNACION: SE CONFIGURA Y ASIGNA ${tipoDesc} - ${estadoEquipo}`;
     }
 
     let areaCodigo: number | null = null;
@@ -303,20 +306,10 @@ export class AsigImpresoraComponent {
       return;
     }
 
-    // Obtener el texto original y limpiarlo
-    let textoOriginal = this.impresora.observaciones || '';
-    let textoLimpio = textoOriginal.replace(/^ASIGNACION:\s*/, '').split(' | ')[0];
+    const observacionesCompletas = this.detalleDevolucion?.trim()
+      ? `DEVOLUCION: ${this.detalleDevolucion}`
+      : 'DEVOLUCION: SE DEVUELVE EQUIPO EN OPTIMAS CONDICIONES';
 
-    if (!textoLimpio || textoLimpio.trim() === '') {
-      textoLimpio = 'SIN OBSERVACIONES';
-    }
-
-    let detalle = '';
-    if (this.detalleDevolucion && this.detalleDevolucion.trim() !== '') {
-      detalle = ` | DEVOLUCION: ${this.detalleDevolucion}`;
-    }
-
-    const observacionesCompletas = `ASIGNACION: ${textoLimpio}${detalle}`;
 
     const data = {
       observaciones: observacionesCompletas,
@@ -383,20 +376,9 @@ export class AsigImpresoraComponent {
       return;
     }
 
-    // Obtener el texto original y limpiarlo
-    let textoOriginal = this.impresora.observaciones || '';
-    let textoLimpio = textoOriginal.replace(/^ASIGNACION:\s*/, '').split(' | ')[0];
-
-    if (!textoLimpio || textoLimpio.trim() === '') {
-      textoLimpio = 'SIN OBSERVACIONES';
-    }
-
-    let detalle = '';
-    if (this.detalleDevolucion && this.detalleDevolucion.trim() !== '') {
-      detalle = ` | DEVOLUCION: ${this.detalleDevolucion}`;
-    }
-
-    const observacionesCompletas = `ASIGNACION: ${textoLimpio}${detalle}`;
+    const observacionesCompletas = this.detalleDevolucion?.trim()
+      ? `DEVOLUCION: ${this.detalleDevolucion}`
+      : 'DEVOLUCION: SE DEVUELVE EQUIPO EN OPTIMAS CONDICIONES';
 
     const data = {
       observaciones: observacionesCompletas,

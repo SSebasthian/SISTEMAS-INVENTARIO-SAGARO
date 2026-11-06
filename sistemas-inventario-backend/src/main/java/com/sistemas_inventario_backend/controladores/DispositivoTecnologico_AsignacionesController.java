@@ -4,7 +4,7 @@ import com.sistemas_inventario_backend.DTOs.Respuesta.AsignacionPorEmpleado;
 import com.sistemas_inventario_backend.DTOs.Solicitud.AsignacionesSolicitud;
 import com.sistemas_inventario_backend.DTOs.Respuesta.AsignacionesRespuesta;
 import com.sistemas_inventario_backend.entidades.EquipoDeComputo_Detalle;
-import com.sistemas_inventario_backend.servicios.EquipoDeComputo_AsignacionService;
+import com.sistemas_inventario_backend.servicios.DispositivoTecnologico_AsignacionesService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
@@ -17,9 +17,9 @@ import java.util.Map;
 @RestController
 @RequestMapping("/asignaciones")
 @RequiredArgsConstructor
-public class EquipoDeComputo_AsignacionController {
+public class DispositivoTecnologico_AsignacionesController {
 
-    private final EquipoDeComputo_AsignacionService equipoDeComputoAsignacionesService;
+    private final DispositivoTecnologico_AsignacionesService equipoDeComputoAsignacionesService;
 
 
     // ========== ASIGNAR ==========

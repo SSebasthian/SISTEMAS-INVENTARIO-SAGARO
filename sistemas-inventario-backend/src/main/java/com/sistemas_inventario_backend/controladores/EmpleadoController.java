@@ -7,7 +7,7 @@ import com.sistemas_inventario_backend.entidades.Empleado;
 import com.sistemas_inventario_backend.repositorios.AreaRepository;
 import com.sistemas_inventario_backend.repositorios.CargoRepository;
 import com.sistemas_inventario_backend.repositorios.EmpleadoRepository;
-import com.sistemas_inventario_backend.repositorios.EquipoDeComputo_AsignacionRepository;
+import com.sistemas_inventario_backend.repositorios.DispositivoTecnologico_AsignacionesRepository;
 import com.sistemas_inventario_backend.servicios.EmpleadoService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
@@ -27,7 +27,7 @@ public class EmpleadoController {
     private final CargoRepository cargoRepository;
     private final EmpleadoService empleadoService;
     private final EmpleadoRepository empleadoRepository;
-    private final EquipoDeComputo_AsignacionRepository asignacionRepository;
+    private final DispositivoTecnologico_AsignacionesRepository asignacionRepository;
 
     //============================================================
     // Endpoint 1: Listar todas las areas (para el primer combo)

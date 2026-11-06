@@ -41,7 +41,7 @@ public class EquipoDeComputo_Backup {
     @ManyToOne
     @JoinColumn(name = "asignacion_consecutivo", nullable = false)
     @JsonIgnore
-    private EquipoDeComputo_Asignacion asignacion;
+    private DispositivoTecnologico_Asignaciones asignacion;
 
     @ManyToOne
     @JoinColumn(name = "correo_codigo")   // nullable = true por defecto

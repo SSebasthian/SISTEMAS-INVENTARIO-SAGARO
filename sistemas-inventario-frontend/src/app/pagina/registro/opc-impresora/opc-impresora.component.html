@@ -153,7 +153,8 @@
 
                 <div class="contenido-opcion">
                     <label>FACTURA</label><br>
-                    <input class="opcionForm" type="text" [(ngModel)]="facturaCompra" name="facturaCompra" (keydown)="bloquearEspacios($event)">
+                    <input class="opcionForm" type="text" [(ngModel)]="facturaCompra" name="facturaCompra"
+                        (keydown)="bloquearEspacios($event)">
                 </div>
 
                 <div class="contenido-opcion">
@@ -168,13 +169,13 @@
                         [class.input-error]="intentadoGuardar && !estado">
                         <option value=""></option>
                         <option value="BUEN ESTADO"
-                            title="La impresora esta funcionando correctamente, Es una impresora que todavía cumple su función de manera eficiente.">
+                            title="La impresora esta funcionando correctamente, Es una impresora que todavía cumple su funcion de manera eficiente.">
                             BUEN ESTADO</option>
                         <option value="ESTADO REGULAR"
                             title="La impresora muestra algunos signos de desgaste o mal uso, pero aún es funcional.">
                             ESTADO REGULAR</option>
                         <option value="ESTADO DEFICIENTE"
-                            title="La impresora tiene daños visibles y/o problemas de funcionamiento que afectan su rendimiento.  Es posible que aún funcione, pero no de manera óptima.">
+                            title="La impresora tiene daños visibles y/o problemas de funcionamiento que afectan su rendimiento.  Es posible que aún funcione, pero no de manera optima.">
                             ESTADO DEFICIENTE</option>
                         <option value="INOPERATIVO"
                             title="La impresora ya no esta operativa debido a fallas graves en el hardware.">INOPERATIVO
@@ -191,16 +192,25 @@
                 </div>
 
                 <div class="contenido-opcion textarea">
-                    <label for="descripcion">DESCRIPCION:</label><br>
+                    <label for="descripcion">
+                        DESCRIPCION:
+                        <span *ngIf="requiereDescripcionEstado" class="obligatorio"> *</span>
+                    </label><br>
                     <textarea [(ngModel)]="descripcion" name="descripcion"
-                        (input)="descripcion = descripcion.toUpperCase()"></textarea>
+                        (input)="descripcion = descripcion.toUpperCase()"
+                        [class.input-error]="intentadoGuardar && requiereDescripcionEstado && !descripcion?.trim()">
+                    </textarea>
+                    <span class="mensaje-error-campo"
+                        *ngIf="intentadoGuardar && requiereDescripcionEstado && !descripcion?.trim()">
+                        Debe explicar el motivo del estado seleccionado
+                    </span>
                 </div>
 
 
 
                 <div class="botones-registroeditar">
 
-                    <!-- Botón Registrar/Actualizar -->
+                    <!-- Boton Registrar/Actualizar -->
                     <div>
                         <input type="submit" id="checkboxInput" [value]="modoEdicion ? 'Actualizar' : 'Registrar'">
                         <label for="checkboxInput" class="bookmark">
@@ -208,7 +218,7 @@
                         </label>
                     </div>
 
-                    <!-- Botón Editar (solo si tiene permiso) -->
+                    <!-- Boton Editar (solo si tiene permiso) -->
                     <div *ngIf="puedeEditarRegistro && !modoEdicion" (click)="abrirModalBuscarImpresora()">
                         <input id="checkboxInput2">
                         <label for="checkboxInput2" class="bookmark2">
@@ -216,7 +226,7 @@
                         </label>
                     </div>
 
-                    <!-- Botón Limpiar (se oculta en modo edición) -->
+                    <!-- Boton Limpiar (se oculta en modo edicion) -->
                     <div *ngIf="!puedeEditarRegistro || modoEdicion" (click)="limpiarFormularioEditar()">
                         <input id="checkboxInput3">
                         <label for="checkboxInput3" class="bookmark3">
@@ -421,7 +431,7 @@
                         <small>{{ impresora.tipo.descripcion }} | {{ impresora.estado }}</small>
                     </div>
 
-                    <!-- Icono de selección -->
+                    <!-- Icono de seleccion -->
                     <div class="resultado-estado-modal">
                         <span class="estado-badge" [class.estado-activo]="impresora.activo"
                             [class.estado-inactivo]="!impresora.activo">

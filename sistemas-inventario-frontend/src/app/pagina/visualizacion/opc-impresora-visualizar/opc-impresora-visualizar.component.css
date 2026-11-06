@@ -1,6 +1,6 @@
 /* CONTENEDOR PRINCIPAL */
 
-.contenedor-regDispositivo {
+.contenedor-regImpresora {
     height: auto;
     margin: auto;
     padding: 15px;
@@ -11,11 +11,11 @@
     position: relative;
 }
 
-.contenedor-regDispositivo .contenido {
+.contenedor-regImpresora .contenido {
     position: relative;
 }
 
-.contenedor-regDispositivo .contenido .fila-de-tres {
+.contenedor-regImpresora .contenido .fila-de-tres {
     display: grid;
     grid-template-columns: 1fr 1fr 1fr;
     gap: 10px 5px;
@@ -23,7 +23,7 @@
     margin: auto;
 }
 
-.contenedor-regDispositivo .contenido label {
+.contenedor-regImpresora .contenido label {
     font-weight: bold;
     margin-bottom: 0.5em;
     color: #494949;
@@ -31,7 +31,7 @@
     letter-spacing: 1px;
 }
 
-.contenedor-regDispositivo .contenido .opcionForm {
+.contenedor-regImpresora .contenido .opcionForm {
     width: 140px;
     padding: 7px;
     border: 1px solid #ddd;
@@ -44,19 +44,19 @@
     font-size: 13px;
 }
 
-.contenedor-regDispositivo .contenido .select {
+.contenedor-regImpresora .contenido .select {
     width: 155px;
     padding: 6px;
 }
 
-.contenedor-regDispositivo .contenido .opcionForm:focus,
-.contenedor-regDispositivo .contenido textarea:focus {
+.contenedor-regImpresora .contenido .opcionForm:focus,
+.contenedor-regImpresora .contenido textarea:focus {
     border-color: rgba(49, 161, 253, 0.623);
     background-color: #fff;
     box-shadow: 0 0 7px rgba(100, 51, 219, 0.3);
 }
 
-.contenedor-regDispositivo .contenido input[type="date"] {
+.contenedor-regImpresora .contenido input[type="date"] {
     width: 142px;
     padding: 6px;
     border: 1px solid #ddd;
@@ -67,7 +67,29 @@
     font-size: 13px;
 }
 
-.contenedor-regDispositivo .contenido textarea {
+
+.input-error {
+    border: 1px solid #c62828 !important;
+    background-color: #fff5f5 !important;
+    box-shadow: 0 0 5px rgba(198, 40, 40, 0.2) !important;
+}
+
+.input-error:focus {
+    border-color: #c62828 !important;
+    box-shadow: 0 0 7px rgba(198, 40, 40, 0.35) !important;
+}
+
+.mensaje-error-campo {
+    display: block;
+    margin-top: 4px;
+    font-size: 11px;
+    color: #c62828;
+    font-weight: 500;
+    position: absolute;
+}
+
+
+.contenedor-regImpresora .contenido textarea {
     width: 100%;
     height: 50px;
     border: 1px solid #ddd;
@@ -80,23 +102,23 @@
     letter-spacing: 1px;
 }
 
-.contenedor-regDispositivo .contenido .textarea {
+.contenedor-regImpresora .contenido .textarea {
     grid-column: span 2;
 }
 
 
-.contenedor-regDispositivo .contenido .contenedor-imagen {
+.contenedor-regImpresora .contenido .contenedor-imagen {
     border-radius: 7px;
     grid-row: span 2;
     margin-top: -25px;
 }
 
-.contenedor-regDispositivo .contenedor-imagen {
+.contenedor-regImpresora .contenedor-imagen {
     display: inline-block;
     position: relative;
 }
 
-.contenedor-regDispositivo .contenedor-imagen .contenido-img {
+.contenedor-regImpresora .contenedor-imagen .contenido-img {
     border: 2.5px dashed rgba(58, 57, 57, 0.5);
     background-color: #f9f9f9;
     width: 120px;
@@ -113,11 +135,11 @@
     margin-left: 10px;
 }
 
-.contenedor-regDispositivo .contenedor-imagen .contenido-img:hover {
+.contenedor-regImpresora .contenedor-imagen .contenido-img:hover {
     background: rgba(5, 5, 5, 0.17);
 }
 
-.contenedor-regDispositivo .contenedor-imagen .contenido-img .icono-img-prod {
+.contenedor-regImpresora .contenedor-imagen .contenido-img .icono-img-prod {
     position: absolute;
     top: 50%;
     left: 50%;
@@ -128,7 +150,7 @@
     color: rgba(153, 153, 153, 0.671);
 }
 
-.contenedor-regDispositivo .contenedor-imagen .contenido-img img {
+.contenedor-regImpresora .contenedor-imagen .contenido-img img {
     position: absolute;
     top: 0;
     left: 0;
@@ -139,7 +161,7 @@
     height: 97%;
 }
 
-.contenedor-regDispositivo .contenedor-imagen .contenido-img input[type="file"] {
+.contenedor-regImpresora .contenedor-imagen .contenido-img input[type="file"] {
     opacity: 0;
     width: 100%;
     height: 100%;
@@ -147,7 +169,7 @@
     display: block;
     cursor: pointer;
     z-index: 1;
-} 
+}
 
 
 /* BOTON */
@@ -169,8 +191,8 @@
     align-items: center;
 }
 
-.contenedor-regDispositivo .contenido .bookmark,
-.contenedor-regDispositivo .contenido .bookmark3 {
+.contenedor-regImpresora .contenido .bookmark,
+.contenedor-regImpresora .contenido .bookmark3 {
     position: absolute;
     cursor: pointer;
     display: flex;
@@ -180,8 +202,8 @@
     bottom: 0px;
 }
 
-.contenedor-regDispositivo .contenido .bookmark2,
-.contenedor-regDispositivo .contenido .bookmark4 {
+.contenedor-regImpresora .contenido .bookmark2,
+.contenedor-regImpresora .contenido .bookmark4 {
     position: absolute;
     cursor: pointer;
     display: flex;
@@ -192,18 +214,18 @@
 }
 
 /* Ocultar el input submit */
-.contenedor-regDispositivo .contenido #checkboxInput,
-.contenedor-regDispositivo .contenido #checkboxInput2,
-.contenedor-regDispositivo .contenido #checkboxInput3,
-.contenedor-regDispositivo .contenido #checkboxInput4 {
+.contenedor-regImpresora .contenido #checkboxInput,
+.contenedor-regImpresora .contenido #checkboxInput2,
+.contenedor-regImpresora .contenido #checkboxInput3,
+.contenedor-regImpresora .contenido #checkboxInput4 {
     display: none;
 }
 
 /* Estilo del icono */
-.contenedor-regDispositivo .contenido .bookmark mat-icon,
-.contenedor-regDispositivo .contenido .bookmark2 mat-icon,
-.contenedor-regDispositivo .contenido .bookmark3 mat-icon,
-.contenedor-regDispositivo .contenido .bookmark4 mat-icon {
+.contenedor-regImpresora .contenido .bookmark mat-icon,
+.contenedor-regImpresora .contenido .bookmark2 mat-icon,
+.contenedor-regImpresora .contenido .bookmark3 mat-icon,
+.contenedor-regImpresora .contenido .bookmark4 mat-icon {
     height: 60px;
     width: 60px;
     font-size: 60px;
@@ -211,8 +233,8 @@
 }
 
 /* Estilo para el icono antes de que se haga clic */
-.contenedor-regDispositivo .contenido .bookmark::before {
-    content: "\e5cd"; 
+.contenedor-regImpresora .contenido .bookmark::before {
+    content: "\e5cd";
     /* icono inicial */
     font-family: 'Material Icons';
     position: absolute;
@@ -221,7 +243,7 @@
     top: 20px;
 }
 
-.contenedor-regDispositivo .contenido .bookmark2::before {
+.contenedor-regImpresora .contenido .bookmark2::before {
     content: "\e254";
     font-family: 'Material Icons';
     position: absolute;
@@ -230,7 +252,7 @@
     top: 20px;
 }
 
-.contenedor-regDispositivo .contenido .bookmark3::before {
+.contenedor-regImpresora .contenido .bookmark3::before {
     content: "\e5cd";
     font-family: 'Material Icons';
     position: absolute;
@@ -239,7 +261,7 @@
     top: 20px;
 }
 
-.contenedor-regDispositivo .contenido .bookmark4::before {
+.contenedor-regImpresora .contenido .bookmark4::before {
     content: "\e161";
     font-family: 'Material Icons';
     position: absolute;
@@ -250,25 +272,25 @@
 
 
 /* Cambio de color al hacer clic en el icono */
-.contenedor-regDispositivo .contenido #checkboxInput:active+.bookmark mat-icon,
-.contenedor-regDispositivo .contenido #checkboxInput2:active+.bookmark2 mat-icon,
-.contenedor-regDispositivo .contenido #checkboxInput3:active+.bookmark3 mat-icon {
+.contenedor-regImpresora .contenido #checkboxInput:active+.bookmark mat-icon,
+.contenedor-regImpresora .contenido #checkboxInput2:active+.bookmark2 mat-icon,
+.contenedor-regImpresora .contenido #checkboxInput3:active+.bookmark3 mat-icon {
     color: #4a61e2;
 }
 
 /* Estilo cuando se presiona el boton */
-.contenedor-regDispositivo .contenido .bookmark:active,
-.contenedor-regDispositivo .contenido .bookmark2:active,
-.contenedor-regDispositivo .contenido .bookmark3:active {
+.contenedor-regImpresora .contenido .bookmark:active,
+.contenedor-regImpresora .contenido .bookmark2:active,
+.contenedor-regImpresora .contenido .bookmark3:active {
     transform: translateY(4px);
     /* Efecto de "presionar" */
 }
 
 
-#mensaje-advertencia{
-    color: #d32f2f; 
-    font-size: 11px; 
-    margin-top: 4px; 
+#mensaje-advertencia {
+    color: #d32f2f;
+    font-size: 11px;
+    margin-top: 4px;
     display: block;
     width: 220px;
     right: -35px;
@@ -276,16 +298,16 @@
 }
 
 
-.contenedor-regDispositivo .contenido .campo-bloqueado {
+.contenedor-regImpresora .contenido .campo-bloqueado {
     padding: 7px;
-    background-color: #e4e9ef;        
+    background-color: #e4e9ef;
     border-radius: 6px;
     color: #5a5a5a;
     font-size: 12px;
     font-weight: 600;
     display: flex;
     align-items: center;
-    cursor: not-allowed;              
-    user-select: none;               
-    box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.05); 
+    cursor: not-allowed;
+    user-select: none;
+    box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.05);
 }

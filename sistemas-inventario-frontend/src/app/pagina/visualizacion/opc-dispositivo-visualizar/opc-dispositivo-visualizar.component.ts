@@ -43,6 +43,7 @@ export class OpcDispositivoVisualizarComponent implements OnInit {
   modoEdicion = false;
   enviando = false;
   puedeEditar = false;
+  intentadoGuardar = false;
 
   // Catalogos
   tipos: any[] = [];
@@ -80,6 +81,7 @@ export class OpcDispositivoVisualizarComponent implements OnInit {
   // ========== MODO EDICIÓN ==========
   activarEdicion(): void {
     this.modoEdicion = true;
+    this.intentadoGuardar = false;
     this.cargarCatalogosIniciales();
   }
 
@@ -160,6 +162,18 @@ export class OpcDispositivoVisualizarComponent implements OnInit {
   // ========== GUARDAR ==========
   guardarCambios(): void {
     if (this.enviando) return;
+
+    this.intentadoGuardar = true;   // ← NUEVO
+
+    // si el estado requiere descripcion y esta vacia, no guardar
+    if (this.requiereDescripcionEstado && (!this.dispositivoEdit.descripcion || this.dispositivoEdit.descripcion.trim() === '')) {
+      this.notificacionSnackbarService.warning(
+        'Descripcion requerida',
+        'Debe explicar el motivo del estado seleccionado'
+      );
+      return;
+    }
+
     this.enviando = true;
 
     const d = this.dispositivoEdit;
@@ -170,7 +184,9 @@ export class OpcDispositivoVisualizarComponent implements OnInit {
       facturaCompra: (d.facturaCompra || 'NO TIENE').toUpperCase(),
       fechaCompra: d.fechaCompra || null,
       activo: d.activo ?? true,
-      descripcion: (d.descripcion || 'SIN DESCRIPCION').toUpperCase(),
+      descripcion: (d.descripcion && d.descripcion.trim() !== '')
+        ? d.descripcion.toUpperCase()
+        : 'SE ENCUENTRA EN OPTIMAS CONDICIONES',
       estado: d.estado,
       pulgadas: (d.pulgadas || 'NO ESPECIFICADO').toUpperCase(),
       ram: d.ram,
@@ -192,17 +208,22 @@ export class OpcDispositivoVisualizarComponent implements OnInit {
             'Dispositivo actualizado', `Serial: ${respuesta.serial}`
           );
           this.enviando = false;
-          this.dispositivo = JSON.parse(JSON.stringify(this.dispositivoEdit));
+          this.intentadoGuardar = false;   // ← NUEVO
+
+          // Usar la RESPUESTA del backend para reflejar el fallback real
+          this.dispositivo = { ...this.dispositivo, ...respuesta };
+          this.dispositivoEdit = JSON.parse(JSON.stringify(this.dispositivo));
+
           this.modoEdicion = false;
 
-          // Recargar tabla
+          // Recargar imagen del modelo si aplica
+          if (this.dispositivo.modelo?.rutaImagen) {
+            const urlLimpia = this.dispositivo.modelo.rutaImagen.split('&token=')[0];
+            this.imagenModelo = this.sanitizer.bypassSecurityTrustResourceUrl(urlLimpia);
+          }
+
           if (this.data.recargarTabla) this.data.recargarTabla();
         },
-        error: (err) => {
-          const mensaje = err.error?.message || 'Error al actualizar el dispositivo';
-          this.notificacionSnackbarService.error('Error', mensaje);
-          this.enviando = false;
-        }
       });
   }
 
@@ -222,6 +243,7 @@ export class OpcDispositivoVisualizarComponent implements OnInit {
   }
 
   onEstadoChange(): void {
+    // 1. Manejar activo/inactivo (logica existente)
     if (this.dispositivoEdit.estado === 'INOPERATIVO') {
       if (!this.dispositivo.asignado) {
         this.dispositivoEdit.activo = false;
@@ -234,5 +256,29 @@ export class OpcDispositivoVisualizarComponent implements OnInit {
     } else {
       this.dispositivoEdit.activo = true;
     }
+
+    // 2. borrar o restaurar descripcion segun el estado
+    if (this.dispositivoEdit.estado === this.dispositivo.estado) {
+      this.dispositivoEdit.descripcion = this.dispositivo.descripcion || '';
+    } else {
+      this.dispositivoEdit.descripcion = '';
+    }
+
+    // 3. Aviso si el nuevo estado requiere descripcion
+    if (this.requiereDescripcionEstado && (!this.dispositivoEdit.descripcion || this.dispositivoEdit.descripcion.trim() === '')) {
+      this.notificacionSnackbarService.info(
+        'Descripcion requerida',
+        `El estado "${this.dispositivoEdit.estado}" requiere que describa el motivo`
+      );
+    }
   }
+
+
+  get requiereDescripcionEstado(): boolean {
+    return this.dispositivoEdit.estado === 'ESTADO REGULAR'
+      || this.dispositivoEdit.estado === 'ESTADO DEFICIENTE'
+      || this.dispositivoEdit.estado === 'INOPERATIVO';
+  }
+
+
 }

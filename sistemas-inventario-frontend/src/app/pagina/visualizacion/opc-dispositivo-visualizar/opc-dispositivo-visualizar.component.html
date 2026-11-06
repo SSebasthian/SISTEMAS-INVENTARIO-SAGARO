@@ -13,7 +13,8 @@
             <!-- TIPO (no editable) -->
             <div class="contenido-opcion">
                 <label>TIPO DE DISPOSITIVO<br></label>
-                <input class="opcionForm" type="text" [value]="dispositivo.tipo?.descripcion" [class.campo-bloqueado]="modoEdicion" readonly>
+                <input class="opcionForm" type="text" [value]="dispositivo.tipo?.descripcion"
+                    [class.campo-bloqueado]="modoEdicion" readonly>
             </div>
 
             <!-- SERIAL (no editable) -->
@@ -26,19 +27,22 @@
             <!-- MARCA (no editable) -->
             <div class="contenido-opcion">
                 <label>MARCA<br></label>
-                <input class="opcionForm" type="text" [value]="dispositivo.marca?.descripcion" [class.campo-bloqueado]="modoEdicion" readonly>
+                <input class="opcionForm" type="text" [value]="dispositivo.marca?.descripcion"
+                    [class.campo-bloqueado]="modoEdicion" readonly>
             </div>
 
             <!-- MODELO (no editable) -->
             <div class="contenido-opcion">
                 <label>MODELO:<br></label>
-                <input class="opcionForm" type="text" [value]="dispositivo.modelo?.descripcion" [class.campo-bloqueado]="modoEdicion" readonly>
+                <input class="opcionForm" type="text" [value]="dispositivo.modelo?.descripcion"
+                    [class.campo-bloqueado]="modoEdicion" readonly>
             </div>
 
             <!-- SO (no editable) -->
             <div class="contenido-opcion">
                 <label>SISTEMA OPERATIVO<br></label>
-                <input class="opcionForm" type="text" [value]="dispositivo.sistemaOperativo?.descripcion" [class.campo-bloqueado]="modoEdicion" readonly>
+                <input class="opcionForm" type="text" [value]="dispositivo.sistemaOperativo?.descripcion"
+                    [class.campo-bloqueado]="modoEdicion" readonly>
             </div>
 
             <!-- VERSION SO -->
@@ -194,8 +198,17 @@
 
             <!-- DESCRIPCION -->
             <div class="contenido-opcion textarea">
-                <label for="descripcion">DESCRIPCION:<br></label>
-                <textarea [(ngModel)]="dispositivoEdit.descripcion" [readonly]="!modoEdicion"></textarea>
+                <label for="descripcion">
+                    DESCRIPCION:<span *ngIf="requiereDescripcionEstado" class="obligatorio"> *</span><br>
+                </label>
+                <textarea [(ngModel)]="dispositivoEdit.descripcion" [readonly]="!modoEdicion"
+                    (input)="dispositivoEdit.descripcion = dispositivoEdit.descripcion.toUpperCase()"
+                    [class.input-error]="intentadoGuardar && requiereDescripcionEstado && !dispositivoEdit.descripcion?.trim()">
+                </textarea>
+                <span class="mensaje-error-campo"
+                    *ngIf="intentadoGuardar && requiereDescripcionEstado && !dispositivoEdit.descripcion?.trim()">
+                    Debe explicar el motivo del estado seleccionado
+                </span>
             </div>
 
             <!-- BOTONES -->
@@ -229,4 +242,5 @@
 
         </div>
     </div>
+    <br>
 </div>

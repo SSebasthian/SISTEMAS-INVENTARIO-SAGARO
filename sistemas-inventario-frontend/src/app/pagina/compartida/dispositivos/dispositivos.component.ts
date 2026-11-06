@@ -12,7 +12,7 @@ import { forkJoin } from 'rxjs';
 import { MatDialog } from '@angular/material/dialog';
 import { AsigDispositivoComponent } from '../../asignaciones/asig-dispositivo/asig-dispositivo.component';
 import { AreaLlamarDatos } from './../../../arquitectura/interface/LlamarDatos/AreaRespuesta.interface';
-import { OpcDispositivoVisualizarComponent } from '../../registro/opc-dispositivo-visualizar/opc-dispositivo-visualizar.component';
+import { OpcDispositivoVisualizarComponent } from '../../visualizacion/opc-dispositivo-visualizar/opc-dispositivo-visualizar.component';
 
 
 @Component({

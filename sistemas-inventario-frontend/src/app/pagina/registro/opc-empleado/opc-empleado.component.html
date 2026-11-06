@@ -13,14 +13,15 @@
             Campo requerido
           </span>
         </p>
+        
         <p *ngIf="empleado.activo">
-  <label>FECHA DE INGRESO</label>
-  <input class="opcionForm" type="date" [(ngModel)]="empleado.fechaIngreso" name="fechaIngreso" required
-    [class.input-error]="intentadoGuardar && !empleado.fechaIngreso">
-  <span class="mensaje-error-campo" *ngIf="intentadoGuardar && !empleado.fechaIngreso">
-    Campo requerido
-  </span>
-</p>
+          <label>FECHA DE INGRESO</label>
+          <input class="opcionForm" type="date" [(ngModel)]="empleado.fechaIngreso" name="fechaIngreso" required
+            [class.input-error]="intentadoGuardar && !empleado.fechaIngreso">
+          <span class="mensaje-error-campo" *ngIf="intentadoGuardar && !empleado.fechaIngreso">
+            Campo requerido
+          </span>
+        </p>
 
         <p *ngIf="!empleado.activo">
           <label>FECHA DE RETIRO</label>

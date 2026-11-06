@@ -12,9 +12,9 @@ import { ConsultarEmpleadoService } from '../../../arquitectura/servicio/consult
 import { A11yModule } from "@angular/cdk/a11y";
 import { forkJoin } from 'rxjs';
 import { MatDialog } from '@angular/material/dialog';
-import { OpcEquipoVisualizarComponent } from '../../registro/opc-equipo-visualizar/opc-equipo-visualizar.component';
-import { OpcDispositivoVisualizarComponent } from '../../registro/opc-dispositivo-visualizar/opc-dispositivo-visualizar.component';
-import { OpcImpresoraVisualizarComponent } from '../../registro/opc-impresora-visualizar/opc-impresora-visualizar.component';
+import { OpcEquipoVisualizarComponent } from '../../visualizacion/opc-equipo-visualizar/opc-equipo-visualizar.component';
+import { OpcDispositivoVisualizarComponent } from '../../visualizacion/opc-dispositivo-visualizar/opc-dispositivo-visualizar.component';
+import { OpcImpresoraVisualizarComponent } from '../../visualizacion/opc-impresora-visualizar/opc-impresora-visualizar.component';
 import { ConsultarEquipoService } from './../../../arquitectura/servicio/consulta/ConsultarEquipo.service';
 import { ConsultarImpresoraService } from '../../../arquitectura/servicio/consulta/ConsultarImpresora.service';
 import { ConsultarDispositivoService } from '../../../arquitectura/servicio/consulta/ConsultarDispositivo.service';

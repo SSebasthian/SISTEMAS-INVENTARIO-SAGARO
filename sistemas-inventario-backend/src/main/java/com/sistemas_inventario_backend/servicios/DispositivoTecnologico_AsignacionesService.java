@@ -16,9 +16,9 @@ import java.util.stream.Collectors;
 
 @Service
 @RequiredArgsConstructor
-public class EquipoDeComputo_AsignacionService {
+public class DispositivoTecnologico_AsignacionesService {
 
-    private final EquipoDeComputo_AsignacionRepository asignacionRepository;
+    private final DispositivoTecnologico_AsignacionesRepository asignacionRepository;
     private final EmpleadoRepository empleadoRepository;
     private final AreaRepository areaRepository;
     private final EquipoDeComputoRepository equipoDeComputoRepository;
@@ -57,7 +57,7 @@ public class EquipoDeComputo_AsignacionService {
             throw new RuntimeException("El serial ya esta asignado activamente");
         }
 
-        EquipoDeComputo_Asignacion asignacion = new EquipoDeComputo_Asignacion();
+        DispositivoTecnologico_Asignaciones asignacion = new DispositivoTecnologico_Asignaciones();
         asignacion.setCatalogo(catalogo);
         asignacion.setTipo(tipo);
         asignacion.setSerialActivo(solicitud.getSerialActivo());
@@ -84,7 +84,7 @@ public class EquipoDeComputo_AsignacionService {
             asignacion.setEmpleado(null);
         }
 
-        EquipoDeComputo_Asignacion guardada = asignacionRepository.save(asignacion);
+        DispositivoTecnologico_Asignaciones guardada = asignacionRepository.save(asignacion);
 
         // Si viene detalle, guardarlo asociado a la asignacion
         if (solicitud.getDetalle() != null) {
@@ -192,15 +192,20 @@ public class EquipoDeComputo_AsignacionService {
     // ========== DEVOLVER ==========
     @Transactional
     public void devolver(Long asignacionId, LocalDate fechaDevolucion, String observacionesDevolucion) {
-        EquipoDeComputo_Asignacion asignacion = asignacionRepository.findById(asignacionId)
+        DispositivoTecnologico_Asignaciones asignacion = asignacionRepository.findById(asignacionId)
                 .orElseThrow(() -> new RuntimeException("Asignacion no encontrada con ID: " + asignacionId));
 
         asignacion.setActivo(false);
         asignacion.setFechaDevolucion(fechaDevolucion != null ? fechaDevolucion : LocalDate.now());
 
-        // Reemplazar directamente, no concatenar
+        // Concatenar con las observaciones previas para conservar el historico
         if (observacionesDevolucion != null && !observacionesDevolucion.isEmpty()) {
-            asignacion.setObservaciones(observacionesDevolucion);
+            String previas = asignacion.getObservaciones();
+            if (previas != null && !previas.trim().isEmpty()) {
+                asignacion.setObservaciones(previas + " | " + observacionesDevolucion);
+            } else {
+                asignacion.setObservaciones(observacionesDevolucion);
+            }
         }
 
         // Desactivar detalle y liberar IP
@@ -234,7 +239,7 @@ public class EquipoDeComputo_AsignacionService {
     }
 
     public AsignacionesRespuesta obtenerAsignacionActual(String serialActivo) {
-        EquipoDeComputo_Asignacion asignacion = asignacionRepository.findFirstBySerialActivoAndActivoTrue(serialActivo);
+        DispositivoTecnologico_Asignaciones asignacion = asignacionRepository.findFirstBySerialActivoAndActivoTrue(serialActivo);
         return asignacion != null ? convertirADTO(asignacion) : null;
     }
 
@@ -253,7 +258,7 @@ public class EquipoDeComputo_AsignacionService {
     }
 
 
-    public EquipoDeComputo_Asignacion obtenerPorConsecutivo(Long consecutivo) {
+    public DispositivoTecnologico_Asignaciones obtenerPorConsecutivo(Long consecutivo) {
         return asignacionRepository.findById(consecutivo)
                 .orElseThrow(() -> new RuntimeException("Asignacion no encontrada con consecutivo: " + consecutivo));
     }
@@ -275,7 +280,7 @@ public class EquipoDeComputo_AsignacionService {
         }
     }
 
-    private AsignacionesRespuesta convertirADTO(EquipoDeComputo_Asignacion a) {
+    private AsignacionesRespuesta convertirADTO(DispositivoTecnologico_Asignaciones a) {
         AsignacionesRespuesta dto = new AsignacionesRespuesta();
         dto.setConsecutivo(a.getConsecutivo());
         dto.setCatalogoCodigo(a.getCatalogo().getCodigo());
@@ -307,7 +312,7 @@ public class EquipoDeComputo_AsignacionService {
 
     // OBTENER ASIGNACIONES POR EMPLEADO CON DETALLE
     public List<AsignacionPorEmpleado> obtenerAsignacionesPorEmpleadoConDetalle(String cedula) {
-        List<EquipoDeComputo_Asignacion> asignaciones = asignacionRepository.findByEmpleadoCedulaAndActivoTrue(cedula);
+        List<DispositivoTecnologico_Asignaciones> asignaciones = asignacionRepository.findByEmpleadoCedulaAndActivoTrue(cedula);
 
         return asignaciones.stream().map(a -> {
             AsignacionPorEmpleado dto = new AsignacionPorEmpleado();
@@ -349,7 +354,7 @@ public class EquipoDeComputo_AsignacionService {
     @Transactional
     public void actualizarDetalleEquipo(String serial, EquipoDeComputo_Detalle nuevoDetalle, Integer ipNumero) {
         // 1. Obtener asignacion activa
-        EquipoDeComputo_Asignacion asignacion = asignacionRepository
+        DispositivoTecnologico_Asignaciones asignacion = asignacionRepository
                 .findFirstBySerialActivoAndActivoTrue(serial);
         if (asignacion == null) {
             throw new RuntimeException("El equipo no tiene una asignacion activa");

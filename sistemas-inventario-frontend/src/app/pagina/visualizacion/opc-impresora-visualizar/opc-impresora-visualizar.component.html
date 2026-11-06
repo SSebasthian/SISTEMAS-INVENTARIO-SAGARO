@@ -117,8 +117,17 @@
 
             <!-- DESCRIPCION (editable) -->
             <div class="contenido-opcion textarea">
-                <label for="descripcion">DESCRIPCION:<br></label>
-                <textarea [(ngModel)]="impresoraEdit.descripcion" [readonly]="!modoEdicion"></textarea>
+                <label for="descripcion">
+                    DESCRIPCION:<span *ngIf="requiereDescripcionEstado" class="obligatorio"> *</span><br>
+                </label>
+                <textarea [(ngModel)]="impresoraEdit.descripcion" [readonly]="!modoEdicion"
+                    (input)="impresoraEdit.descripcion = impresoraEdit.descripcion.toUpperCase()"
+                    [class.input-error]="intentadoGuardar && requiereDescripcionEstado && !impresoraEdit.descripcion?.trim()">
+                </textarea>
+                <span class="mensaje-error-campo"
+                    *ngIf="intentadoGuardar && requiereDescripcionEstado && !impresoraEdit.descripcion?.trim()">
+                    Debe explicar el motivo del estado seleccionado
+                </span>
             </div>
 
             <!-- BOTONES -->
@@ -152,4 +161,5 @@
 
         </div>
     </div>
+    <br>
 </div>

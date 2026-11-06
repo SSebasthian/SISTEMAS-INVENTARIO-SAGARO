@@ -53,6 +53,11 @@ mat-form-field input.inputbuscar,
     text-transform: uppercase !important;
 }
 
+
+.inputbuscar::placeholder {
+  text-transform: none;
+}
+
 .contenedor-regEquipo .contenido .select {
     width: 225px;
     padding: 8.5px;
@@ -88,6 +93,7 @@ mat-form-field input.inputbuscar,
     resize: none;
     letter-spacing: 1px;
 }
+
 
 .contenedor-regEquipo .contenido .textarea {
     grid-column: span 2;

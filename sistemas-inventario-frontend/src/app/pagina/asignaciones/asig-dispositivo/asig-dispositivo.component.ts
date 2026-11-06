@@ -185,47 +185,50 @@ export class AsigDispositivoComponent {
   asignar(): void {
     // Validar que haya un empleado seleccionado
     if (!this.empleadoSeleccionado) {
-        this.notificacionSnackbarService.warning('Empleado requerido', 'Seleccione un empleado');
-        return;
+      this.notificacionSnackbarService.warning('Empleado requerido', 'Seleccione un empleado');
+      return;
     }
 
     // Validar que el empleado tenga cédula
     if (!this.empleadoSeleccionado.cedula || this.empleadoSeleccionado.cedula.trim() === '') {
-        this.notificacionSnackbarService.error('Error', 'El empleado seleccionado no tiene cédula válida');
-        return;
+      this.notificacionSnackbarService.error('Error', 'El empleado seleccionado no tiene cédula válida');
+      return;
     }
 
     // Validar que el empleado tenga área
     if (!this.empleadoSeleccionado.area?.codigo) {
-        this.notificacionSnackbarService.error('Error', 'El empleado seleccionado no tiene un área asignada');
-        return;
+      this.notificacionSnackbarService.error('Error', 'El empleado seleccionado no tiene un área asignada');
+      return;
     }
 
     // Validar fecha de asignación
     if (!this.fechaAsignacion) {
-        this.notificacionSnackbarService.warning('Fecha requerida', 'Seleccione una fecha de asignación');
-        return;
+      this.notificacionSnackbarService.warning('Fecha requerida', 'Seleccione una fecha de asignación');
+      return;
     }
+
+    const tipoDesc = (this.dispositivo?.tipo?.descripcion ?? '').toUpperCase();
+    const estadoEquipo = this.dispositivo?.estado || 'SIN ESTADO';
 
     let observacionesFormateadas = '';
     if (this.observaciones && this.observaciones.trim() !== '') {
-        observacionesFormateadas = `ASIGNACION: ${this.observaciones}`;
+      observacionesFormateadas = `ASIGNACION: ${this.observaciones}`;
     } else {
-        observacionesFormateadas = 'ASIGNACION: SIN OBSERVACIONES';
+      observacionesFormateadas = `ASIGNACION: SE CONFIGURA Y ASIGNA ${tipoDesc} - ${estadoEquipo}`;
     }
 
     const asignacionData = {
-        empleadoCedula: this.empleadoSeleccionado.cedula,
-        areaCodigo: this.empleadoSeleccionado.area.codigo,  // ← Enviar el área del empleado
-        catalogoCodigo: 2,  // Dispositivo móvil
-        tipoCodigo: this.dispositivo.tipo?.codigo,
-        serialActivo: this.dispositivo.serial,
-        fechaAsignacion: this.fechaAsignacion,
-        observaciones: observacionesFormateadas
+      empleadoCedula: this.empleadoSeleccionado.cedula,
+      areaCodigo: this.empleadoSeleccionado.area.codigo,  // ← Enviar el área del empleado
+      catalogoCodigo: 2,  // Dispositivo móvil
+      tipoCodigo: this.dispositivo.tipo?.codigo,
+      serialActivo: this.dispositivo.serial,
+      fechaAsignacion: this.fechaAsignacion,
+      observaciones: observacionesFormateadas
     };
 
     this.dialogRef.close({ success: true, data: asignacionData });
-}
+  }
 
 
   activarDevolucion(): void {
@@ -254,20 +257,9 @@ export class AsigDispositivoComponent {
       return;
     }
 
-    // Obtener el texto original y limpiarlo
-    let textoOriginal = this.dispositivo.observaciones || '';
-    let textoLimpio = textoOriginal.replace(/^ASIGNACION:\s*/, '').split(' | ')[0];
-
-    if (!textoLimpio || textoLimpio.trim() === '') {
-      textoLimpio = 'SIN OBSERVACIONES';
-    }
-
-    let detalle = '';
-    if (this.detalleDevolucion && this.detalleDevolucion.trim() !== '') {
-      detalle = ` | DEVOLUCION: ${this.detalleDevolucion}`;
-    }
-
-    const observacionesCompletas = `ASIGNACION: ${textoLimpio}${detalle}`;
+    const observacionesCompletas = this.detalleDevolucion?.trim()
+      ? `DEVOLUCION: ${this.detalleDevolucion}`
+      : 'DEVOLUCION: SE DEVUELVE EQUIPO EN OPTIMAS CONDICIONES';
 
     const data = {
       observaciones: observacionesCompletas,
@@ -324,20 +316,9 @@ export class AsigDispositivoComponent {
       return;
     }
 
-    // Obtener el texto original y limpiarlo
-    let textoOriginal = this.dispositivo.observaciones || '';
-    let textoLimpio = textoOriginal.replace(/^ASIGNACION:\s*/, '').split(' | ')[0];
-
-    if (!textoLimpio || textoLimpio.trim() === '') {
-      textoLimpio = 'SIN OBSERVACIONES';
-    }
-
-    let detalle = '';
-    if (this.detalleDevolucion && this.detalleDevolucion.trim() !== '') {
-      detalle = ` | DEVOLUCION: ${this.detalleDevolucion}`;
-    }
-
-    const observacionesCompletas = `ASIGNACION: ${textoLimpio}${detalle}`;
+    const observacionesCompletas = this.detalleDevolucion?.trim()
+      ? `DEVOLUCION: ${this.detalleDevolucion}`
+      : 'DEVOLUCION: SE DEVUELVE EQUIPO EN OPTIMAS CONDICIONES';
 
     const data = {
       observaciones: observacionesCompletas,

@@ -25,7 +25,10 @@ export class OpcEquipoVisualizarComponent {
   modoEdicion: boolean = false;
   equipoEdit: any = {};
   enviando = false;
-  equipo: any; 
+  equipo: any;
+  intentadoGuardar = false;
+
+
   // Listas para los selects (CATALOGOS)
   tipos: any[] = [];
   marcas: any[] = [];
@@ -34,16 +37,17 @@ export class OpcEquipoVisualizarComponent {
   versionesSO: any[] = [];
   soloLectura: boolean = false;
 
-   constructor(
+
+  constructor(
     public dialogRef: MatDialogRef<OpcEquipoVisualizarComponent>,
     // Cambiamos la inyeccion para recibir el equipo y la funcion
-    @Inject(MAT_DIALOG_DATA) public data: { equipo: EquipoDeComputoLlamarDatos, recargarTabla: Function }, 
+    @Inject(MAT_DIALOG_DATA) public data: { equipo: EquipoDeComputoLlamarDatos, recargarTabla: Function },
     private sanitizer: DomSanitizer,
     private permisoModuloService: PermisoModuloService,
     private registroEquipoService: RegistroEquipoService,
     private notificacionSnackbarService: NotificacionSnackbarService,
     private registroCatalogoService: RegistroCatalogoService
-  ) { 
+  ) {
     // Asignamos el equipo de los datos a la propiedad equipo
     this.equipo = this.data.equipo;
   }
@@ -71,6 +75,7 @@ export class OpcEquipoVisualizarComponent {
 
   activarEdicion() {
     this.modoEdicion = true;
+    this.intentadoGuardar = false;
     this.cargarCatalogosIniciales();
   }
 
@@ -134,6 +139,19 @@ export class OpcEquipoVisualizarComponent {
   // --- GUARDAR ---
   guardarCambios() {
     if (this.enviando) return;
+
+    this.intentadoGuardar = true;   // ← NUEVO
+
+    // si el estado requiere descripcion y esta vacia, no guardar
+    if (this.requiereDescripcionEstado && (!this.equipoEdit.descripcion || this.equipoEdit.descripcion.trim() === '')) {
+      this.notificacionSnackbarService.warning(
+        'Descripcion requerida',
+        'Debe explicar el motivo del estado seleccionado'
+      );
+      return;
+    }
+
+
     this.enviando = true;
 
     const equipoData: any = {
@@ -142,7 +160,9 @@ export class OpcEquipoVisualizarComponent {
       facturaCompra: this.equipoEdit.facturaCompra || 'NO TIENE',
       fechaCompra: this.equipoEdit.fechaCompra || null,
       activo: this.equipoEdit.activo,
-      descripcion: this.equipoEdit.descripcion || 'SIN DESCRIPCION',
+      descripcion: (this.equipoEdit.descripcion && this.equipoEdit.descripcion.trim() !== '')
+        ? this.equipoEdit.descripcion.toUpperCase()
+        : 'SE ENCUENTRA EN OPTIMAS CONDICIONES',
       estado: this.equipoEdit.estado,
       ram: this.equipoEdit.ram,
       tipoRam: this.equipoEdit.tipoRam,
@@ -161,12 +181,20 @@ export class OpcEquipoVisualizarComponent {
       next: (respuesta) => {
         this.notificacionSnackbarService.success('Equipo actualizado', `Serial: ${respuesta.serial}`);
         this.enviando = false;
-        
-        // Actualizamos el modal y salimos del modo edición
-        this.equipo = JSON.parse(JSON.stringify(this.equipoEdit));
+        this.intentadoGuardar = false;   // ← NUEVO
+
+        // Usar la RESPUESTA del backend para reflejar el fallback real
+        this.equipo = { ...this.equipo, ...respuesta };
+        this.equipoEdit = JSON.parse(JSON.stringify(this.equipo));
+
         this.modoEdicion = false;
 
-        // --- NUEVO: Recargar la tabla de equipos ---
+        // Recargar imagen del modelo si aplica
+        if (this.equipo.modelo?.rutaImagen) {
+          const urlLimpia = this.equipo.modelo.rutaImagen.split('&token=')[0];
+          this.imagenModelo = this.sanitizer.bypassSecurityTrustResourceUrl(urlLimpia);
+        }
+
         if (this.data.recargarTabla) {
           this.data.recargarTabla();
         }
@@ -179,12 +207,12 @@ export class OpcEquipoVisualizarComponent {
     });
   }
 
-  cerrar() { 
+  cerrar() {
     // Al cerrar, le decimos a la tabla que recargue por si hubo cambios
     if (this.data && this.data.recargarTabla) {
       this.data.recargarTabla();
     }
-    this.dialogRef.close(); 
+    this.dialogRef.close();
   }
 
 
@@ -221,22 +249,42 @@ export class OpcEquipoVisualizarComponent {
   }
 
 
- onEstadoChange() {
-    // Si el estado es INOPERATIVO y NO esta asignado (en uso), lo desactivamos
+  onEstadoChange() {
+    // 1. Manejar activo/inactivo (logica existente)
     if (this.equipoEdit.estado === 'INOPERATIVO') {
       if (!this.equipo.asignado) {
         this.equipoEdit.activo = false;
       } else {
-        // Si esta en uso, no lo desactivamos y le mostramos una alerta
         this.notificacionSnackbarService.warning(
-          'Equipo en uso', 
+          'Equipo en uso',
           'No se puede inactivar porque esta en uso.'
         );
       }
     } else {
-      // Si cambia a cualquier otro estado, lo volvemos a activar
       this.equipoEdit.activo = true;
     }
+
+    // 2.  borrar o restaurar descripcion segun el estado
+    if (this.equipoEdit.estado === this.equipo.estado) {
+      this.equipoEdit.descripcion = this.equipo.descripcion || '';
+    } else {
+      this.equipoEdit.descripcion = '';
+    }
+
+    // 3. Aviso si el nuevo estado requiere descripcion
+    if (this.requiereDescripcionEstado && (!this.equipoEdit.descripcion || this.equipoEdit.descripcion.trim() === '')) {
+      this.notificacionSnackbarService.info(
+        'Descripcion requerida',
+        `El estado "${this.equipoEdit.estado}" requiere que describa el motivo`
+      );
+    }
+  }
+
+
+  get requiereDescripcionEstado(): boolean {
+    return this.equipoEdit.estado === 'ESTADO REGULAR'
+      || this.equipoEdit.estado === 'ESTADO DEFICIENTE'
+      || this.equipoEdit.estado === 'INOPERATIVO';
   }
 
 

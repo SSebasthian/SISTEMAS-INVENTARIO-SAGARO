@@ -20,7 +20,7 @@ public class EquipoDeComputoService {
     private final DispositivoTecnologico_ModeloRepository modeloRepository;
     private final SistemaOperativoRepository soRepository;
     private final SistemaOperativo_VersionRepository versionRepository;
-    private final EquipoDeComputo_AsignacionRepository asignacionRepository;
+    private final DispositivoTecnologico_AsignacionesRepository asignacionRepository;
 
 
     @Transactional
@@ -185,7 +185,7 @@ public class EquipoDeComputoService {
             }
 
             // AGREGAR INFORMACIÓN DE ASIGNACIÓN
-            EquipoDeComputo_Asignacion asignacion = asignacionRepository.findFirstBySerialActivoAndActivoTrue(equipo.getSerial());
+            DispositivoTecnologico_Asignaciones asignacion = asignacionRepository.findFirstBySerialActivoAndActivoTrue(equipo.getSerial());
 
             if (asignacion != null) {
                 dto.setAsignado(true);

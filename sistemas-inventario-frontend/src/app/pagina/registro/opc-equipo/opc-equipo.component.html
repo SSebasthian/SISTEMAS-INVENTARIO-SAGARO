@@ -225,9 +225,17 @@
         </div>
 
         <div class="contenido-opcion textarea">
-          <label for="descripcion">DESCRIPCION:<br></label>
-          <textarea [(ngModel)]="descripcion" name="descripcion"
-            (input)="descripcion = descripcion.toUpperCase()"> </textarea>
+          <label for="descripcion">
+            DESCRIPCION:
+            <span *ngIf="requiereDescripcionEstado" class="obligatorio"> *</span>
+          </label>
+          <textarea [(ngModel)]="descripcion" name="descripcion" (input)="descripcion = descripcion.toUpperCase()"
+            [class.input-error]="intentadoGuardar && requiereDescripcionEstado && !descripcion?.trim()">
+          </textarea>
+          <span class="mensaje-error-campo"
+            *ngIf="intentadoGuardar && requiereDescripcionEstado && !descripcion?.trim()">
+            Debe explicar el motivo del estado seleccionado
+          </span>
         </div>
 
         <div class="botones-registroeditar">

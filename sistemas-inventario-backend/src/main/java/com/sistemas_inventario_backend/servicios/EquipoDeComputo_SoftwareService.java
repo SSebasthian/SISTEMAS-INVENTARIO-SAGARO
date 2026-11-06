@@ -19,7 +19,7 @@ public class EquipoDeComputo_SoftwareService {
     private final EquipoDeComputo_SoftwareRepository repository;
     private final EquipoDeComputoRepository equipoRepository;
     private final SoftwareRepository softwareRepository;
-    private final EquipoDeComputo_AsignacionRepository asignacionRepository;
+    private final DispositivoTecnologico_AsignacionesRepository asignacionRepository;
     private final Antivirus_PoliticaRepository politicaRepository;
 
 
@@ -49,7 +49,7 @@ public class EquipoDeComputo_SoftwareService {
                 .orElseThrow(() -> new RuntimeException("Equipo no encontrado"));
         Software software = softwareRepository.findById(softwareCodigo)
                 .orElseThrow(() -> new RuntimeException("Software no encontrado"));
-        EquipoDeComputo_Asignacion asignacion = asignacionRepository.findById(asignacionConsecutivo)
+        DispositivoTecnologico_Asignaciones asignacion = asignacionRepository.findById(asignacionConsecutivo)
                 .orElseThrow(() -> new RuntimeException("Asignacion no encontrada"));
 
         // 2. Obtener TODOS los registros de este equipo para este software (activos e inactivos)

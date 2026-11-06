@@ -92,6 +92,8 @@ export class OpcDispositivoComponent implements OnInit {
   modoEdicion: boolean = false;
   serialOriginal: string = '';
   equipoSeleccionado: any = null;
+  estadoOriginal: string = '';
+  descripcionOriginal: string = '';
 
   // ========== VARIABLES PARA BUSCADOR ==========
   mostrarModalBuscarDispositivo: boolean = false;
@@ -748,6 +750,15 @@ export class OpcDispositivoComponent implements OnInit {
       return;
     }
 
+    // si el estado es REGULAR, DEFICIENTE o INOPERATIVO, la descripcion es obligatoria
+    if (this.requiereDescripcionEstado && (!this.descripcion || this.descripcion.trim() === '')) {
+      this.notificacionSnackbarService.warning(
+        'Descripcion requerida',
+        'Debe explicar el motivo del estado seleccionado'
+      );
+      return;
+    }
+
     // Tiene factura pero NO tiene fecha
     if (this.facturaCompra && this.facturaCompra.trim() !== '' && !this.fechaCompra) {
       this.notificacionSnackbarService.warning('Campos relacionados', 'Si ingresa una factura, debe ingresar la fecha de compra');
@@ -760,9 +771,10 @@ export class OpcDispositivoComponent implements OnInit {
       return;
     }
 
-    // Descripcion - Si esta vacio, poner "SIN DESCRIPCION"
-    const descripcionFinal = this.descripcion && this.descripcion.trim() !== '' ? this.descripcion : 'SIN DESCRIPCION';
-
+    // Descripcion - Si esta vacio, poner "SE ENCUENTRA EN OPTIMAS CONDICIONES" Solo buen estado
+    const descripcionFinal = this.descripcion && this.descripcion.trim() !== ''
+      ? this.descripcion.toUpperCase()
+      : 'SE ENCUENTRA EN OPTIMAS CONDICIONES';
 
     // ========== ASIGNAR VALORES OPCIONALES CON "NO TIENE" ==========
 
@@ -875,6 +887,8 @@ export class OpcDispositivoComponent implements OnInit {
     this.modoEdicion = false;
     this.dispositivoEnUso = false;
     this.serialOriginal = '';
+    this.estadoOriginal = '';
+    this.descripcionOriginal = '';
 
 
     this.intentadoGuardar = false;
@@ -962,6 +976,9 @@ export class OpcDispositivoComponent implements OnInit {
   seleccionarDispositivoDelModal(dispositivo: DispositivoMovilLlamarDatos): void {
     this.modoEdicion = true;
     this.serialOriginal = dispositivo.serial;
+
+    this.estadoOriginal = dispositivo.estado;
+    this.descripcionOriginal = dispositivo.descripcion || '';
 
 
     // --- VALIDACION CON LA BASE DE DATOS ---
@@ -1052,13 +1069,24 @@ export class OpcDispositivoComponent implements OnInit {
       return;
     }
 
+    // si el estado es REGULAR, DEFICIENTE o INOPERATIVO, la descripcion es obligatoria
+    if (this.requiereDescripcionEstado && (!this.descripcion || this.descripcion.trim() === '')) {
+      this.notificacionSnackbarService.warning(
+        'Descripcion requerida',
+        'Debe explicar el motivo del estado seleccionado'
+      );
+      return;
+    }
+
     this.enviando = true;
 
     // Convertir a mayusculas
     const plaquetaFinal = this.plaqueta?.toUpperCase() || 'NO TIENE';
     const facturaFinal = this.facturaCompra?.toUpperCase() || 'NO TIENE';
     const pulgadasFinal = this.pulgadas?.toUpperCase() || 'NO ESPECIFICADO';
-    const descripcionFinal = this.descripcion?.toUpperCase() || 'SIN DESCRIPCION';
+    const descripcionFinal = this.descripcion && this.descripcion.trim() !== ''
+      ? this.descripcion.toUpperCase()
+      : 'SE ENCUENTRA EN OPTIMAS CONDICIONES';
     const imei2Final = this.imei2?.toUpperCase() || 'NO TIENE';
 
     // Armar objeto para enviar
@@ -1116,10 +1144,29 @@ export class OpcDispositivoComponent implements OnInit {
     // Sincronizar activo con el estado
     this.activo = this.estado !== 'INOPERATIVO';
 
+    // en modo edicion, borrar o restaurar descripcion segun el estado
+    if (this.modoEdicion && this.estadoOriginal) {
+      if (this.estado === this.estadoOriginal) {
+        // Volvio al estado original → restaurar descripcion original
+        this.descripcion = this.descripcionOriginal;
+      } else {
+        // Cambio a otro estado → borrar descripcion
+        this.descripcion = '';
+      }
+    }
+
     if (this.estado === 'INOPERATIVO' && this.dispositivoEnUso) {
       this.notificacionSnackbarService.warning(
         'Dispositivo en uso',
         'No se puede inactivar porque esta en uso.'
+      );
+    }
+
+    // Aviso si el nuevo estado requiere descripcion
+    if (this.requiereDescripcionEstado && (!this.descripcion || this.descripcion.trim() === '')) {
+      this.notificacionSnackbarService.info(
+        'Descripcion requerida',
+        `El estado "${this.estado}" requiere que describa el motivo`
       );
     }
   }
@@ -1201,5 +1248,12 @@ export class OpcDispositivoComponent implements OnInit {
     if (!this.serial || this.modoEdicion) return false;
     const texto = this.serial.toLowerCase().trim();
     return (item.serial || '').toLowerCase() === texto;
+  }
+
+
+  get requiereDescripcionEstado(): boolean {
+    return this.estado === 'ESTADO REGULAR'
+      || this.estado === 'ESTADO DEFICIENTE'
+      || this.estado === 'INOPERATIVO';
   }
 }

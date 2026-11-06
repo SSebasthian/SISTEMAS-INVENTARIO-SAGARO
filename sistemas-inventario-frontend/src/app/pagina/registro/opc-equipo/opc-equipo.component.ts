@@ -93,6 +93,8 @@ export class OpcEquipoComponent implements OnInit {
   // ========== MODO EDICIoN ==========
   modoEdicion: boolean = false;
   serialOriginal: string = '';
+  estadoOriginal: string = '';
+  descripcionOriginal: string = '';
   equipoSeleccionado: any = null;
   intentadoGuardar = false;
 
@@ -603,7 +605,7 @@ export class OpcEquipoComponent implements OnInit {
       event.preventDefault();
     }
   }
-  
+
 
 
   // ================== TAMAÑO DISCO (para servidor) ==========================
@@ -782,6 +784,15 @@ export class OpcEquipoComponent implements OnInit {
       return;
     }
 
+    // si el estado es REGULAR, DEFICIENTE o INOPERATIVO, la descripcion es obligatoria
+    if (this.requiereDescripcionEstado && (!this.descripcion || this.descripcion.trim() === '')) {
+      this.notificacionSnackbarService.warning(
+        'Descripcion requerida',
+        'Debe explicar el motivo del estado seleccionado'
+      );
+      return;
+    }
+
     // Tiene factura pero NO tiene fecha
     if (this.facturaCompra && this.facturaCompra.trim() !== '' && !this.fechaCompra) {
       this.notificacionSnackbarService.warning('Campos relacionados', 'Si ingresa una factura, debe ingresar la fecha de compra');
@@ -796,9 +807,10 @@ export class OpcEquipoComponent implements OnInit {
 
     // ========== ASIGNAR VALORES OPCIONALES CON "NO TIENE" ==========
 
-    // Descripcion - Si esta vacio, poner "SIN DESCRIPCION"
-    const descripcionFinal = this.descripcion && this.descripcion.trim() !== '' ? this.descripcion : 'SIN DESCRIPCION';
-
+    // Descripcion - Si esta vacio, poner "SE ENCUENTRA EN OPTIMAS CONDICIONES" Si esta en buen estado
+    const descripcionFinal = this.descripcion && this.descripcion.trim() !== ''
+      ? this.descripcion.toUpperCase()
+      : 'SE ENCUENTRA EN OPTIMAS CONDICIONES';
 
     // Plaqueta - Si esta vacio, poner "NO TIENE"
     const plaquetaFinal = this.plaqueta && this.plaqueta.trim() !== '' ? this.plaqueta : 'NO TIENE';
@@ -880,6 +892,8 @@ export class OpcEquipoComponent implements OnInit {
     this.equipoEnUso = false;
     this.modoEdicion = false;
     this.serialOriginal = '';
+    this.estadoOriginal = '';
+    this.descripcionOriginal = '';
     // Recargar datos iniciales
     this.cargarDatosIniciales();
 
@@ -937,6 +951,8 @@ export class OpcEquipoComponent implements OnInit {
   seleccionarEquipoDelModal(equipo: EquipoDeComputoLlamarDatos): void {
     this.modoEdicion = true;
     this.serialOriginal = equipo.serial;
+    this.estadoOriginal = equipo.estado;
+    this.descripcionOriginal = equipo.descripcion || '';
 
     // --- VALIDACION CON LA BASE DE DATOS ---
     this.consultarAsignacionesService.verificarSiEquipoEstaEnUso(equipo.serial).subscribe({
@@ -1032,7 +1048,20 @@ export class OpcEquipoComponent implements OnInit {
       return;
     }
 
+    if (this.requiereDescripcionEstado && (!this.descripcion || this.descripcion.trim() === '')) {
+      this.notificacionSnackbarService.warning(
+        'Descripcion requerida',
+        'Debe explicar el motivo del estado seleccionado'
+      );
+      return;
+    }
+
     this.enviando = true;
+
+
+    const descripcionFinal = this.descripcion && this.descripcion.trim() !== ''
+      ? this.descripcion.toUpperCase()
+      : 'SE ENCUENTRA EN OPTIMAS CONDICIONES';
 
     // ========== ARMAR OBJETO PARA ENVIAR ==========
     const equipoData: EquipoComputoRegistro = {
@@ -1041,7 +1070,7 @@ export class OpcEquipoComponent implements OnInit {
       facturaCompra: this.facturaCompra || 'NO TIENE',
       fechaCompra: this.fechaCompra || null,
       activo: this.estado !== 'INOPERATIVO',   // SOLO INOPERATIVO → false
-      descripcion: this.descripcion || 'SIN DESCRIPCION',
+      descripcion: descripcionFinal,
       estado: this.estado,
       ram: this.ram,
       tipoRam: this.tipoRam,
@@ -1096,14 +1125,32 @@ export class OpcEquipoComponent implements OnInit {
     // Sincronizar activo con el estado seleccionado
     this.activo = this.estado !== 'INOPERATIVO';
 
+    // en modo edicion, borrar o restaurar descripcion segun el estado
+    if (this.modoEdicion && this.estadoOriginal) {
+      if (this.estado === this.estadoOriginal) {
+        // Volvio al estado original → restaurar descripcion original
+        this.descripcion = this.descripcionOriginal;
+      } else {
+        // Cambio a otro estado → borrar descripcion
+        this.descripcion = '';
+      }
+    }
+
     if (this.estado === 'INOPERATIVO' && this.equipoEnUso) {
       this.notificacionSnackbarService.warning(
         'Equipo en uso',
         'No se puede inactivar porque esta en uso.'
       );
     }
-  }
 
+    // Aviso si el nuevo estado requiere descripcion
+    if (this.requiereDescripcionEstado && (!this.descripcion || this.descripcion.trim() === '')) {
+      this.notificacionSnackbarService.info(
+        'Descripcion requerida',
+        `El estado "${this.estado}" requiere que describa el motivo`
+      );
+    }
+  }
 
 
 
@@ -1179,6 +1226,12 @@ export class OpcEquipoComponent implements OnInit {
     if (!this.serial || this.modoEdicion) return false;
     const texto = this.serial.toLowerCase().trim();
     return (item.serial || '').toLowerCase() === texto;
+  }
+
+  get requiereDescripcionEstado(): boolean {
+    return this.estado === 'ESTADO REGULAR'
+      || this.estado === 'ESTADO DEFICIENTE'
+      || this.estado === 'INOPERATIVO';
   }
 
 }

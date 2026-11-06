@@ -31,7 +31,7 @@ public class EquipoDeComputo_Software {
 
     @ManyToOne
     @JoinColumn(name = "asignacion_consecutivo", referencedColumnName = "consecutivo")
-    private EquipoDeComputo_Asignacion asignacion;
+    private DispositivoTecnologico_Asignaciones asignacion;
 
     private Boolean activo = true;
 

@@ -7,7 +7,7 @@ import com.sistemas_inventario_backend.entidades.Empleado;
 import com.sistemas_inventario_backend.repositorios.AreaRepository;
 import com.sistemas_inventario_backend.repositorios.CargoRepository;
 import com.sistemas_inventario_backend.repositorios.EmpleadoRepository;
-import com.sistemas_inventario_backend.repositorios.EquipoDeComputo_AsignacionRepository;
+import com.sistemas_inventario_backend.repositorios.DispositivoTecnologico_AsignacionesRepository;
 import jakarta.transaction.Transactional;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
@@ -23,7 +23,7 @@ public class EmpleadoService {
     private final EmpleadoRepository empleadoRepository;
     private final AreaRepository areaRepository;
     private final CargoRepository cargoRepository;
-    private final EquipoDeComputo_AsignacionRepository asignacionRepository;
+    private final DispositivoTecnologico_AsignacionesRepository asignacionRepository;
 
     // ========== METODO PARA REGISTRAR ==========
 

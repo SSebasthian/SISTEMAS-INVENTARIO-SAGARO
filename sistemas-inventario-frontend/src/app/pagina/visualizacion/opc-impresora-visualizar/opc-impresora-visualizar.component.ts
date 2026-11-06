@@ -36,6 +36,7 @@ export class OpcImpresoraVisualizarComponent implements OnInit {
   modoEdicion = false;
   enviando = false;
   puedeEditar = false;
+  intentadoGuardar = false;
 
   tipos: any[] = [];
   marcas: any[] = [];
@@ -66,6 +67,7 @@ export class OpcImpresoraVisualizarComponent implements OnInit {
 
   activarEdicion(): void {
     this.modoEdicion = true;
+    this.intentadoGuardar = false;
   }
 
   compararPorCodigo(obj1: any, obj2: any): boolean {
@@ -75,6 +77,18 @@ export class OpcImpresoraVisualizarComponent implements OnInit {
 
   guardarCambios(): void {
     if (this.enviando) return;
+
+    this.intentadoGuardar = true;
+
+    // si el estado requiere descripcion y esta vacia, no guardar
+    if (this.requiereDescripcionEstado && (!this.impresoraEdit.descripcion || this.impresoraEdit.descripcion.trim() === '')) {
+      this.notificacionSnackbarService.warning(
+        'Descripcion requerida',
+        'Debe explicar el motivo del estado seleccionado'
+      );
+      return;
+    }
+
     this.enviando = true;
 
     const impresoraData: any = {
@@ -83,7 +97,9 @@ export class OpcImpresoraVisualizarComponent implements OnInit {
       facturaCompra: (this.impresoraEdit.facturaCompra || 'NO TIENE').toUpperCase(),
       fechaCompra: this.impresoraEdit.fechaCompra || null,
       activo: this.impresoraEdit.activo ?? true,
-      descripcion: (this.impresoraEdit.descripcion || 'SIN DESCRIPCION').toUpperCase(),
+      descripcion: (this.impresoraEdit.descripcion && this.impresoraEdit.descripcion.trim() !== '')
+        ? this.impresoraEdit.descripcion.toUpperCase()
+        : 'SE ENCUENTRA EN OPTIMAS CONDICIONES',
       estado: this.impresoraEdit.estado,
       propiedad: this.impresoraEdit.propiedad,
       tipoRecarga: this.impresoraEdit.tipoRecarga,
@@ -100,20 +116,18 @@ export class OpcImpresoraVisualizarComponent implements OnInit {
             `Serial: ${respuesta.serial}`
           );
           this.enviando = false;
+          this.intentadoGuardar = false;
 
-          // Actualiza la vista del modal
-          this.impresora = JSON.parse(JSON.stringify(this.impresoraEdit));
+          // Asi se refleja el fallback "SE ENCUENTRA EN OPTIMAS CONDICIONES"
+          this.impresora = { ...this.impresora, ...respuesta };
+
+          // Sincronizar impresoraEdit con los datos reales del backend
+          this.impresoraEdit = JSON.parse(JSON.stringify(this.impresora));
+
           this.modoEdicion = false;
 
-          // Refresca la tabla del listado (sin cerrar el modal)
           if (this.data?.recargarTabla) this.data.recargarTabla();
         },
-        
-        error: (err: any) => {
-          const mensaje = err.error?.message || 'Error al actualizar la impresora';
-          this.notificacionSnackbarService.error('Error', mensaje);
-          this.enviando = false;
-        }
       });
   }
 
@@ -133,6 +147,7 @@ export class OpcImpresoraVisualizarComponent implements OnInit {
   }
 
   onEstadoChange(): void {
+    // 1. Manejar activo/inactivo (logica existente)
     if (this.impresoraEdit.estado === 'INOPERATIVO') {
       if (!this.impresora.asignado) {
         this.impresoraEdit.activo = false;
@@ -145,5 +160,29 @@ export class OpcImpresoraVisualizarComponent implements OnInit {
     } else {
       this.impresoraEdit.activo = true;
     }
+
+    // 2. borrar o restaurar descripcion segun el estado
+    if (this.impresoraEdit.estado === this.impresora.estado) {
+      // Volvio al estado original → restaurar descripcion original (la que esta en BD)
+      this.impresoraEdit.descripcion = this.impresora.descripcion || '';
+    } else {
+      // Cambio a otro estado → borrar descripcion
+      this.impresoraEdit.descripcion = '';
+    }
+
+    // 3. Aviso si el nuevo estado requiere descripcion
+    if (this.requiereDescripcionEstado && (!this.impresoraEdit.descripcion || this.impresoraEdit.descripcion.trim() === '')) {
+      this.notificacionSnackbarService.info(
+        'Descripcion requerida',
+        `El estado "${this.impresoraEdit.estado}" requiere que describa el motivo`
+      );
+    }
+  }
+
+
+  get requiereDescripcionEstado(): boolean {
+    return this.impresoraEdit.estado === 'ESTADO REGULAR'
+      || this.impresoraEdit.estado === 'ESTADO DEFICIENTE'
+      || this.impresoraEdit.estado === 'INOPERATIVO';
   }
 }

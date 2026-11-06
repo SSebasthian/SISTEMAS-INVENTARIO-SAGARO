@@ -12,7 +12,7 @@ import { forkJoin } from 'rxjs';
 import { MatDialog } from '@angular/material/dialog';
 import { AsigImpresoraComponent } from '../../asignaciones/asig-impresora/asig-impresora.component';
 import { AreaLlamarDatos } from './../../../arquitectura/interface/LlamarDatos/AreaRespuesta.interface';
-import { OpcImpresoraVisualizarComponent } from '../../registro/opc-impresora-visualizar/opc-impresora-visualizar.component';
+import { OpcImpresoraVisualizarComponent } from '../../visualizacion/opc-impresora-visualizar/opc-impresora-visualizar.component';
 
 
 

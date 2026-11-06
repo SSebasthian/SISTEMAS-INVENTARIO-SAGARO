@@ -5,9 +5,9 @@ import lombok.Data;
 import java.time.LocalDate;
 
 @Entity
-@Table(name = "equipodecomputo_asignacion")
+@Table(name = "dispositivotecnologico_asignaciones")
 @Data
-public class EquipoDeComputo_Asignacion {
+public class DispositivoTecnologico_Asignaciones {
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)

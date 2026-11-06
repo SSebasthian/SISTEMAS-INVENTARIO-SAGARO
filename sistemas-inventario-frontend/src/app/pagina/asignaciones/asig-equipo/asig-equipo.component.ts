@@ -1774,9 +1774,12 @@ export class AsigEquipoComponent {
       return;
     }
 
+    const tipoDesc = (this.equipo?.tipo?.descripcion ?? '').toUpperCase();
+    const estadoEquipo = this.equipo?.estado || 'SIN ESTADO';
+
     const observacionesFormateadas = this.observaciones?.trim()
       ? `ASIGNACION: ${this.observaciones}`
-      : 'ASIGNACION: SIN OBSERVACIONES';
+      : `ASIGNACION: SE CONFIGURA Y ASIGNA ${tipoDesc} - ${estadoEquipo}`;
 
     const detalleData = {
       nombreEquipo: this.detalle?.nombreEquipo || '',
@@ -2036,16 +2039,10 @@ export class AsigEquipoComponent {
       return;
     }
 
-    let textoOriginal = this.equipo.observaciones || '';
-    let textoLimpio = textoOriginal.replace(/^ASIGNACION:\s*/, '').split(' | ')[0];
-    if (!textoLimpio || textoLimpio.trim() === '') {
-      textoLimpio = 'SIN OBSERVACIONES';
-    }
-    let detalle = '';
-    if (this.detalleDevolucion && this.detalleDevolucion.trim() !== '') {
-      detalle = ` | DEVOLUCION: ${this.detalleDevolucion}`;
-    }
-    const observacionesCompletas = `ASIGNACION: ${textoLimpio}${detalle}`;
+    const observacionesCompletas = this.detalleDevolucion?.trim()
+      ? `DEVOLUCION: ${this.detalleDevolucion}`
+      : 'DEVOLUCION: SE DEVUELVE EQUIPO EN OPTIMAS CONDICIONES';
+
     const data = {
       observaciones: observacionesCompletas,
       fechaDevolucion: this.fechaDevolucion,
@@ -2116,20 +2113,15 @@ export class AsigEquipoComponent {
       return;
     }
 
-    let textoOriginal = this.equipo.observaciones || '';
-    let textoLimpio = textoOriginal.replace(/^ASIGNACION:\s*/, '').split(' | ')[0];
-    if (!textoLimpio || textoLimpio.trim() === '') {
-      textoLimpio = 'SIN OBSERVACIONES';
-    }
-    let detalle = '';
-    if (this.detalleDevolucion && this.detalleDevolucion.trim() !== '') {
-      detalle = ` | DEVOLUCION: ${this.detalleDevolucion}`;
-    }
-    const observacionesCompletas = `ASIGNACION: ${textoLimpio}${detalle}`;
+    const observacionesCompletas = this.detalleDevolucion?.trim()
+      ? `DEVOLUCION: ${this.detalleDevolucion}`
+      : 'DEVOLUCION: SE DEVUELVE EQUIPO EN OPTIMAS CONDICIONES';
+
     const data = {
       observaciones: observacionesCompletas,
       fechaDevolucion: this.fechaDevolucion,
     };
+
 
     this.registrarAsignacionesService.devolver(this.equipo.asignacionId, data).subscribe({
       next: () => {
