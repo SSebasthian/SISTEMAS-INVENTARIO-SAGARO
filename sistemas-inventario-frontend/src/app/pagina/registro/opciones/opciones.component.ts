@@ -22,7 +22,7 @@ export class OpcionesComponent {
 
   // Propiedad computada para el permiso
   get puedeCrearRegistro(): boolean {
-    return this.permisoModuloService.puede('registro', 'crear');
+    return this.permisoModuloService.puede('GESTION', 'CONSULTAR');
   }
 
   constructor(

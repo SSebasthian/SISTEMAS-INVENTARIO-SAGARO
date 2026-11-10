@@ -26,7 +26,7 @@
             <mat-icon>verified_user </mat-icon>
         </button>
 
-        <button class="btn-accion" *ngIf="permisoModuloService.puede('ADMIN', 'VER')"
+        <button class="btn-accion" *ngIf="permisoModuloService.puede('GESTION', 'CONSULTAR')"
             matTooltip="Registrar" matTooltipPosition="left" matTooltipHideDelay="100" [routerLink]="['/registro/opciones']">
             <mat-icon>queue</mat-icon>
         </button>

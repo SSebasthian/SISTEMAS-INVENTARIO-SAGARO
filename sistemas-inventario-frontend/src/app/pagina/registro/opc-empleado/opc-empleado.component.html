@@ -13,7 +13,7 @@
             Campo requerido
           </span>
         </p>
-        
+
         <p *ngIf="empleado.activo">
           <label>FECHA DE INGRESO</label>
           <input class="opcionForm" type="date" [(ngModel)]="empleado.fechaIngreso" name="fechaIngreso" required
@@ -57,8 +57,10 @@
             [class.input-error]="intentadoGuardar && (!empleado.areaCodigo || empleado.areaCodigo === 0)">
             <option [value]=""></option>
             <option *ngFor="let area of areas" [value]="area.codigo">{{ area.descripcion }}</option>
-            <option [value]="-1" [disabled]="true">─────────────────</option>
-            <option value="new"> Nueva Area</option>
+            <ng-container *ngIf="puedeRegistrarGestion">
+              <option [value]="-1" [disabled]="true">─────────────────</option>
+              <option value="new"> Nueva Area</option>
+            </ng-container>
           </select>
           <span class="mensaje-error-campo"
             *ngIf="intentadoGuardar && (!empleado.areaCodigo || empleado.areaCodigo === 0)">
@@ -72,7 +74,7 @@
             [class.input-error]="intentadoGuardar && (!empleado.cargoCodigo || empleado.cargoCodigo === 0)">
             <option [value]=""></option>
             <option *ngFor="let cargo of cargos" [value]="cargo.codigo">{{ cargo.descripcion }}</option>
-            <ng-container *ngIf="empleado.areaCodigo && empleado.areaCodigo !== 0">
+            <ng-container *ngIf="empleado.areaCodigo && empleado.areaCodigo !== 0 && puedeRegistrarGestion">
               <option [value]="-1" [disabled]="true">─────────────────</option>
               <option value="new">Nuevo Cargo</option>
             </ng-container>
@@ -102,7 +104,7 @@
 
 
         <!-- Boton Registrar/Actualizar -->
-        <div>
+        <div *ngIf="(modoEdicion && puedeEditarGestion) || (!modoEdicion && puedeRegistrarGestion)">
           <input type="submit" id="checkboxInput" [value]="modoEdicion ? 'Actualizar' : 'Registrar'">
           <label for="checkboxInput" class="bookmark">
             <mat-icon>bookmark</mat-icon>
@@ -110,7 +112,7 @@
         </div>
 
         <!-- Boton Editar (solo si tiene permiso) -->
-        <div *ngIf="puedeEditarRegistro && !modoEdicion" (click)="abrirModalBuscarCedula()">
+        <div *ngIf="puedeEditarGestion && !modoEdicion" (click)="abrirModalBuscarCedula()">
           <input id="checkboxInput2">
           <label for="checkboxInput2" class="bookmark2">
             <mat-icon>bookmark</mat-icon>
@@ -118,7 +120,7 @@
         </div>
 
         <!-- Boton Limpiar (se oculta en modo edicion) -->
-        <div *ngIf="!puedeEditarRegistro || modoEdicion" (click)="limpiarFormularioEditar()">
+        <div *ngIf="modoEdicion || (!puedeEditarGestion && !puedeRegistrarGestion)" (click)="limpiarFormularioEditar()">
           <input id="checkboxInput3">
           <label for="checkboxInput3" class="bookmark3">
             <mat-icon>bookmark</mat-icon>

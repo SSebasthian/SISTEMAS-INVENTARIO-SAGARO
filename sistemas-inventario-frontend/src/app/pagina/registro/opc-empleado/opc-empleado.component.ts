@@ -89,29 +89,20 @@ export class OpcEmpleadoComponent implements OnInit {
   ) { }
 
 
-  // Propiedad computada para el permiso
-  get puedeEditarRegistro(): boolean {
-    return this.permisoModuloService.puede('registro', 'editar');
+  // Propiedad para el permiso
+
+  get puedeRegistrarAdmin(): boolean {
+    return this.permisoModuloService.puede('ADMIN', 'REGISTRAR');
   }
 
-  // Determina si debe mostrar el boton Editar
-  get mostrarBotonEditar(): boolean {
-    // SOLO si tiene permiso Y no esta editando
-    if (this.puedeEditarRegistro && !this.modoEdicion) {
-      return true;
-    }
-    return false;
+
+  get puedeRegistrarGestion(): boolean {
+    return this.permisoModuloService.puede('GESTION', 'REGISTRAR');
   }
 
-  // Determina si debe mostrar el boton Limpiar
-  get mostrarBotonLimpiar(): boolean {
-    // Muestra Limpiar en dos casos:
-    // 1. Esta en modo edicion (cualquier usuario)
-    // 2. No tiene permiso de editar (siempre)
-    if (this.modoEdicion || !this.puedeEditarRegistro) {
-      return true;
-    }
-    return false;
+
+  get puedeEditarGestion(): boolean {
+    return this.permisoModuloService.puede('GESTION', 'EDITAR');
   }
 
 
@@ -144,6 +135,13 @@ export class OpcEmpleadoComponent implements OnInit {
 
     // Si selecciono la opcion de crear nueva area (valor 'new' como string)
     if (valorSeleccionado === 'new') {
+
+      if (!this.puedeRegistrarAdmin) {
+        this.notificacionSnackbarService.error('Sin permiso', 'No puedes crear areas');
+        this.empleado.areaCodigo = 0;
+        return;
+      }
+
       this.abrirModalArea();
       // Restaurar el valor anterior del select a 0 (numero)
       this.empleado.areaCodigo = 0;
@@ -188,6 +186,13 @@ export class OpcEmpleadoComponent implements OnInit {
 
     // Si selecciono la opcion de crear nuevo cargo
     if (valorSeleccionado === 'new') {
+
+      if (!this.puedeRegistrarAdmin) {
+        this.notificacionSnackbarService.error('Sin permiso', 'No puedes crear cargos');
+        this.empleado.cargoCodigo = 0;
+        return;
+      }
+
       this.abrirModalCargo();
       // Restaurar el valor anterior del select a 0
       this.empleado.cargoCodigo = 0;
@@ -221,6 +226,12 @@ export class OpcEmpleadoComponent implements OnInit {
 
 
   registrar(): void {
+
+    if (!this.puedeRegistrarGestion) {
+      this.notificacionSnackbarService.error('Sin permiso', 'No puedes registrar empleados');
+      return;
+    }
+
     if (this.enviando) return;
 
     this.intentadoGuardar = true;
@@ -283,7 +294,7 @@ export class OpcEmpleadoComponent implements OnInit {
     this.cargandoAsignacion = false;
 
     this.fechaIngresoOriginal = '';
-    this.fechaRetiroOriginal = null; 
+    this.fechaRetiroOriginal = null;
     this.activoOriginal = true;
 
 
@@ -294,6 +305,12 @@ export class OpcEmpleadoComponent implements OnInit {
 
   // ========== METODOS PARA CREAR aREA ==========
   abrirModalArea(): void {
+
+    if (!this.puedeRegistrarAdmin) {
+      this.notificacionSnackbarService.error('Sin permiso', 'No puedes crear areas');
+      return;
+    }
+
     this.mostrarModalArea = true;
     this.nuevaAreaDescripcion = '';
     this.areasFiltradas = [];
@@ -341,6 +358,12 @@ export class OpcEmpleadoComponent implements OnInit {
   }
 
   crearArea(): void {
+
+    if (!this.puedeRegistrarAdmin) {
+      this.notificacionSnackbarService.error('Sin permiso', 'No puedes crear areas');
+      return;
+    }
+
     if (!this.nuevaAreaDescripcion.trim()) {
       this.notificacionSnackbarService.warning('Campo requerido', 'Ingrese la descripcion del area');
       return;
@@ -387,6 +410,13 @@ export class OpcEmpleadoComponent implements OnInit {
 
   // ========== METODOS PARA CREAR CARGO ==========
   abrirModalCargo(): void {
+
+    if (!this.puedeRegistrarAdmin) {
+      this.notificacionSnackbarService.error('Sin permiso', 'No puedes crear cargos');
+      return;
+    }
+
+
     if (!this.empleado.areaCodigo || this.empleado.areaCodigo === 0) {
       this.notificacionSnackbarService.warning('area requerida', 'Primero debe seleccionar un area');
       return;
@@ -405,6 +435,12 @@ export class OpcEmpleadoComponent implements OnInit {
   }
 
   asignarCargoSeleccionado(): void {
+
+    if (!this.puedeRegistrarAdmin) {
+      this.notificacionSnackbarService.error('Sin permiso', 'No puedes crear cargos');
+      return;
+    }
+
     if (!this.cargoSeleccionadoId) {
       this.notificacionSnackbarService.warning('Seleccion requerida', 'Debe seleccionar un cargo');
       return;
@@ -515,6 +551,12 @@ export class OpcEmpleadoComponent implements OnInit {
 
   // ========== EDITAR EMPLEADO ==========
   editar(): void {
+
+    if (!this.puedeEditarGestion) {
+      this.notificacionSnackbarService.error('Sin permiso', 'No puedes editar empleados');
+      return;
+    }
+
     if (this.enviando) return;
 
     this.intentadoGuardar = true;
@@ -566,6 +608,12 @@ export class OpcEmpleadoComponent implements OnInit {
 
   //abrir modal
   abrirModalBuscarCedula(): void {
+
+    if (!this.puedeEditarGestion) {
+      this.notificacionSnackbarService.error('Sin permiso', 'No puedes editar empleados');
+      return;
+    }
+
     this.mostrarModalBuscarCedula = true;
     this.busquedaCedulaModal = '';
     this.resultadosBusquedaModal = [];
@@ -605,6 +653,12 @@ export class OpcEmpleadoComponent implements OnInit {
 
   // Seleccionar empleado desde el modal y cargar en el formulario
   seleccionarEmpleadoDelModal(empleado: EmpleadoLlamarDatos): void {
+
+    if (!this.puedeEditarGestion) {
+      this.notificacionSnackbarService.error('Sin permiso', 'No puedes editar empleados');
+      return;
+    }
+
     this.modoEdicion = true;
     this.cedulaOriginal = empleado.cedula;
 
@@ -682,62 +736,62 @@ export class OpcEmpleadoComponent implements OnInit {
 
 
 
-    // ============ COINCIDENCIAS CEDULA ============
+  // ============ COINCIDENCIAS CEDULA ============
 
 
-    onCedulaInput(event: Event): void {
-      const input = event.target as HTMLInputElement;
+  onCedulaInput(event: Event): void {
+    const input = event.target as HTMLInputElement;
 
-      //Quitar todo lo que no sea numero
-      const soloNumeros = input.value.replace(/\D/g, '');
+    //Quitar todo lo que no sea numero
+    const soloNumeros = input.value.replace(/\D/g, '');
 
-      // Actualizar el modelo y el input (por si escribio letras)
-      this.empleado.cedula = soloNumeros;
-      input.value = soloNumeros;
+    // Actualizar el modelo y el input (por si escribio letras)
+    this.empleado.cedula = soloNumeros;
+    input.value = soloNumeros;
 
-      //Llamar a la busqueda de coincidencias
-      this.buscarCoincidenciasCedula();
-    }
+    //Llamar a la busqueda de coincidencias
+    this.buscarCoincidenciasCedula();
+  }
 
   get coincidenciasCedula(): any[] {
-      if (!this.empleado.cedula || this.empleado.cedula.length < 2) {
-        return [];
-      }
-
-      const texto = this.empleado.cedula.toLowerCase().trim();
-
-      // Si estamos en modo edicion, no mostrar sugerencias
-      if (this.modoEdicion) {
-        return [];
-      }
-
-      return this.resultadosBusquedaModal
-        .filter(emp => (emp.cedula || '').toLowerCase().includes(texto))
-        .slice(0, 5);
+    if (!this.empleado.cedula || this.empleado.cedula.length < 2) {
+      return [];
     }
+
+    const texto = this.empleado.cedula.toLowerCase().trim();
+
+    // Si estamos en modo edicion, no mostrar sugerencias
+    if (this.modoEdicion) {
+      return [];
+    }
+
+    return this.resultadosBusquedaModal
+      .filter(emp => (emp.cedula || '').toLowerCase().includes(texto))
+      .slice(0, 5);
+  }
 
   get cedulaExisteExacta(): boolean {
-      if (!this.empleado.cedula || this.modoEdicion) return false;
-      const texto = this.empleado.cedula.toLowerCase().trim();
-      if (!texto) return false;
+    if (!this.empleado.cedula || this.modoEdicion) return false;
+    const texto = this.empleado.cedula.toLowerCase().trim();
+    if (!texto) return false;
 
-      return this.resultadosBusquedaModal.some(emp =>
-        (emp.cedula || '').toLowerCase() === texto
-      );
-    }
+    return this.resultadosBusquedaModal.some(emp =>
+      (emp.cedula || '').toLowerCase() === texto
+    );
+  }
 
-    esCoincidenciaExactaCedula(item: any): boolean {
-      if (!this.empleado.cedula || this.modoEdicion) return false;
-      const texto = this.empleado.cedula.toLowerCase().trim();
-      return (item.cedula || '').toLowerCase() === texto;
-    }
+  esCoincidenciaExactaCedula(item: any): boolean {
+    if (!this.empleado.cedula || this.modoEdicion) return false;
+    const texto = this.empleado.cedula.toLowerCase().trim();
+    return (item.cedula || '').toLowerCase() === texto;
+  }
 
 
-    buscarCoincidenciasCedula(): void {
-      const texto = this.empleado.cedula?.trim() || '';
+  buscarCoincidenciasCedula(): void {
+    const texto = this.empleado.cedula?.trim() || '';
 
-      // Si estamos en edicion, no buscar
-      if(this.modoEdicion) {
+    // Si estamos en edicion, no buscar
+    if (this.modoEdicion) {
       this.resultadosBusquedaModal = [];
       return;
     }
