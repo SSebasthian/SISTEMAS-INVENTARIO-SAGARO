@@ -40,7 +40,7 @@ export class PerfilComponent {
   private subscriptions = new Subscription(); // Para manejar suscripciones
 
 
-  // Inyección del servicio que se conecta con el backend
+  // Inyeccion del servicio que se conecta con el backend
   constructor(
     private router: Router,
     private dialog: MatDialog,
@@ -52,9 +52,9 @@ export class PerfilComponent {
     private notificacionSnackbarService: NotificacionSnackbarService
   ) { }
 
-  // Método que se ejecuta al cargar el componente
+  // Metodo que se ejecuta al cargar el componente
   ngOnInit() {
-    // 1. Verificar sesión
+    // 1. Verificar sesion
     const usuario = localStorage.getItem('usuario');
     if (!usuario) {
       this.router.navigate(['/autenticacion/acceso']);
@@ -78,7 +78,7 @@ export class PerfilComponent {
 
         // Verificar si el rol modificado es el del usuario actual
         if (this.Usuario?.rol?.id === rolIdModificado) {
-          //console.log('Actualizando perfil porque el rol del usuario cambió');
+          //console.log('Actualizando perfil porque el rol del usuario cambio');
           this.cargarPerfil();
         }
       })
@@ -89,7 +89,7 @@ export class PerfilComponent {
       this.permisosPermisosService.permisosActualizados$.subscribe(() => {
         //console.log('Los permisos han sido modificados');
 
-        // Verificar si el usuario actual tiene algún permiso afectado
+        // Verificar si el usuario actual tiene algun permiso afectado
         // Recargamos el perfil para actualizar los permisos del usuario
         if (this.Usuario?.rol?.permisos) {
           //console.log('Actualizando perfil porque los permisos cambiaron');
@@ -115,13 +115,13 @@ export class PerfilComponent {
   cerrarSesion() {
     // Oculta el modal si estaba abierto
     this.mostrarModal = false;
-    // Llamamos al método del servicio para cerrar sesión
+    // Llamamos al metodo del servicio para cerrar sesion
     this.autenticadorService.cerrarSesion();
-    // Mostrar notificación de éxito
-    this.notificacionSnackbarService.success('Sesión cerrada', 'Has cerrado sesión correctamente');
+    // Mostrar notificacion de exito
+    this.notificacionSnackbarService.success('Sesion cerrada', 'Has cerrado sesion correctamente');
     // limpiar consola o estado
     this.Usuario = null;
-    // Redirigir a la página de inicio de sesión
+    // Redirigir a la página de inicio de sesion
     this.router.navigate(['/autenticacion/acceso']);
   }
 
@@ -137,7 +137,7 @@ export class PerfilComponent {
 
     dialogRef.afterClosed().subscribe((resultado) => {
 
-      // Si el dialog devolvió true → recargar perfil
+      // Si el dialog devolvio true → recargar perfil
       if (resultado) {
         this.cargarPerfil();
       }
@@ -148,7 +148,7 @@ export class PerfilComponent {
   permisosUsuarios() {
     this.dialog.open(PermisosUsuariosComponent, {
       width: '800px',
-      height: '455px'
+      height: '485px'
     });
   }
 
@@ -181,7 +181,7 @@ export class PerfilComponent {
     const infoCache = this.perfilService.obtenerInfoPermisosLocalStorage();
 
     if (permisosCache && infoCache) {
-      // Construir un objeto usuario temporal con los datos de caché
+      // Construir un objeto usuario temporal con los datos de cache
       const usuarioTemp = {
         id: infoCache.usuarioId,
         usuario: infoCache.usuario,
@@ -192,10 +192,10 @@ export class PerfilComponent {
         }
       };
 
-      // Mostrar datos desde caché instantáneamente
+      // Mostrar datos desde cache instantáneamente
       this.Usuario = usuarioTemp;
       this.agruparPermisosDesdeCache(permisosCache);
-      //console.log('Mostrando permisos desde localStorage (caché)');
+      //console.log('Mostrando permisos desde localStorage (cache)');
     }
 
     // Siempre cargar desde backend para actualizar
@@ -208,7 +208,7 @@ export class PerfilComponent {
       },
       error: (err) => {
         console.error(err);
-        console.error('❌ Error cargando perfil:', err);
+        console.error('Error cargando perfil:', err);
         this.router.navigate(['/autenticacion/acceso']);
       }
     });
@@ -231,7 +231,7 @@ export class PerfilComponent {
 
       return acc;
     }, {});
-    // módulos únicos
+    // modulos unicos
     this.modulosUnicos = Object.keys(this.permisosAgrupados);
 
     // seleccionar primero automáticamente
@@ -240,7 +240,7 @@ export class PerfilComponent {
     }
   }
 
-  // Método adicional para agrupar desde caché
+  // Metodo adicional para agrupar desde cache
   agruparPermisosDesdeCache(permisos: any[]) {
     if (!permisos || permisos.length === 0) return;
 
@@ -266,7 +266,7 @@ export class PerfilComponent {
 
     const lista = this.permisosAgrupados[modulo] || [];
 
-    // ordenar acciones por id también
+    // ordenar acciones por id tambien
     this.accionesFiltradas = lista
       .sort((a: any, b: any) => a.id - b.id)
       .map((p: any) => p.accion);

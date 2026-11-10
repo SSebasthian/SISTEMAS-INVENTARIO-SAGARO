@@ -81,4 +81,24 @@ export class UsuariosPermisosService {
     return this.http.get<number>(`${this.apiUrlUsuarios}/admin/roles/${rolId}/cantidad`);
   }
 
+  
+  obtenerClaveAdmin(usuario: string): Observable<{ clave: string }> {
+    return this.http.get<{ clave: string }>(`${this.apiUrlUsuarios}/admin/${usuario}/clave`);
+  }
+
+  inactivarUsuarioAdmin(usuario: string) {
+    return this.http.put<any>(
+      `${this.apiUrlUsuarios}/admin/${usuario}/inactivar`,
+      {}
+    );
+  }
+
+
+  activarUsuarioAdmin(usuario: string) {
+    return this.http.put<any>(
+      `${this.apiUrlUsuarios}/admin/${usuario}/activar`,
+      {}
+    );
+  }
+
 }

@@ -12,30 +12,42 @@ import { RolPermisosService } from './../../../arquitectura/servicio/permisos/ro
 import { PerfilService } from '../../../arquitectura/servicio/autenticacion/perfil.service';
 import { PermisoModuloService } from '../../../arquitectura/servicio/autenticacion/permiso-modulo.service';
 import { NotificacionSnackbarService } from '../../../arquitectura/servicio/notificacion/notificacion-snackbar.service';
-
+import { MatTooltipModule } from '@angular/material/tooltip';
 
 
 
 @Component({
   selector: 'app-permisos-usuarios',
-  imports: [MatIconModule, MatFormFieldModule, MatInputModule, MatSlideToggleModule, FormsModule, MatDialogModule, CommonModule, MatSelectModule],
+  imports: [
+    MatIconModule,
+    MatFormFieldModule,
+    MatInputModule,
+    MatSlideToggleModule,
+    FormsModule,
+    MatDialogModule,
+    CommonModule,
+    MatSelectModule,
+    MatTooltipModule
+  ],
   templateUrl: './permisos-usuarios.component.html',
   styleUrl: './permisos-usuarios.component.css'
 })
 export class PermisosUsuariosComponent {
 
-  filtro: string = '';                  /** Texto de filtro para búsqueda de usuarios */
-  usuarioSeleccionado: any = null;      /** Usuario seleccionado para edición */
-  editando: boolean = false;            /** Indica si se está en modo edición */
+  filtro: string = '';                  /** Texto de filtro para busqueda de usuarios */
+  usuarioSeleccionado: any = null;      /** Usuario seleccionado para edicion */
+  editando: boolean = false;            /** Indica si se está en modo edicion */
   modoPassword: boolean = false;        /** Modo cambio de contraseña */
   verPasswordActual = false;            /** Mostrar/ocultar password actual */
   verPasswordNueva = false;             /** Mostrar/ocultar password nueva */
-  modoCrearUsuario: boolean = false;    /** Modo creación de usuario */
+  modoCrearUsuario: boolean = false;    /** Modo creacion de usuario */
   usuarios: any[] = [];                 /** Lista de usuarios */
   roles: any[] = [];                    /** Lista de roles disponibles */
   usuarioOriginal: string = '';         /** Usuario original antes de editar */
   nuevaClave: string = '';              /** Nueva contraseña */
-  confirmarClave: string = '';          /** Confirmación de contraseña */
+  confirmarClave: string = '';          /** Confirmacion de contraseña */
+  claveActualDesencriptada: string = '';
+  verClaveActual: boolean = false;         // Toggle para mostrar/ocultar
   mostrarModal: boolean = false;
   usuarioAEliminar: any = null;
 
@@ -96,11 +108,10 @@ export class PermisosUsuariosComponent {
   }
 
   /**********************************************
-   *** Abre formulario de edición de usuario ****
+   *** Abre formulario de edicion de usuario ****
    **********************************************/
   editarUsuario(usuario: any) {
-    // Verificar permiso para editar
-    if (!this.permisoModuloService.puede('usuarios', 'editar')) {
+    if (!this.permisoModuloService.puede('ADMIN', 'EDITAR')) {
       alert('No tienes permiso para editar usuarios');
       return;
     }
@@ -109,7 +120,37 @@ export class PermisosUsuariosComponent {
     this.usuarioOriginal = usuario.usuario;
     this.editando = true;
     this.modoPassword = false;
-    console.log('Se Selecciona Usuario: ', this.usuarioSeleccionado.usuario);
+
+    // Resetear estado del toggle y cargar clave actual
+    this.verClaveActual = false;
+    this.claveActualDesencriptada = '';
+    this.cargarClaveActual(usuario.usuario);
+  }
+
+  /** Pide la clave desencriptada al backend */
+  cargarClaveActual(usuario: string) {
+    this.usuariosPermisosService.obtenerClaveAdmin(usuario).subscribe({
+      next: (res) => {
+        if (res && res.clave) {
+          this.claveActualDesencriptada = res.clave;
+        } else {
+          this.claveActualDesencriptada = '';
+        }
+      },
+      error: (err) => {
+        console.error('No se pudo obtener la clave actual', err);
+        this.claveActualDesencriptada = '';
+      }
+    });
+  }
+
+  /** Alterna entre mostrar y ocultar la clave actual */
+  toggleVerClaveActual() {
+    this.verClaveActual = !this.verClaveActual;
+    // Si la clave aún no se cargó, la pide de nuevo (por si falló al entrar en edición)
+    if (this.verClaveActual && !this.claveActualDesencriptada && this.usuarioSeleccionado) {
+      this.cargarClaveActual(this.usuarioSeleccionado.usuario);
+    }
   }
 
   /**********************************************
@@ -118,7 +159,7 @@ export class PermisosUsuariosComponent {
   guardarUsuario() {
 
     // Verificar permiso para editar
-    if (!this.permisoModuloService.puede('usuarios', 'editar')) {
+    if (!this.permisoModuloService.puede('ADMIN', 'EDITAR')) {
       this.notificacionSnackbarService.error('Sin permiso', 'No puedes editar usuarios');
       return;
     }
@@ -173,7 +214,7 @@ export class PermisosUsuariosComponent {
    **********************************************/
   abrirPassword() {
     // Verificar permiso para cambiar contraseña
-    if (!this.permisoModuloService.puede('usuarios', 'editar')) {
+    if (!this.permisoModuloService.puede('ADMIN', 'EDITAR')) {
       alert('No tienes permiso para cambiar contraseñas');
       return;
     }
@@ -184,7 +225,7 @@ export class PermisosUsuariosComponent {
    **** Guarda nueva contraseña del usuario *****
    **********************************************/
   guardarPassword() {
-    if (!this.permisoModuloService.puede('usuarios', 'editar')) {
+    if (!this.permisoModuloService.puede('ADMIN', 'EDITAR')) {
       this.notificacionSnackbarService.error('Sin permiso', 'No puedes cambiar contraseñas');
       return;
     }
@@ -211,18 +252,20 @@ export class PermisosUsuariosComponent {
 
 
   /**********************************************
-   **** Cancela cualquier operación activa ******
+   **** Cancela cualquier operacion activa ******
    **********************************************/
   accionCancelar() {
     if (!this.editando && !this.modoPassword && !this.modoCrearUsuario) {
       this.dialog.close();
       return;
     }
-
     this.editando = false;
     this.modoPassword = false;
     this.modoCrearUsuario = false;
     this.usuarioSeleccionado = null;
+    // limpiar clave cacheada
+    this.verClaveActual = false;
+    this.claveActualDesencriptada = '';
   }
 
 
@@ -237,11 +280,11 @@ export class PermisosUsuariosComponent {
   };
 
   /**********************************************
-   ** Activa formulario de creación de usuario **
+   ** Activa formulario de creacion de usuario **
    **********************************************/
   crearUsuario() {
     // Verificar permiso para crear
-    if (!this.permisoModuloService.puede('usuarios', 'crear')) {
+    if (!this.permisoModuloService.puede('ADMIN', 'CREAR')) {
       alert('No tienes permiso para crear usuarios');
       return;
     }
@@ -262,7 +305,7 @@ export class PermisosUsuariosComponent {
    ** Guarda un nuevo usuario en el sistema *****
    **********************************************/
   guardarNuevoUsuario() {
-    if (!this.permisoModuloService.puede('usuarios', 'crear')) {
+    if (!this.permisoModuloService.puede('ADMIN', 'CREAR')) {
       this.notificacionSnackbarService.error('Sin permiso', 'No puedes crear usuarios');
       return;
     }
@@ -311,7 +354,7 @@ export class PermisosUsuariosComponent {
    **********************************************/
 
   confirmarEliminacionUsuario(usuario: any) {
-    if (!this.permisoModuloService.puede('usuarios', 'eliminar')) {
+    if (!this.permisoModuloService.puede('ADMIN', 'ELIMINAR')) {
       this.notificacionSnackbarService.error('Sin permiso', 'No puedes eliminar usuarios');
       return;
     }
@@ -325,20 +368,96 @@ export class PermisosUsuariosComponent {
 
 
 
+  /****************************************************
+ * Inactiva un usuario sin eliminarlo de la BD
+ ****************************************************/
   eliminarUsuario() {
     if (!this.usuarioAEliminar) return;
 
-  this.usuariosPermisosService.eliminarUsuarioAdmin(this.usuarioAEliminar.usuario).subscribe({
-    next: (res: any) => {
-      this.notificacionSnackbarService.success('Usuario eliminado', res.mensaje || 'Eliminado correctamente');
-      this.cargarUsuarios();
-      this.cancelarEliminacion();
-    },
-    error: (err) => {
-      this.notificacionSnackbarService.error('Error al eliminar', err.error?.mensaje || 'No se pudo eliminar');
-      console.error(err);
-      this.cancelarEliminacion();
-    }
-  });
+    this.usuariosPermisosService
+      .inactivarUsuarioAdmin(this.usuarioAEliminar.usuario)
+      .subscribe({
+        next: (res: any) => {
+          this.notificacionSnackbarService.success(
+            'Usuario inactivado',
+            res.mensaje || 'El usuario fue inactivado correctamente'
+          );
+
+          this.cargarUsuarios();
+          this.cancelarEliminacion();
+        },
+        error: (err) => {
+          this.notificacionSnackbarService.error(
+            'Error al inactivar',
+            err.error?.mensaje || 'No se pudo inactivar el usuario'
+          );
+
+          console.error(err);
+          this.cancelarEliminacion();
+        }
+      });
   }
+
+
+
+  confirmarActivacionUsuario(usuario: any) {
+
+    if (!this.permisoModuloService.puede('ADMIN', 'ELIMINAR')) {
+      this.notificacionSnackbarService.error(
+        'Sin permiso',
+        'No tienes permiso para reactivar usuarios'
+      );
+      return;
+    }
+
+    this.usuariosPermisosService
+      .activarUsuarioAdmin(usuario.usuario)
+      .subscribe({
+        next: (res: any) => {
+
+          this.notificacionSnackbarService.success(
+            'Usuario reactivado',
+            res.mensaje || 'El usuario fue reactivado correctamente'
+          );
+
+          this.cargarUsuarios();
+        },
+        error: (err) => {
+          this.notificacionSnackbarService.error(
+            'Error al reactivar',
+            err.error?.mensaje || 'No se pudo reactivar el usuario'
+          );
+
+          console.error(err);
+        }
+      });
+  }
+
+
+  // Metodo para limpiar el input de usuario
+  onUsuarioChange(event: Event) {
+    const input = event.target as HTMLInputElement;
+
+    // 1. Convertimos a mayusculas
+    // 2. Quitamos todos los espacios con expresion regular
+    const valorLimpio = input.value.toUpperCase().replace(/\s/g, '');
+
+    // 3. Actualizamos el DOM y el modelo
+    input.value = valorLimpio;
+    this.nuevoUsuario.usuario = valorLimpio;
+  }
+
+
+  // Metodo generico para limpiar inputs de usuario
+  limpiarInputUsuario(event: Event, objeto: any, propiedad: string) {
+    const input = event.target as HTMLInputElement;
+
+    // Convertir a mayusculas y quitar espacios
+    const valorLimpio = input.value.toUpperCase().replace(/\s/g, '');
+
+    // Actualizar el DOM y el modelo
+    input.value = valorLimpio;
+    objeto[propiedad] = valorLimpio;
+  }
+
 }

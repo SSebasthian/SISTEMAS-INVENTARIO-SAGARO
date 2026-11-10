@@ -33,14 +33,14 @@
         <div class="lista">
             <div class="permiso-item" *ngFor="let permiso of permisosFiltrados">
 
-                <!-- INFORMACIÓN DEL PERMISO (Módulo + Acción) -->
+                <!-- INFORMACION DEL PERMISO (Modulo + Accion) -->
                 <div class="info-permiso">
                     <div class="campo">
-                        <span class="label">Módulo</span>
+                        <span class="label">Modulo</span>
                         <span class="valor">{{ permiso.modulo | titlecase }}</span>
                     </div>
                     <div class="campo">
-                        <span class="label">Acción</span>
+                        <span class="label">Accion</span>
                         <span class="valor">{{ permiso.accion | titlecase }}</span>
                     </div>
                 </div>
@@ -83,7 +83,7 @@
 
 
 <!-- ========================================== -->
-<!-- BOTONES DE ACCIÓN (fuera del diálogo)      -->
+<!-- BOTONES DE ACCION (fuera del dialogo)      -->
 <!-- ========================================== -->
 <div class="acciones-permisosxrol">
 
@@ -96,13 +96,13 @@
         <input type="text" placeholder="Buscar permiso" [(ngModel)]="filtro">
     </div>
 
-    <!-- BOTÓN GUARDAR (solo visible cuando hay cambios) -->
+    <!-- BOTON GUARDAR (solo visible cuando hay cambios) -->
     <a (click)="guardarCambios()" [class.disabled]="!hayCambios">
         <mat-icon>save</mat-icon>
         Guardar
     </a>
 
-    <!-- BOTÓN CERRAR -->
+    <!-- BOTON CERRAR -->
     <a (click)="accionCancelar()">
         <mat-icon>close</mat-icon>
         Cerrar

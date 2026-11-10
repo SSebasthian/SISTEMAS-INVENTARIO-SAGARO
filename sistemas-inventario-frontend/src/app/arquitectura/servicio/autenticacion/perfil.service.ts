@@ -40,9 +40,9 @@ export class PerfilService {
   // Obtiene el perfil del usuario logueado desde el backend  
   getPerfil(): Observable<any> {
     // Se obtiene el usuario guardado en el localStorage
-    // Este valor se guarda al iniciar sesión
+    // Este valor se guarda al iniciar sesion
     const usuarioGuardado = JSON.parse(localStorage.getItem('usuario') || '{}');
-    // Se construye la petición GET hacia el backend
+    // Se construye la peticion GET hacia el backend
     // http://localhost:8080/usuarios/perfil/admin
     return this.http.get(`${this.apiUrl}/${usuarioGuardado.usuario}`).pipe(
       tap((datos: any) => {
@@ -126,7 +126,7 @@ export class PerfilService {
       permisosLimpios.sort((a: any, b: any) => a.numero - b.numero);
 
       const permisosStorage = {
-        permisos: permisosLimpios,  // Guardar versión limpia
+        permisos: permisosLimpios,  // Guardar version limpia
         rol: datos?.rol?.id,
         usuario: datos?.id,
         timestamp: new Date().getTime(),
@@ -153,11 +153,11 @@ export class PerfilService {
 
       const data = JSON.parse(permisosData);
 
-      // Opcional: Verificar expiración (1 hora)
+      // Opcional: Verificar expiracion (1 hora)
       const expiracionMs = this.TIEMPO_EXPIRACION_HORAS * 60 * 60 * 1000;
 
       if (Date.now() - data.timestamp > expiracionMs) {
-        //console.log('Permisos expirados, se recargarán automáticamente');
+        //console.log('Permisos expirados, se recargaran automaticamente');
         this.limpiarPermisosLocalStorage();
         return null;
       }
@@ -171,7 +171,7 @@ export class PerfilService {
   }
 
 
-  //Obtiene información completa de permisos (incluyendo rol, usuario, etc)
+  //Obtiene informacion completa de permisos (incluyendo rol, usuario, etc)
   obtenerInfoPermisosLocalStorage(): any | null {
     try {
       const permisosData = localStorage.getItem(this.PERMISOS_STORAGE_KEY);
@@ -179,7 +179,7 @@ export class PerfilService {
 
       const data = JSON.parse(permisosData);
 
-      // Verificar expiración
+      // Verificar expiracion
       const expiracionMs = this.TIEMPO_EXPIRACION_HORAS * 60 * 60 * 1000;
       if (Date.now() - data.timestamp > expiracionMs) {
         this.limpiarPermisosLocalStorage();
@@ -206,7 +206,7 @@ export class PerfilService {
   }
 
 
-  //Verifica si el usuario tiene acceso a un módulo (al menos una acción)
+  //Verifica si el usuario tiene acceso a un modulo (al menos una accion)
   tieneAccesoAModulo(modulo: string): boolean {
     const permisos = this.obtenerPermisosLocalStorage();
     if (!permisos) return false;
@@ -216,7 +216,7 @@ export class PerfilService {
 
 
 
-  // Obtiene todas las acciones permitidas para un módulo
+  // Obtiene todas las acciones permitidas para un modulo
   obtenerAccionesPorModuloLocal(modulo: string): string[] {
     const permisos = this.obtenerPermisosLocalStorage();
     if (!permisos) return [];
@@ -227,7 +227,7 @@ export class PerfilService {
   }
 
 
-  //Obtiene todos los módulos a los que tiene acceso
+  //Obtiene todos los modulos a los que tiene acceso
   obtenerModulosAcceso(): string[] {
     const permisos = this.obtenerPermisosLocalStorage();
     if (!permisos) return [];
@@ -236,7 +236,7 @@ export class PerfilService {
     return Array.from(modulos);
   }
 
-  //Obtiene permisos agrupados por módulo
+  //Obtiene permisos agrupados por modulo
   obtenerPermisosAgrupados(): { [key: string]: any[] } {
     const permisos = this.obtenerPermisosLocalStorage();
     if (!permisos) return {};

@@ -46,12 +46,14 @@ export class RolPermisosService {
 
 
   // --------------------
-  // ELIMINAR ROLES------
+  // INACTIVAR Y ACTIVAR ROLES------
   // --------------------
-  eliminarRol(id: number) {
-    return this.http.delete(`${this.apiUrlRoles}/admin/${id}`, {
-      responseType: 'text'
-    });
+  inactivarRol(id: number): Observable<string> {
+    return this.http.put(`${this.apiUrlRoles}/admin/${id}/inactivar`, {}, { responseType: 'text' });
+  }
+
+  activarRol(id: number): Observable<string> {
+    return this.http.put(`${this.apiUrlRoles}/admin/${id}/activar`, {}, { responseType: 'text' });
   }
 
 

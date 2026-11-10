@@ -11,7 +11,7 @@ export class PermisoModuloService {
 
   
   /**
-   * Helper rápido para verificar permisos en templates
+   * Helper rapido para verificar permisos en templates
    * Uso: *ngIf="permisosHelper.puede('usuarios', 'crear')"
    */
   puede(modulo: string, accion: string): boolean {
@@ -20,7 +20,7 @@ export class PermisoModuloService {
 
 
    /**
-   * Verifica acceso a módulo
+   * Verifica acceso a modulo
    * Uso: *ngIf="permisosHelper.tieneModulo('productos')"
    */
   tieneModulo(modulo: string): boolean {
@@ -29,7 +29,7 @@ export class PermisoModuloService {
 
 
   /**
-   * Obtiene acciones de un módulo
+   * Obtiene acciones de un modulo
    * Uso: *ngFor="let accion of permisosHelper.accionesDeModulo('usuarios')"
    */
   accionesDeModulo(modulo: string): string[] {
@@ -38,7 +38,7 @@ export class PermisoModuloService {
 
 
   /**
-   * Verifica si tiene alguno de varios permisos (OR lógico)
+   * Verifica si tiene alguno de varios permisos (OR logico)
    */
   tieneAlgunPermiso(permisosRequeridos: { modulo: string, accion: string }[]): boolean {
     return permisosRequeridos.some(permiso => 
@@ -48,7 +48,7 @@ export class PermisoModuloService {
 
 
   /**
-   * Verifica si tiene todos los permisos requeridos (AND lógico)
+   * Verifica si tiene todos los permisos requeridos (AND logico)
    */
   tieneTodosPermisos(permisosRequeridos: { modulo: string, accion: string }[]): boolean {
     return permisosRequeridos.every(permiso => 

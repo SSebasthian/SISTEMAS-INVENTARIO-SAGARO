@@ -53,6 +53,8 @@
     flex: 1;
 }
 
+
+
 .listar-permisos .lista .info{
     display: flex;
     gap: 25px;
@@ -106,22 +108,26 @@
     display: flex;
     align-items: center;
     gap: 8px;
-    padding: 3px 12px;
+    padding: 1px 6px;
     border-radius: 8px;
     background: #e6f4ea;
     color: #2e7d32;
     font-size: 13px;
     font-weight: 500;
     width: fit-content;
-    margin-left: -30px;
+    margin-left: -5px;
     cursor: pointer;
 }
 
 .listar-permisos .item .cantidad .permiso-cantidad {
-    padding: 10px;
+    padding: 10px 6px;
     border-radius: 10px;
     font-size: 15px;
 }
+
+
+
+
 
 .listar-permisos .acciones {
     display: flex;
@@ -147,12 +153,22 @@
     background: #1f2148;
 }
 
-.listar-permisos .acciones .eliminar {
+/* BOTON INACTIVAR (Antes .eliminar) */
+.listar-permisos .acciones .inactivar {
     background: #c62828;
 }
 
-.listar-permisos .acciones .eliminar:hover {
+.listar-permisos .acciones .inactivar:hover {
     background: #681414;
+}
+
+/* BOTON ACTIVAR (Nuevo) */
+.listar-permisos .acciones .activar {
+    background: #2e7d32;
+}
+
+.listar-permisos .acciones .activar:hover {
+    background: #1b5e20;
 }
 
 /*SCROLL*/
@@ -179,6 +195,28 @@
 
 
 /*EDITAR ROL*/
+
+/* ESTADOS */
+.listar-permisos .estado{
+    margin-top: 10px;
+    margin-right: 20px;
+}
+
+.listar-permisos .estado span {
+    padding: 10px;
+    border-radius: 10px;
+    font-size: 15px;
+}
+
+.listar-permisos .activo {
+    background: #e6f4ea;
+    color: #2e7d32;
+}
+
+.listar-permisos .inactivo {
+    background: #fdecea;
+    color: #c62828;
+}
 
 
 .editar-permiso {
@@ -335,8 +373,8 @@
     display: flex;
     align-items: center;
     gap: 4px;
-    color: #2e7d32;
-    background: #e6f4ea;
+    color: #5aa5eb;
+    background: #8de8ff70;
     padding: 3px 18px;
     border-radius: 12px;
     width: fit-content;
@@ -352,6 +390,23 @@
     border-radius: 12px;
     width: fit-content;
 } 
+
+.listar-permisos .activoo {
+    background: #e6f4ea;
+    color: #2e7d32;
+    padding: 3px 18px;
+    border-radius: 12px;
+    width: fit-content;
+}
+
+.listar-permisos .inactivoo {
+    background: #fdecea;
+    color: #c62828;
+    padding: 3px 18px;
+    border-radius: 12px;
+    width: fit-content;
+}
+
 
 .sin-usuarios {
     width: 470px;
@@ -454,3 +509,4 @@
 .mostrar-modal .confirm-button {
     background: #c23232d5;
 }
+

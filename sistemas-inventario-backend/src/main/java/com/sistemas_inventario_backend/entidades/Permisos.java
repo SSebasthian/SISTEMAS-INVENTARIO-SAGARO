@@ -19,6 +19,8 @@ public class Permisos {
     @Column(nullable = false)
     private String accion;
 
+    @Column(nullable = false)
+    private Boolean activo = true;
 
     @Transient // Esto evita que se guarde en la base de datos
     private Long cantidadRoles;

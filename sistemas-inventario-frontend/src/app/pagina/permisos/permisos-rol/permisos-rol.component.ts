@@ -44,7 +44,8 @@ export class PermisosRolComponent implements OnInit {
   mensajeErrorEditar: string = '';
 
   mostrarModal: boolean = false;
-  rolAEliminar: any = null;
+  rolAInactivar: any = null;
+  esActivacion: boolean = false;
 
 
   constructor(
@@ -128,7 +129,7 @@ export class PermisosRolComponent implements OnInit {
   }
 
 
-  /** Filtra roles existentes mientras escribe en edición */
+  /** Filtra roles existentes mientras escribe en edicion */
   filtrarRolesEditar() {
     const texto = this.rolSeleccionado?.nombre?.toLowerCase() || '';
     this.buscarRolEditarActivo = texto.length > 0;
@@ -173,13 +174,13 @@ export class PermisosRolComponent implements OnInit {
 
   editarRol(rol: any) {
     // Verificar permiso para editar
-    if (!this.permisoModuloService.puede('roles', 'editar')) {
+    if (!this.permisoModuloService.puede('ADMIN', 'EDITAR')) {
       this.notificacionSnackbarService.error('Sin permiso', 'No puedes editar roles');
       return;
     }
 
     this.rolSeleccionado = { ...rol };
-    console.log('Rol seleccionado para edición:', this.rolSeleccionado.nombre);
+    console.log('Rol seleccionado para edicion:', this.rolSeleccionado.nombre);
     this.editando = true;
     this.mensajeErrorEditar = '';
   }
@@ -187,13 +188,13 @@ export class PermisosRolComponent implements OnInit {
 
 
   guardarRol() {
-    // Validación local (ya la tienes con mensajeErrorEditar)
+    // Validacion local (ya la tienes con mensajeErrorEditar)
     if (this.mensajeErrorEditar) {
       this.notificacionSnackbarService.error('Nombre duplicado', this.mensajeErrorEditar);
       return;
     }
 
-    if (!this.permisoModuloService.puede('roles', 'editar')) {
+    if (!this.permisoModuloService.puede('ADMIN', 'EDITAR')) {
       this.notificacionSnackbarService.error('Sin permiso', 'No puedes editar roles');
       return;
     }
@@ -201,7 +202,7 @@ export class PermisosRolComponent implements OnInit {
     const nombreNuevo = this.rolSeleccionado.nombre.trim();
     const nombreOriginal = this.rolSeleccionado.nombreOriginal; // Guarda el original al editar
 
-    // Si el nombre no cambió, no validar
+    // Si el nombre no cambio, no validar
     if (nombreNuevo === nombreOriginal) {
       this.ejecutarActualizacion();
       return;
@@ -218,7 +219,7 @@ export class PermisosRolComponent implements OnInit {
         }
       },
       error: () => {
-        // Si falla la verificación, asumimos que no existe e intentamos
+        // Si falla la verificacion, asumimos que no existe e intentamos
         this.ejecutarActualizacion();
       }
     });
@@ -233,7 +234,7 @@ export class PermisosRolComponent implements OnInit {
         this.editando = false;
         this.cargarRoles();
         this.notificacionSnackbarService.success('Rol actualizado',
-          `El rol "${this.rolSeleccionado.nombre}" se guardó correctamente`);
+          `El rol "${this.rolSeleccionado.nombre}" se guardo correctamente`);
 
         if (esMiRol) {
           const usuarioLS = JSON.parse(localStorage.getItem('usuario') || '{}');
@@ -241,7 +242,7 @@ export class PermisosRolComponent implements OnInit {
           localStorage.setItem('usuario', JSON.stringify(usuarioLS));
           this.perfilService.notificarPerfilActualizado();
           this.notificacionSnackbarService.success('Perfil actualizado',
-            'Tu información de rol ha sido actualizada');
+            'Tu informacion de rol ha sido actualizada');
         }
       },
       error: (err) => {
@@ -255,56 +256,111 @@ export class PermisosRolComponent implements OnInit {
 
 
 
-  confirmarEliminacionRol(rol: any) {
-    // PRIMERO verificar permiso
-    if (!this.permisoModuloService.puede('roles', 'eliminar')) {
-      this.notificacionSnackbarService.error('Sin permiso', 'No puedes eliminar roles');
-      return;  // No se abre el modal
+  // ============================================
+  // INACTIVAR / ACTIVAR ROL
+  // ============================================
+
+  confirmarInactivacionRol(rol: any) {
+    if (!this.permisoModuloService.puede('ADMIN', 'ELIMINAR')) {
+      this.notificacionSnackbarService.error('Sin permiso', 'No puedes inactivar roles');
+      return;
     }
-    // Si tiene permiso, recién abrimos el modal
-    this.rolAEliminar = rol;
+    this.rolAInactivar = rol;
+    this.esActivacion = false;
     this.mostrarModal = true;
   }
 
-  cancelarEliminacion() {
-    this.mostrarModal = false;
-    this.rolAEliminar = null;
+  confirmarActivacionRol(rol: any) {
+    if (!this.permisoModuloService.puede('ADMIN', 'ELIMINAR')) {
+      this.notificacionSnackbarService.error('Sin permiso', 'No puedes activar roles');
+      return;
+    }
+    this.rolAInactivar = rol;
+    this.esActivacion = true;
+    this.mostrarModal = true;
   }
 
 
 
-  eliminarRol() {
-    if (!this.rolAEliminar) return;
+  cancelarInactivacion() {
+    this.mostrarModal = false;
+    this.rolAInactivar = null;
+    this.esActivacion = false;
+  }
 
-    if (!this.permisoModuloService.puede('roles', 'eliminar')) {
-      this.notificacionSnackbarService.error('Sin permiso', 'No puedes eliminar roles');
-      this.cancelarEliminacion();
+  inactivarRol() {
+    if (!this.rolAInactivar) return;
+
+    if (!this.permisoModuloService.puede('ADMIN', 'ELIMINAR')) {
+      this.notificacionSnackbarService.error('Sin permiso', 'No puedes inactivar roles');
+      this.cancelarInactivacion();
       return;
     }
 
-    this.rolPermisosService.eliminarRol(this.rolAEliminar.id).subscribe({
+    this.rolPermisosService.inactivarRol(this.rolAInactivar.id).subscribe({
       next: (mensaje: string) => {
         if (mensaje.includes('correctamente')) {
-          this.notificacionSnackbarService.success('Rol eliminado', mensaje);
+          this.notificacionSnackbarService.success('Rol inactivado', mensaje);
         } else {
-          this.notificacionSnackbarService.error('No se pudo eliminar', mensaje);
+          this.notificacionSnackbarService.error('No se pudo inactivar', mensaje);
         }
         this.cargarRoles();
-        this.cancelarEliminacion();
+        this.cancelarInactivacion();
       },
       error: (err) => {
-        let msg = err.error?.mensaje || 'Error al eliminar rol';
+        let msg = err.error?.mensaje || 'Error al inactivar rol';
         this.notificacionSnackbarService.error('Error', msg);
-        console.error(err);
-        this.cancelarEliminacion();
+        this.cancelarInactivacion();
       }
     });
   }
 
+  activarRol() {
+    // Verificamos que haya un rol seleccionado en el modal
+    if (!this.rolAInactivar) return;
+
+    if (!this.permisoModuloService.puede('ADMIN', 'ELIMINAR')) {
+      this.notificacionSnackbarService.error('Sin permiso', 'No puedes activar roles');
+      this.cancelarInactivacion();
+      return;
+    }
+
+    // Usamos this.rolAInactivar.id en lugar del parámetro
+    this.rolPermisosService.activarRol(this.rolAInactivar.id).subscribe({
+      next: (mensaje: string) => {
+        if (mensaje.includes('correctamente')) {
+          this.notificacionSnackbarService.success('Rol activado', mensaje);
+        } else {
+          this.notificacionSnackbarService.error('No se pudo activar', mensaje);
+        }
+        this.cargarRoles();
+        this.cancelarInactivacion(); // Cerramos el modal al terminar
+      },
+      error: (err) => {
+        let msg = err.error?.mensaje || 'Error al activar rol';
+        this.notificacionSnackbarService.error('Error', msg);
+        this.cancelarInactivacion(); // Cerramos el modal si hay error
+      }
+    });
+  }
+
+  ejecutarAccionModal() {
+    if (this.esActivacion) {
+      this.activarRol();
+    } else {
+      this.inactivarRol();
+    }
+  }
+
+
+  // ============================================
+  // CREAR ROL
+  // ============================================
+
 
   crearRol() {
     // Verificar permiso para crear
-    if (!this.permisoModuloService.puede('roles', 'crear')) {
+    if (!this.permisoModuloService.puede('ADMIN', 'CREAR')) {
       this.notificacionSnackbarService.error('Sin permiso', 'No puedes crear roles');
       return;
     }
@@ -343,7 +399,7 @@ export class PermisosRolComponent implements OnInit {
     const nombreRol = this.nuevoRol.nombre.trim();
     this.rolPermisosService.crearRol({ nombre: nombreRol }).subscribe({
       next: (resp) => {
-        this.notificacionSnackbarService.success('Rol creado', `"${nombreRol}" se agregó correctamente`);
+        this.notificacionSnackbarService.success('Rol creado', `"${nombreRol}" se agrego correctamente`);
         this.modoCrearRol = false;
         this.nuevoRol = { nombre: '' };
         this.mensajeError = '';
@@ -402,4 +458,35 @@ export class PermisosRolComponent implements OnInit {
     this.modoCrearRol = false;
     this.rolSeleccionado = null;
   }
+
+
+  onRolNuevoInputChange(event: Event) {
+    const input = event.target as HTMLInputElement;
+
+    // 1. Convertir a mayusculas y quitar espacios
+    const valorLimpio = input.value.toUpperCase().replace(/\s/g, '');
+
+    // 2. Actualizar el DOM y el modelo
+    input.value = valorLimpio;
+    this.nuevoRol.nombre = valorLimpio;
+
+    // 3. Ejecutar tu método de filtrado original
+    this.filtrarRolesNuevos();
+  }
+
+
+  onRolInputChange(event: Event) {
+    const input = event.target as HTMLInputElement;
+    const valorLimpio = input.value.toUpperCase().replace(/\s/g, '');
+
+    // Actualizar el DOM
+    input.value = valorLimpio;
+
+    // Actualizar el modelo
+    this.rolSeleccionado.nombre = valorLimpio;
+
+    // Llamar al filtro que ya tenías
+    this.filtrarRolesEditar();
+  }
+
 }

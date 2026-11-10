@@ -38,10 +38,6 @@
 }
 
 
-
-
-
-
 .permisos-dialog {
     display: flex;
     flex-direction: column;
@@ -64,7 +60,7 @@
 
 .listar-usuarios .usuario-item {
     display: grid;
-    grid-template-columns: 2fr 1fr auto;
+    grid-template-columns: 1fr 2fr 1fr auto;
     align-items: center;
     padding: 12px;
     border: 1px solid #c4b9b9;
@@ -76,6 +72,12 @@
     background: #f7f8fc;
 }
 
+.listar-usuarios .usuario {
+    font-weight: 600;
+    color: #777;
+
+}
+
 .listar-usuarios .info {
     display: flex;
     flex-direction: column;
@@ -85,10 +87,7 @@
     font-weight: 600;
 }
 
-.listar-usuarios .usuario {
-    font-size: 13px;
-    color: #777;
-}
+
 
 .listar-usuarios .rol {
     display: inline-block;
@@ -152,11 +151,14 @@
     background: #681414;
 }
 
+.listar-usuarios .acciones .activar {
+    background: #2e7d32;
+}
 
 /*SCROLL*/
 
 .listar-usuarios .lista {
-    max-height: 285px;
+    max-height: 318px;
     overflow-y: auto;
     padding-right: 5px;
 }
@@ -195,13 +197,21 @@
     gap: 15px;
 }
 
+.editar-usuario .boton-mostrar {
+    position: absolute;
+    margin-left: -60px;
+    margin-top: -14px;
+    cursor: pointer;
+    color: #393e7f;
+}
+
 .editar-usuario .boton-clave,
 .editar-usuario .ocultarmostrar-clave,
 .editar-usuario-clave .boton-clave,
 .editar-usuario-clave .ocultarmostrar-clave,
 .crear-usuario .ocultarmostrar-clave {
     position: absolute;
-    margin-left: -35px;
+    margin-left: -30px;
     margin-top: -14px;
     cursor: pointer;
     color: #393e7f;
@@ -360,7 +370,7 @@
     color: #c23232d5;
 }
 
-.mostrar-modal .modal hr{
+.mostrar-modal .modal hr {
     margin: 15px 0;
 }
 

@@ -77,21 +77,19 @@ export class PermisosPermisosService {
 
 
   // -------------------------
-  // ELIMINAR PERMISO --------
+  // ACTIVAR Y INACTIVAR PERMISO --------
   // -------------------------
-  eliminarPermiso(id: number) {
-    return this.http.delete(`${this.apiUrlPermisos}/admin/${id}`, {
-      responseType: 'text'
-    }).pipe(
-      tap(() => {
-        this.notificarPermisosActualizados(); // Notificar cambio
-      })
-    );
+  inactivarPermiso(id: number): Observable<string> {
+    return this.http.put(`${this.apiUrlPermisos}/admin/${id}/inactivar`, {}, { responseType: 'text' });
+  }
+
+  activarPermiso(id: number): Observable<string> {
+    return this.http.put(`${this.apiUrlPermisos}/admin/${id}/activar`, {}, { responseType: 'text' });
   }
 
 
   // ============================================
-  // MÓDULOS Y ACCIONES
+  // MODULOS Y ACCIONES
   // ============================================
 
 

@@ -53,7 +53,8 @@ export class PermisosPermisosComponent implements OnInit {
   mensajeError: string = '';
   errorNuevaAccion: string = '';
   mostrarModal: boolean = false;
-  permisoAEliminar: any = null;
+  permisoAInactivar: any = null;
+  esActivacion: boolean = false;
 
   // ============================================
   // VARIABLES PARA AUTOCOMPLETADO
@@ -94,7 +95,7 @@ export class PermisosPermisosComponent implements OnInit {
 
 
   // ============================================
-  // INICIALIZACIÓN DEL COMPONENTE
+  // INICIALIZACION DEL COMPONENTE
   // ============================================
   ngOnInit() {
     this.cargarListaPermisos();
@@ -110,7 +111,7 @@ export class PermisosPermisosComponent implements OnInit {
     return '';
   }
 
-  /** Verifica si la nueva acción ya existe con el módulo actual */
+  /** Verifica si la nueva accion ya existe con el modulo actual */
   verificarNuevaAccion() {
     const accionNueva = this.nuevoPermiso.accionNueva;
 
@@ -122,28 +123,28 @@ export class PermisosPermisosComponent implements OnInit {
     const moduloActual = this.obtenerModuloActual();
 
     if (!moduloActual) {
-      this.errorNuevaAccion = 'Primero selecciona o crea un módulo';
+      this.errorNuevaAccion = 'Primero selecciona o crea un modulo';
       return;
     }
 
     const accionLimpia = this.limpiarTexto(accionNueva);
     const moduloLimpio = moduloActual;
 
-    // Buscar si ya existe un permiso con este módulo + acción
+    // Buscar si ya existe un permiso con este modulo + accion
     const existe = this.permisos.some(permiso =>
       permiso.modulo === moduloLimpio &&
       permiso.accion === accionLimpia
     );
 
     if (existe) {
-      this.errorNuevaAccion = `❌ La acción "${accionLimpia}" ya existe para el módulo "${moduloLimpio}"`;
+      this.errorNuevaAccion = `❌ La accion "${accionLimpia}" ya existe para el modulo "${moduloLimpio}"`;
     } else {
       this.errorNuevaAccion = '';
     }
   }
 
   // ============================================
-  // MÉTODOS DE CARGA DE DATOS
+  // METODOS DE CARGA DE DATOS
   // ============================================
 
 
@@ -163,14 +164,14 @@ export class PermisosPermisosComponent implements OnInit {
     });
   }
 
-  /** Carga los módulos únicos para los selectores */
+  /** Carga los modulos unicos para los selectores */
   cargarModulos() {
     this.permisosPermisosService.obtenerModulos().subscribe({
       next: (data) => {
         this.modulosDisponibles = data;
       },
       error: (err) => {
-        this.notificacionSnackbarService.error('Error', 'No se pudieron cargar los módulos');
+        this.notificacionSnackbarService.error('Error', 'No se pudieron cargar los modulos');
         console.error(err);
       }
     });
@@ -179,7 +180,7 @@ export class PermisosPermisosComponent implements OnInit {
 
 
   // ============================================
-  // MÉTODOS PARA CREAR PERMISO
+  // METODOS PARA CREAR PERMISO
   // ============================================
 
 
@@ -202,7 +203,7 @@ export class PermisosPermisosComponent implements OnInit {
   /** Verifica si el permiso existe antes de crearlo */
   verificarYCrearPermiso() {
     if (!this.nuevoPermiso.modulo || !this.nuevoPermiso.accion) {
-      this.notificacionSnackbarService.error('Campos incompletos', 'Complete módulo y acción');
+      this.notificacionSnackbarService.error('Campos incompletos', 'Complete modulo y accion');
       return;
     }
 
@@ -224,7 +225,7 @@ export class PermisosPermisosComponent implements OnInit {
   crearNuevoPermiso() {
 
     // Verificar permiso para editar
-    if (!this.permisoModuloService.puede('permisos', 'crear')) {
+    if (!this.permisoModuloService.puede('ADMIN', 'CREAR')) {
       this.notificacionSnackbarService.error('Sin permiso', 'No tienes permiso para crear permisos');
       return;
     }
@@ -246,7 +247,7 @@ export class PermisosPermisosComponent implements OnInit {
     accionFinal = this.limpiarTexto(accionFinal);
 
     if (!moduloFinal || !accionFinal) {
-      this.mensajeError = 'Módulo y acción no pueden estar vacíos';
+      this.mensajeError = 'Modulo y accion no pueden estar vacios';
       return;
     }
 
@@ -279,14 +280,14 @@ export class PermisosPermisosComponent implements OnInit {
 
 
   // ============================================
-  // MÉTODOS PARA EDITAR PERMISO
+  // METODOS PARA EDITAR PERMISO
   // ============================================
 
   /** Abre el formulario para editar un permiso existente */
   editarPermiso(permiso: any) {
 
     // Verificar permiso para editar
-    if (!this.permisoModuloService.puede('permisos', 'editar')) {
+    if (!this.permisoModuloService.puede('ADMIN', 'EDITAR')) {
       this.notificacionSnackbarService.error('Sin permiso', 'No puedes editar permisos');
       return;
     }
@@ -304,7 +305,7 @@ export class PermisosPermisosComponent implements OnInit {
     this.mensajeError = '';
 
 
-    // Cargar acciones disponibles para el módulo actual
+    // Cargar acciones disponibles para el modulo actual
     if (permiso.modulo) {
       this.permisosPermisosService.obtenerAccionesPorModulo(permiso.modulo).subscribe({
         next: (data) => {
@@ -322,29 +323,29 @@ export class PermisosPermisosComponent implements OnInit {
     let moduloFinal = this.permisoSeleccionado.modulo;
     let accionFinal = this.permisoSeleccionado.accion;
 
-    // Si seleccionó "otro" y escribió un nuevo módulo
+    // Si selecciono "otro" y escribio un nuevo modulo
     if (this.permisoSeleccionado.modulo === 'otro' && this.permisoSeleccionado.moduloNuevo) {
       moduloFinal = this.permisoSeleccionado.moduloNuevo;
     }
 
-    // Si seleccionó "otro" y escribió una nueva acción
+    // Si selecciono "otro" y escribio una nueva accion
     if (this.permisoSeleccionado.accion === 'otro' && this.permisoSeleccionado.accionNueva) {
       accionFinal = this.permisoSeleccionado.accionNueva;
     }
 
     if (!moduloFinal || !accionFinal) {
-      this.notificacionSnackbarService.error('Campos incompletos', 'Complete Módulo y Acción');
+      this.notificacionSnackbarService.error('Campos incompletos', 'Complete Modulo y Accion');
       return;
     }
 
-    // Verificar si el nuevo permiso ya existe (solo si cambió módulo o acción)
+    // Verificar si el nuevo permiso ya existe (solo si cambio modulo o accion)
     if (moduloFinal !== this.permisoSeleccionado.moduloOriginal ||
       accionFinal !== this.permisoSeleccionado.accionOriginal) {
 
       this.permisosPermisosService.verificarPermiso(moduloFinal, accionFinal).subscribe({
         next: (resp) => {
           if (resp.existe) {
-            // Error fijo - NO se elimina automáticamente
+            // Error fijo - NO se elimina automaticamente
             this.mensajeError = `El Permiso "${moduloFinal} - ${accionFinal}" Ya Existe`;
             this.notificacionSnackbarService.error('Permiso duplicado', this.mensajeError);
             // No hay setTimeout, el error se queda hasta que el usuario cambie algo
@@ -393,57 +394,93 @@ export class PermisosPermisosComponent implements OnInit {
 
 
   // ============================================
-  // MÉTODOS PARA ELIMINAR PERMISO
+  // METODOS PARA ELIMINAR PERMISO
   // ============================================
 
-  confirmarEliminacionPermiso(permiso: any) {
-    if (!this.permisoModuloService.puede('permisos', 'eliminar')) {
-      this.notificacionSnackbarService.error('Sin permiso', 'No puedes eliminar permisos');
+  // ============================================
+  // INACTIVAR / ACTIVAR PERMISO
+  // ============================================
+
+  confirmarInactivacionPermiso(permiso: any) {
+    if (!this.permisoModuloService.puede('ADMIN', 'ELIMINAR')) {
+      this.notificacionSnackbarService.error('Sin permiso', 'No puedes inactivar permisos');
       return;
     }
-    this.permisoAEliminar = permiso;
+    this.permisoAInactivar = permiso;
+    this.esActivacion = false;
     this.mostrarModal = true;
   }
 
-  cancelarEliminacion() {
-    this.mostrarModal = false;
-    this.permisoAEliminar = null;
-  }
-
-  /** Elimina un permiso del sistema */
-  eliminarPermiso() {
-    if (!this.permisoAEliminar) return;
-
-    if (!this.permisoModuloService.puede('permisos', 'eliminar')) {
-      this.notificacionSnackbarService.error('Sin permiso', 'No puedes eliminar permisos');
-      this.cancelarEliminacion();
+  confirmarActivacionPermiso(permiso: any) {
+    if (!this.permisoModuloService.puede('ADMIN', 'ELIMINAR')) {
+      this.notificacionSnackbarService.error('Sin permiso', 'No puedes activar permisos');
       return;
     }
+    this.permisoAInactivar = permiso;
+    this.esActivacion = true;
+    this.mostrarModal = true;
+  }
 
-    this.permisosPermisosService.eliminarPermiso(this.permisoAEliminar.id).subscribe({
+  cancelarInactivacion() {
+    this.mostrarModal = false;
+    this.permisoAInactivar = null;
+    this.esActivacion = false;
+  }
+
+  inactivarPermiso() {
+    if (!this.permisoAInactivar) return;
+
+    this.permisosPermisosService.inactivarPermiso(this.permisoAInactivar.id).subscribe({
       next: (mensaje: string) => {
-        if (mensaje && mensaje.includes('No se puede eliminar')) {
-          this.notificacionSnackbarService.error('No se puede eliminar', mensaje);
+        if (mensaje.includes('correctamente')) {
+          this.notificacionSnackbarService.success('Permiso inactivado', mensaje);
         } else {
-          this.notificacionSnackbarService.success('Permiso eliminado', mensaje || 'Eliminado correctamente');
+          this.notificacionSnackbarService.error('No se pudo inactivar', mensaje);
         }
         this.cargarListaPermisos();
-        this.cargarModulos();
-        this.cancelarEliminacion();
+        this.cancelarInactivacion();
       },
       error: (err) => {
-        const msg = err.error?.mensaje || 'No se pudo eliminar el permiso';
+        let msg = err.error?.mensaje || 'Error al inactivar permiso';
         this.notificacionSnackbarService.error('Error', msg);
-        console.error(err);
-        this.cancelarEliminacion();
+        this.cancelarInactivacion();
       }
     });
   }
 
+  activarPermiso() {
+    if (!this.permisoAInactivar) return;
+
+    this.permisosPermisosService.activarPermiso(this.permisoAInactivar.id).subscribe({
+      next: (mensaje: string) => {
+        if (mensaje.includes('correctamente')) {
+          this.notificacionSnackbarService.success('Permiso activado', mensaje);
+        } else {
+          this.notificacionSnackbarService.error('No se pudo activar', mensaje);
+        }
+        this.cargarListaPermisos();
+        this.cancelarInactivacion();
+      },
+      error: (err) => {
+        let msg = err.error?.mensaje || 'Error al activar permiso';
+        this.notificacionSnackbarService.error('Error', msg);
+        this.cancelarInactivacion();
+      }
+    });
+  }
+
+  ejecutarAccionModal() {
+    if (this.esActivacion) {
+      this.activarPermiso();
+    } else {
+      this.inactivarPermiso();
+    }
+  }
+
 
 
   // ============================================
-  // MÉTODOS PARA VER ROLES POR PERMISO
+  // METODOS PARA VER ROLES POR PERMISO
   // ============================================
 
   /** Muestra los roles que tienen asignado este permiso */
@@ -473,10 +510,10 @@ export class PermisosPermisosComponent implements OnInit {
 
 
   // ============================================
-  // MÉTODOS PARA SELECTORES (Módulos y Acciones)
+  // METODOS PARA SELECTORES (Modulos y Acciones)
   // ============================================
 
-  /** Maneja el cambio de módulo en el formulario de creación */
+  /** Maneja el cambio de modulo en el formulario de creacion */
   onModuloChange(modulo: string) {
     this.moduloSeleccionado = modulo;
     this.accionSeleccionada = '';
@@ -492,7 +529,7 @@ export class PermisosPermisosComponent implements OnInit {
     }
   }
 
-  /** Maneja el cambio de módulo en el formulario de edición */
+  /** Maneja el cambio de modulo en el formulario de edicion */
   onModuloChangeEditar(modulo: string) {
     if (modulo && modulo !== 'otro') {
       this.permisosPermisosService.obtenerAccionesPorModulo(modulo).subscribe({
@@ -510,7 +547,7 @@ export class PermisosPermisosComponent implements OnInit {
 
 
   // ============================================
-  // MÉTODOS DE LIMPIEZA DE ERRORES
+  // METODOS DE LIMPIEZA DE ERRORES
   // ============================================
 
   limpiarError() {
@@ -520,10 +557,10 @@ export class PermisosPermisosComponent implements OnInit {
 
 
   // ============================================
-  // MÉTODOS DE UTILIDAD
+  // METODOS DE UTILIDAD
   // ============================================
 
-  /** Filtra los permisos según el texto de búsqueda */
+  /** Filtra los permisos segun el texto de busqueda */
   get permisosFiltrados() {
     if (!this.filtro) return this.permisos;
 
@@ -534,7 +571,7 @@ export class PermisosPermisosComponent implements OnInit {
   }
 
 
-  /** Cancela la acción actual o cierra el diálogo */
+  /** Cancela la accion actual o cierra el dialogo */
 
   accionCancelar() {
     if (!this.editando && !this.modoCrearPermiso) {
@@ -552,44 +589,82 @@ export class PermisosPermisosComponent implements OnInit {
     if (!texto) return '';
 
     return texto
-      .toLowerCase()                    // Convertir a minúsculas
-      .trim()                           // Eliminar espacios al inicio y final
-      .replace(/\s+/g, '_')             // Reemplazar espacios internos con _
-      .replace(/[áäâà]/g, 'a')          // Reemplazar vocales acentuadas
-      .replace(/[éëêè]/g, 'e')
-      .replace(/[íïîì]/g, 'i')
-      .replace(/[óöôò]/g, 'o')
-      .replace(/[úüûù]/g, 'u')
-      .replace(/[ñ]/g, 'n')             // Reemplazar ñ
-      .replace(/[^a-z0-9_]/g, '');      // Eliminar caracteres especiales
+      .toUpperCase()                    // MAYUSCULAS en lugar de minusculas
+      .trim()                           // Quitar espacios extremos
+      .replace(/\s/g, '')               // QUITAR TODOS los espacios (no _)
+      .replace(/[ÁÄÂÀ]/g, 'A')          // Acentos
+      .replace(/[ÉËÊÈ]/g, 'E')
+      .replace(/[ÍÏÎÌ]/g, 'I')
+      .replace(/[ÓÖÔÒ]/g, 'O')
+      .replace(/[ÚÜÛÙ]/g, 'U')
+      .replace(/[Ñ]/g, 'N')
+      .replace(/[^A-Z0-9_]/g, '');      // Solo letras, numeros y _
+  }
+
+
+
+  // ============================================
+  // METODOS PARA INPUTS EN MAYUSCULA Y SIN ESPACIOS
+  // ============================================
+
+  onModuloEditarInput(event: Event) {
+    const input = event.target as HTMLInputElement;
+    const limpio = input.value.toUpperCase().replace(/\s/g, '');
+    input.value = limpio;
+    this.permisoSeleccionado.modulo = limpio;
+    this.filtrarModulosEditar();
+  }
+
+  onAccionEditarInput(event: Event) {
+    const input = event.target as HTMLInputElement;
+    const limpio = input.value.toUpperCase().replace(/\s/g, '');
+    input.value = limpio;
+    this.permisoSeleccionado.accion = limpio;
+    this.filtrarAccionesEditar();
+  }
+
+  onModuloNuevoInput(event: Event) {
+    const input = event.target as HTMLInputElement;
+    const limpio = input.value.toUpperCase().replace(/\s/g, '');
+    input.value = limpio;
+    this.nuevoPermiso.moduloNuevo = limpio;
+    this.filtrarModulosNuevos();
+  }
+
+  onAccionNuevaInput(event: Event) {
+    const input = event.target as HTMLInputElement;
+    const limpio = input.value.toUpperCase().replace(/\s/g, '');
+    input.value = limpio;
+    this.nuevoPermiso.accionNueva = limpio;
+    this.filtrarAccionesPorModulo();
   }
 
 
 
 
   // ============================================
-  // MÉTODOS PARA AUTOCOMPLETADO
+  // METODOS PARA AUTOCOMPLETADO
   // ============================================
 
 
-  /** Filtra módulos existentes mientras escribe en "Nuevo Módulo" */
+  /** Filtra modulos existentes mientras escribe en "Nuevo Modulo" */
   filtrarModulosNuevos() {
     const texto = this.nuevoPermiso.moduloNuevo?.toLowerCase() || '';
     this.buscarModuloNuevoActivo = texto.length > 0;
-    console.log('Buscando módulos:', texto);
+    console.log('Buscando modulos:', texto);
 
     if (texto.length > 0) {
-      // Filtrar módulos existentes que coincidan con lo que escribe
+      // Filtrar modulos existentes que coincidan con lo que escribe
       this.modulosFiltradosNuevos = this.modulosDisponibles
         .filter(modulo => modulo.toLowerCase().includes(texto))
-        .slice(0, 10); // Máximo 10 sugerencias
+        .slice(0, 10); // Maximo 10 sugerencias
     } else {
       this.modulosFiltradosNuevos = [];
     }
   }
 
 
-  /** Filtra acciones existentes para el módulo actual */
+  /** Filtra acciones existentes para el modulo actual */
   filtrarAccionesPorModulo() {
     const texto = this.nuevoPermiso.accionNueva?.toLowerCase() || '';
     this.buscarAccionActivo = texto.length > 0;
@@ -607,7 +682,7 @@ export class PermisosPermisosComponent implements OnInit {
       return;
     }
 
-    // Obtener acciones únicas que ya existen para este módulo
+    // Obtener acciones unicas que ya existen para este modulo
     const accionesExistentes = this.permisos
       .filter(p => p.modulo === moduloActual)
       .map(p => p.accion);
@@ -618,20 +693,20 @@ export class PermisosPermisosComponent implements OnInit {
       .filter(accion => accion.toLowerCase().includes(texto))
       .sort();
 
-    // Verificar si la acción exacta ya existe
+    // Verificar si la accion exacta ya existe
     const accionLimpia = this.limpiarTexto(texto);
     const yaExiste = accionesExistentes.some(a => a === accionLimpia);
 
     if (yaExiste && texto.trim() !== '') {
-      this.errorNuevaAccion = `❌ La acción "${accionLimpia}" ya existe para el módulo "${moduloActual}"`;
+      this.errorNuevaAccion = `❌ La accion "${accionLimpia}" ya existe para el modulo "${moduloActual}"`;
     } else {
       this.errorNuevaAccion = '';
     }
   }
 
-  /** Verifica si una acción ya existe en el módulo actual */
+  /** Verifica si una accion ya existe en el modulo actual */
   existeAccionEnModulo(accion: string): boolean {
-    // Obtener el módulo actual
+    // Obtener el modulo actual
     let moduloActual = '';
 
     if (this.nuevoPermiso.modulo === 'otro' && this.nuevoPermiso.moduloNuevo) {
@@ -651,10 +726,10 @@ export class PermisosPermisosComponent implements OnInit {
 
 
   // ============================================
-  // MÉTODOS PARA AUTOCOMPLETADO - EDITAR
+  // METODOS PARA AUTOCOMPLETADO - EDITAR
   // ============================================
 
-  /** Obtiene el módulo actual en edición */
+  /** Obtiene el modulo actual en edicion */
   filtrarModulosEditar() {
     const texto = this.permisoSeleccionado?.modulo?.toLowerCase() || '';
     this.buscarModuloEditarActivo = texto.length > 0;
@@ -668,13 +743,13 @@ export class PermisosPermisosComponent implements OnInit {
     }
   }
 
-  /** Filtra acciones existentes mientras escribe en edición */
+  /** Filtra acciones existentes mientras escribe en edicion */
   filtrarAccionesEditar() {
     const texto = this.permisoSeleccionado?.accion?.toLowerCase() || '';
     this.buscarAccionEditarActivo = texto.length > 0;
 
     if (texto.length > 0) {
-      // Obtener acciones existentes de todos los módulos o del módulo actual
+      // Obtener acciones existentes de todos los modulos o del modulo actual
       const accionesExistentes = [...new Set(this.permisos.map(p => p.accion))];
       this.accionesFiltradasEditar = accionesExistentes
         .filter(accion => accion.toLowerCase().includes(texto))
@@ -684,7 +759,7 @@ export class PermisosPermisosComponent implements OnInit {
     }
   }
 
-  /** Verifica si una acción ya existe (excluyendo el permiso actual) */
+  /** Verifica si una accion ya existe (excluyendo el permiso actual) */
   existeAccionEnEdicion(accion: string): boolean {
     return this.permisos.some(p =>
       p.id !== this.permisoSeleccionado?.id &&

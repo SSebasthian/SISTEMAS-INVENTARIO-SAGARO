@@ -4,6 +4,7 @@ import com.sistemas_inventario_backend.entidades.Permisos;
 import com.sistemas_inventario_backend.repositorios.PermisosRepository;
 import com.sistemas_inventario_backend.repositorios.UsuariosRepository;
 import jakarta.persistence.EntityManager;
+import jakarta.transaction.Transactional;
 import org.springframework.stereotype.Service;
 
 import java.util.ArrayList;
@@ -22,7 +23,7 @@ public class PermisosService {
     private final EntityManager entityManager;
 
 
-    // Inyección del repositorio mediante el constructor
+    // Inyeccion del repositorio mediante el constructor
     public PermisosService(
             PermisosRepository permisosRepository,
             UsuariosRepository usuariosRepository,
@@ -46,23 +47,39 @@ public class PermisosService {
 
 
     // Crear o Editar
-    public Permisos crear(Permisos permiso){
+    public Permisos crear(Permisos permiso) {
         return permisosRepository.save(permiso);
     }
 
 
-    //Eliminar permisos , si existe usuario con permiso (SE BLOQUEA , NO PERMITE)
-    public String eliminarPermiso(Long id) {
-        boolean tieneUsuarios = permisosRepository.existsPermisoEnRol(id);
+    //INACTIVAR permisos , si existe usuario con permiso (SE BLOQUEA , NO PERMITE)
+    @Transactional
+    public String inactivarPermiso(Long id) {
+        Permisos permiso = permisosRepository.findById(id).orElse(null);
+        if (permiso == null) return "Permiso no encontrado";
 
-        if (tieneUsuarios) {
-            return "No se puede eliminar: hay roles asociados a este permiso";
+        // Validación: No inactivar si tiene roles asignados (igual que antes)
+        boolean tieneRoles = permisosRepository.existsPermisoEnRol(id);
+        if (tieneRoles) {
+            return "No se puede inactivar: hay roles asociados a este permiso";
         }
 
-        permisosRepository.deleteById(id);
-        return "Permiso  eliminado correctamente";
+        permiso.setActivo(false);
+        permisosRepository.save(permiso);
+        return "Permiso inactivado correctamente";
     }
 
+
+    //ACTIVAR permisos , si existe usuario con permiso (SE BLOQUEA , NO PERMITE)
+    @Transactional
+    public String activarPermiso(Long id) {
+        Permisos permiso = permisosRepository.findById(id).orElse(null);
+        if (permiso == null) return "Permiso no encontrado";
+
+        permiso.setActivo(true);
+        permisosRepository.save(permiso);
+        return "Permiso activado correctamente";
+    }
 
 
     //TRAER PERMISOS X ROL
@@ -104,7 +121,6 @@ public class PermisosService {
 
         return resultado;
     }
-
 
 
     public Long contarUsuariosPorPermiso(Long permisoId) {

@@ -22,10 +22,16 @@
             <div class="usuario-item" *ngFor="let usuario of usuariosFiltrados">
 
                 <div class="info">
-                    <span class="nombre">{{ usuario.nombre }}</span>
-                    <span class="usuario">{{ usuario.usuario }}</span>
-                    <span class="rol">{{ usuario.rol.nombre }}</span>
+                    <span class="nombre">{{ usuario.usuario }}</span>
+
                 </div>
+
+                <div class="info">
+                    <span class="usuario">{{ usuario.nombre }}</span>
+                    <span class="rol">{{ usuario.rol.nombre }}</span>
+
+                </div>
+
 
                 <div class="estado">
                     <span [class.activo]="usuario.activo" [class.inactivo]="!usuario.activo">
@@ -34,14 +40,16 @@
                 </div>
 
                 <div class="acciones">
-                     <!-- EDITAR - Solo si tiene permiso -->
-                    <a class="editar" (click)="editarUsuario(usuario)" *ngIf="permisoModuloService.puede('usuarios', 'editar')">
+                    <!-- EDITAR - Solo si tiene permiso -->
+                    <a class="editar" (click)="editarUsuario(usuario)"
+                        *ngIf="permisoModuloService.puede('ADMIN', 'EDITAR')">
                         <mat-icon>edit</mat-icon>
                     </a>
 
-                    <a class="eliminar" (click)="confirmarEliminacionUsuario(usuario)" *ngIf="permisoModuloService.puede('usuarios', 'eliminar')">
+                    <!-- <a class="eliminar" (click)="confirmarEliminacionUsuario(usuario)"
+                        *ngIf="permisoModuloService.puede('ADMIN', 'ELIMINAR')">
                         <mat-icon>delete</mat-icon>
-                    </a>
+                    </a> -->
                 </div>
 
             </div>
@@ -55,7 +63,8 @@
 
                 <mat-form-field appearance="outline">
                     <mat-label>Usuario</mat-label>
-                    <input matInput [(ngModel)]="usuarioSeleccionado.usuario">
+                    <input matInput [ngModel]="usuarioSeleccionado.usuario"
+                        (input)="limpiarInputUsuario($event, usuarioSeleccionado, 'usuario')">
                 </mat-form-field>
 
                 <mat-form-field appearance="outline">
@@ -74,8 +83,19 @@
 
                 <mat-form-field appearance="outline">
                     <mat-label>Contraseña</mat-label>
-                    <input matInput value="********" [disabled]="!editando" readonly>
-                    <a matSuffix class="boton-clave" [hidden]="!editando" (click)="abrirPassword()">
+                    <input matInput [value]="verClaveActual ? (claveActualDesencriptada || 'Cargando...') : '********'"
+                        [disabled]="!editando" readonly>
+
+                    <!-- Boton OJO: ver/ocultar clave actual -->
+                    <a matSuffix class="boton-mostrar" [hidden]="!editando" (click)="toggleVerClaveActual()"
+                        [matTooltip]="verClaveActual ? 'Ocultar contraseña' : 'Ver contraseña actual'"
+                        matTooltipPosition="above">
+                        <mat-icon>{{ verClaveActual ? 'visibility_off' : 'visibility' }}</mat-icon>
+                    </a><br>
+
+                    <!-- Boton LAPIZ: abrir modal para cambiar contraseña -->
+                    <a matSuffix class="boton-clave" [hidden]="!editando" (click)="abrirPassword()"
+                        matTooltip="Cambiar contraseña" matTooltipPosition="above">
                         <mat-icon>edit</mat-icon>
                     </a>
                 </mat-form-field>
@@ -143,7 +163,7 @@
 
                 <mat-form-field appearance="outline">
                     <mat-label>Usuario</mat-label>
-                    <input matInput [(ngModel)]="nuevoUsuario.usuario" required>
+                    <input matInput [ngModel]="nuevoUsuario.usuario" (input)="onUsuarioChange($event)" required>
                 </mat-form-field>
 
                 <mat-form-field appearance="outline">
@@ -180,7 +200,8 @@
         </div>
 
         <!-- LISTA -->
-        <a *ngIf="!editando && !modoPassword && !modoCrearUsuario && permisoModuloService.puede('usuarios', 'crear')" (click)="crearUsuario()" >
+        <a *ngIf="!editando && !modoPassword && !modoCrearUsuario && permisoModuloService.puede('ADMIN', 'CREAR')"
+            (click)="crearUsuario()">
             <mat-icon>person_add</mat-icon>
             Crear
         </a>
@@ -218,12 +239,12 @@
 
 
 
-<!-- Modal de Confirmación -->
+<!-- Modal de Confirmacion -->
 <div class="mostrar-modal" *ngIf="mostrarModal">
     <div class="modal">
-        <h2>El usuario <strong>{{ usuarioAEliminar?.usuario }}</strong> será eliminado permanentemente.</h2>
+        <h2>El usuario <strong>{{ usuarioAEliminar?.usuario }}</strong> sera eliminado permanentemente.</h2>
         <hr>
-        <h2>¿Estás seguro?</h2>
+        <h2>¿Estas seguro?</h2>
         <div class="modal-botones">
             <button class="cancel-button" (click)="cancelarEliminacion()">Cancelar</button>
             <button class="confirm-button" (click)="eliminarUsuario()">Eliminar</button>

@@ -3,6 +3,7 @@ package com.sistemas_inventario_backend.controladores;
 import com.sistemas_inventario_backend.entidades.Permisos;
 import com.sistemas_inventario_backend.servicios.PermisosService;
 import org.springframework.web.bind.annotation.*;
+
 import java.util.List;
 import java.util.Map;
 
@@ -13,8 +14,8 @@ public class PermisosController {
 
     private final PermisosService permisosService;
 
-    // Inyección del servicio mediante constructor
-    public PermisosController(PermisosService permisosService){
+    // Inyeccion del servicio mediante constructor
+    public PermisosController(PermisosService permisosService) {
         this.permisosService = permisosService;
     }
 
@@ -34,12 +35,17 @@ public class PermisosController {
         return permisosService.crear(permisos);
     }
 
-    //Eliminar Permiso
-    @DeleteMapping("/admin/{id}")
-    public String  eliminarPermisos(@PathVariable Long id) {
-        return permisosService.eliminarPermiso(id);
+    // Inactivar Permiso
+    @PutMapping("/admin/{id}/inactivar")
+    public String inactivarPermiso(@PathVariable Long id) {
+        return permisosService.inactivarPermiso(id);
     }
 
+    // Activar Permiso
+    @PutMapping("/admin/{id}/activar")
+    public String activarPermiso(@PathVariable Long id) {
+        return permisosService.activarPermiso(id);
+    }
 
     // Crear un rol (POST /roles)
     @PostMapping("/admin/registrar")
@@ -62,7 +68,7 @@ public class PermisosController {
         return permisosService.obtenerRolesPorPermiso(permisoId);
     }
 
-    // Obtener todos los módulos unicos
+    // Obtener todos los modulos unicos
     @GetMapping("/admin/modulos")
     public List<String> listarModulos() {
         return permisosService.listarModulosUnicos();
@@ -91,11 +97,9 @@ public class PermisosController {
 }
 
 
-
-
-/////////////////////////////////////////////////////////////////////////////////
-////////////////////////// COMO PROBAR EN POSTMAN  //////////////////////////////
-/////////////////////////////////////////////////////////////////////////////////
+/// //////////////////////////////////////////////////////////////////////////////
+/// /////////////////////// COMO PROBAR EN POSTMAN  //////////////////////////////
+/// //////////////////////////////////////////////////////////////////////////////
 
 
 // 1 . Crear Un Permiso

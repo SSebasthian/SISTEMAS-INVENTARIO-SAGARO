@@ -6,27 +6,27 @@
             <mat-icon>assignment_ind</mat-icon>
         </button>
 
-        <button class="btn-accion" *ngIf="permisoModuloService.puede('usuarios', 'ver')" (click)="permisosUsuarios()"
+        <button class="btn-accion" *ngIf="permisoModuloService.puede('ADMIN', 'VER')" (click)="permisosUsuarios()"
             matTooltip="Usuarios" matTooltipPosition="left" matTooltipHideDelay="100">
             <mat-icon>accessibility_new</mat-icon>
         </button>
 
-        <button class="btn-accion" *ngIf="permisoModuloService.puede('roles', 'ver')" (click)="permisosRol()"
+        <button class="btn-accion" *ngIf="permisoModuloService.puede('ADMIN', 'VER')" (click)="permisosRol()"
             matTooltip="Rol" matTooltipPosition="left" matTooltipHideDelay="100">
             <mat-icon>assignment_turned_in</mat-icon>
         </button>
 
-        <button class="btn-accion" *ngIf="permisoModuloService.puede('permisos', 'ver')" (click)="permisosPermisos()"
+        <button class="btn-accion" *ngIf="permisoModuloService.puede('ADMIN', 'VER')" (click)="permisosPermisos()"
             matTooltip="Permisos" matTooltipPosition="left" matTooltipHideDelay="100">
             <mat-icon>lock_person </mat-icon>
         </button>
 
-        <button class="btn-accion" *ngIf="permisoModuloService.puede('permisos', 'asignar')" (click)="permisosxRol()"
+        <button class="btn-accion" *ngIf="permisoModuloService.puede('ADMIN', 'VER')" (click)="permisosxRol()"
             matTooltip="Permisos por Rol" matTooltipPosition="left" matTooltipHideDelay="100">
             <mat-icon>verified_user </mat-icon>
         </button>
 
-        <button class="btn-accion" *ngIf="permisoModuloService.puede('registro', 'ver')"
+        <button class="btn-accion" *ngIf="permisoModuloService.puede('ADMIN', 'VER')"
             matTooltip="Registrar" matTooltipPosition="left" matTooltipHideDelay="100" [routerLink]="['/registro/opciones']">
             <mat-icon>queue</mat-icon>
         </button>
@@ -77,15 +77,15 @@
                 <mat-icon> person_pin</mat-icon>
             </label>
             <button class="btn-logout-icon">
-                <mat-icon (click)="confirmarCierreSesion()" matTooltip="Cerrar sesión"
-                matTooltip="Cerrar sesión" matTooltipPosition="below" matTooltipHideDelay="100">logout</mat-icon>
+                <mat-icon (click)="confirmarCierreSesion()" matTooltip="Cerrar sesion"
+                matTooltip="Cerrar sesion" matTooltipPosition="below" matTooltipHideDelay="100">logout</mat-icon>
             </button>
         </div>
     </div>
 </div>
 
 
-<!-- Modal de Confirmación -->
+<!-- Modal de Confirmacion -->
 <div class="mostrar-modal" *ngIf="mostrarModal">
     <div class="modal">
         <h2>¿Estás seguro?</h2><br>

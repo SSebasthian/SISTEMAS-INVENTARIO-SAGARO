@@ -34,21 +34,38 @@
                     </div>
                 </div>
 
+
                 <div class="cantidad" (click)="verRolesPorPermiso(permiso)">
                     <span class="nombre-cantidad">En Uso:</span>
                     <span class="permiso-cantidad">{{ permiso.cantidadRoles ?? 0 }}</span>
-                    <!-- <span class="permiso-cantidad">{{ permiso.cantidadUsuarios ?? 0 }}</span> -->
                 </div>
 
+
                 <div class="acciones">
+
+                    <div class="estado">
+                        <span [class.activo]="permiso.activo" [class.inactivo]="!permiso.activo">
+                            {{ permiso.activo ? 'Activo' : 'Inactivo' }}
+                        </span>
+                    </div>
+
                     <a class="editar" (click)="editarPermiso(permiso)"
-                        *ngIf="permisoModuloService.puede('permisos', 'editar')">
+                        *ngIf="permisoModuloService.puede('ADMIN', 'EDITAR')">
                         <mat-icon>edit</mat-icon>
                     </a>
 
-                    <a class="eliminar" (click)="confirmarEliminacionPermiso(permiso)"
-                        *ngIf="permisoModuloService.puede('permisos', 'eliminar')">
-                        <mat-icon>delete</mat-icon>
+                    <!-- Boton Inactivar (si esta activo) -->
+                    <a class="inactivar" (click)="confirmarInactivacionPermiso(permiso)"
+                        *ngIf="permisoModuloService.puede('ADMIN', 'ELIMINAR') && permiso.activo"
+                        matTooltip="Inactivar Permiso">
+                        <mat-icon>block</mat-icon>
+                    </a>
+
+                    <!-- Boton Activar (si esta inactivo) -->
+                    <a class="activar" (click)="confirmarActivacionPermiso(permiso)"
+                        *ngIf="permisoModuloService.puede('ADMIN', 'ELIMINAR') && !permiso.activo"
+                        matTooltip="Activar Permiso">
+                        <mat-icon>check_circle</mat-icon>
                     </a>
                 </div>
             </div>
@@ -62,11 +79,11 @@
         <div class="editar-permiso" *ngIf="editando">
             <div class="form-grid">
 
-                <!-- Selector de Módulo -->
+                <!-- Selector de Modulo -->
                 <mat-form-field appearance="outline">
                     <mat-label>Modulo</mat-label>
                     <input type="text" matInput [(ngModel)]="permisoSeleccionado.modulo"
-                        [matAutocomplete]="autoModuloEditar" (input)="filtrarModulosEditar()" (focus)="limpiarError()"
+                        [matAutocomplete]="autoModuloEditar" (input)="onModuloEditarInput($event)" (focus)="limpiarError()"
                         placeholder="Ejemplo: equipos, impresoras, celulares, etc">
 
                     <mat-autocomplete #autoModuloEditar="matAutocomplete">
@@ -78,16 +95,16 @@
                             </div>
                         </mat-option>
                         <mat-option *ngIf="modulosFiltradosEditar.length === 0 && buscarModuloEditarActivo" disabled>
-                            No hay módulos coincidentes. Se creará uno nuevo.
+                            No hay modulos coincidentes. Se creara uno nuevo.
                         </mat-option>
                     </mat-autocomplete>
                 </mat-form-field>
 
-                <!-- Selector de Acción -->
+                <!-- Selector de Accion -->
                 <mat-form-field appearance="outline">
                     <mat-label>Accion</mat-label>
                     <input type="text" matInput [(ngModel)]="permisoSeleccionado.accion"
-                        [matAutocomplete]="autoModuloEditar" (input)="filtrarAccionesEditar()" (focus)="limpiarError()"
+                        [matAutocomplete]="autoModuloEditar" (input)="onAccionEditarInput($event)" (focus)="limpiarError()"
                         placeholder="Ejemplo: ver, crear, editar, eliminar">
 
                     <mat-autocomplete #autoModuloEditar="matAutocomplete">
@@ -100,7 +117,7 @@
                             </div>
                         </mat-option>
                         <mat-option *ngIf="accionesFiltradasEditar.length === 0 && buscarAccionEditarActivo" disabled>
-                            No hay módulos coincidentes. Se creará uno nuevo.
+                            No hay modulos coincidentes. Se creara uno nuevo.
                         </mat-option>
                     </mat-autocomplete>
                 </mat-form-field>
@@ -123,7 +140,7 @@
         <div class="crear-permiso" *ngIf="modoCrearPermiso">
             <div class="form-grid">
 
-                <!-- Selector de Módulo -->
+                <!-- Selector de Modulo -->
                 <mat-form-field appearance="outline">
                     <mat-label>Modulo</mat-label>
                     <mat-select [(ngModel)]="nuevoPermiso.modulo" (selectionChange)="limpiarError()" required>
@@ -134,11 +151,11 @@
                     </mat-select>
                 </mat-form-field>
 
-                <!-- Input para módulo nuevo -->
+                <!-- Input para modulo nuevo -->
                 <mat-form-field appearance="outline" *ngIf="nuevoPermiso.modulo === 'otro'">
                     <mat-label>Nuevo Modulo</mat-label>
                     <input type="text" matInput [(ngModel)]="nuevoPermiso.moduloNuevo"
-                        [matAutocomplete]="autoModuloNuevo" (input)="filtrarModulosNuevos()"
+                        [matAutocomplete]="autoModuloNuevo" (input)="onModuloNuevoInput($event)"
                         placeholder="Ejemplo: productos, categorias, etc">
 
                     <mat-autocomplete #autoModuloNuevo="matAutocomplete">
@@ -150,12 +167,12 @@
                             </div>
                         </mat-option>
                         <mat-option *ngIf="modulosFiltradosNuevos.length === 0 && buscarModuloNuevoActivo" disabled>
-                            No hay módulos coincidentes. Se creará uno nuevo.
+                            No hay modulos coincidentes. Se creara uno nuevo.
                         </mat-option>
                     </mat-autocomplete>
                 </mat-form-field>
 
-                <!-- Selector de Acción -->
+                <!-- Selector de Accion -->
                 <mat-form-field appearance="outline">
                     <mat-label>Accion</mat-label>
                     <mat-select [(ngModel)]="nuevoPermiso.accion" (selectionChange)="limpiarError()" required>
@@ -166,11 +183,11 @@
                     </mat-select>
                 </mat-form-field>
 
-                <!-- Input para acción nueva -->
+                <!-- Input para accion nueva -->
                 <mat-form-field appearance="outline" *ngIf="nuevoPermiso.accion === 'otro'">
-                    <mat-label>Nueva Acción</mat-label>
+                    <mat-label>Nueva Accion</mat-label>
                     <input type="text" matInput [(ngModel)]="nuevoPermiso.accionNueva"
-                        [matAutocomplete]="autoAccionNueva" (input)="filtrarAccionesPorModulo()"
+                        [matAutocomplete]="autoAccionNueva"  (input)="onAccionNuevaInput($event)"
                         placeholder="Ejemplo: ver, crear, editar, eliminar">
 
                     <mat-autocomplete #autoAccionNueva="matAutocomplete">
@@ -183,7 +200,7 @@
                             </div>
                         </mat-option>
                         <mat-option *ngIf="accionesDisponiblesPorModulo.length === 0 && buscarAccionActivo" disabled>
-                            No hay acciones similares. Se creará una nueva.
+                            No hay acciones similares. Se creara una nueva.
                         </mat-option>
                     </mat-autocomplete>
                 </mat-form-field>
@@ -221,13 +238,16 @@
                             {{ permisoSeleccionado?.modulo | titlecase }} - {{ permisoSeleccionado?.accion | titlecase
                             }}
                         </span>
+                        <span [class.activoo]="permisoSeleccionado.activo" [class.inactivoo]="!permisoSeleccionado.activo">
+                            {{ permisoSeleccionado.activo ? 'Activo' : 'Inactivo' }}
+                        </span>
                     </div>
                 </div>
             </div>
 
             <div class="sin-usuarios" *ngIf="rolesPorPermiso.length === 0">
                 <mat-icon>info</mat-icon>
-                <span>Este permiso no está asignado a ningún rol</span>
+                <span>Este permiso no esta asignado a ningún rol</span>
             </div>
         </div>
 
@@ -248,7 +268,7 @@
             </div>
 
             <!-- LISTA -->
-            <a *ngIf="!editando && !modoCrearPermiso && !verPermisosxRol && permisoModuloService.puede('permisos', 'crear')"
+            <a *ngIf="!editando && !modoCrearPermiso && !verPermisosxRol && permisoModuloService.puede('ADMIN', 'CREAR')"
                 (click)="crearPermisos()">
                 <mat-icon>control_point</mat-icon>
                 Crear
@@ -287,15 +307,21 @@
 
 
 
-<!-- Modal de Confirmación -->
+<!-- Modal de Confirmacion de Inactivacion/Activacion -->
 <div class="mostrar-modal" *ngIf="mostrarModal">
     <div class="modal">
-        <h2><strong>{{ permisoAEliminar?.modulo | titlecase }} - {{ permisoAEliminar?.accion | titlecase }}</strong> será eliminado permanentemente.</h2>
+        <h2>
+            El permiso <strong>{{ permisoAInactivar?.modulo }} - {{ permisoAInactivar?.accion }}</strong>
+            sera {{ esActivacion ? 'ACTIVADO' : 'INACTIVADO' }}.
+        </h2>
         <hr>
-        <h2>¿Estás seguro?</h2>
+        <h2>¿Estas seguro?</h2>
         <div class="modal-botones">
-            <button class="cancel-button" (click)="cancelarEliminacion()">Cancelar</button>
-            <button class="confirm-button" (click)="eliminarPermiso()">Eliminar</button>
+            <button class="cancel-button" (click)="cancelarInactivacion()">Cancelar</button>
+            <button class="confirm-button" [style.background]="esActivacion ? '#2e7d32' : '#c23232d5'"
+                (click)="ejecutarAccionModal()">
+                {{ esActivacion ? 'Activar' : 'Inactivar' }}
+            </button>
         </div>
     </div>
 </div>

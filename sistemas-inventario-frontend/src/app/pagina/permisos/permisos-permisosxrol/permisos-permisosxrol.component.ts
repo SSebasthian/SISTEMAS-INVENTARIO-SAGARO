@@ -23,13 +23,13 @@ import { NotificacionSnackbarService } from '../../../arquitectura/servicio/noti
 export class PermisosPermisosxrolComponent {
 
   roles: any[] = [];  /** Lista de roles disponibles en el sistema  (viene del backend)*/
-  permisos: any[] = []; /** Todos los permisos disponibles con estado de asignación */
+  permisos: any[] = []; /** Todos los permisos disponibles con estado de asignacion */
   rolSeleccionado: any = null;
   filtro: string = '';
   hayCambios: boolean = false;
 
 
-  // Backup para saber qué cambió
+  // Backup para saber que cambio
   private backupPermisos: Map<number, boolean> = new Map();
 
 
@@ -45,14 +45,15 @@ export class PermisosPermisosxrolComponent {
 
 
   // ============================================
-  // MÉTODOS DE INICIALIZACIÓN 
+  // METODOS DE INICIALIZACION 
   // ============================================
 
 
   cargarRoles() {
     this.permisosxrolPermisosService.obtenerRoles().subscribe({
       next: (data) => {
-        this.roles = data;
+        // Filtra solo roles activos (evita null/undefined tambien)
+        this.roles = data.filter((rol: any) => rol.activo !== false);
       },
       error: (err) => {
         this.notificacionSnackbarService.error('Error', 'No se pudieron cargar los roles');
@@ -61,14 +62,15 @@ export class PermisosPermisosxrolComponent {
     });
   }
 
+
   cargarPermisosDelRol() {
     if (!this.rolSeleccionado) return;
 
     this.permisosxrolPermisosService.obtenerPermisosConEstado(this.rolSeleccionado.id).subscribe({
       next: (data) => {
-        //ORDENAR PERMISOS POR ID (ascendente)
-        this.permisos = [...data].sort((a, b) => a.id - b.id);
-        this.permisos = data;
+        // Filtra solo permisos activos
+        const soloActivos = data.filter((p: any) => p.activo !== false);
+        this.permisos = [...soloActivos].sort((a, b) => a.id - b.id);
         this.guardarBackup();
         this.hayCambios = false;
       },
@@ -83,7 +85,7 @@ export class PermisosPermisosxrolComponent {
 
 
   // ============================================
-  // PROPIEDADES Y MÉTODOS AUXILIARES PARA LA VISTA
+  // PROPIEDADES Y METODOS AUXILIARES PARA LA VISTA
   // ============================================
 
   // Permisos filtrados por búsqueda
@@ -97,7 +99,6 @@ export class PermisosPermisosxrolComponent {
       );
     }
 
-    // Mantener orden por ID incluso después del filtro
     return [...resultado].sort((a, b) => a.id - b.id);
   }
 
@@ -108,11 +109,11 @@ export class PermisosPermisosxrolComponent {
       return [];
     }
 
-    // Filtrar los roles que están en rolesAsignados
     return this.roles.filter(rol =>
       permiso.rolesAsignados.includes(rol.nombre)
     );
   }
+
 
 
   // Obtener nombre corto del rol (primeras 4 letras)
@@ -127,13 +128,11 @@ export class PermisosPermisosxrolComponent {
 
 
   // ============================================
-  // MÉTODOS PARA ASIGNACIÓN DE PERMISOS (VISTA CON ROL)
+  // METODOS PARA ASIGNACION DE PERMISOS (VISTA CON ROL)
   // ============================================
 
   // Cuando cambia el rol seleccionado
   onRolChange() {
-    //console.log('Rol seleccionado:', this.rolSeleccionado);
-
     if (!this.rolSeleccionado) {
       this.cargarTodosLosPermisosConRoles();
       return;
@@ -142,30 +141,23 @@ export class PermisosPermisosxrolComponent {
   }
 
   cargarTodosLosPermisosConRoles() {
-    //console.log('Listar todos los permisos con roles');
-
-    // Primero obtener todos los permisos
     this.permisosxrolPermisosService.obtenerPermisos().subscribe({
       next: (permisos) => {
-        //console.log('Permisos obtenidos:', permisos);
+        // ✅ Filtra solo permisos activos
+        const permisosActivos = permisos.filter((p: any) => p.activo !== false);
 
-        // ORDENAR PERMISOS POR ID (ascendente)
-        const permisosOrdenados = [...permisos].sort((a, b) => a.id - b.id);
-
-        // Para cada permiso, obtener los roles que lo tienen
-        const permisosConRoles: any[] = [];
-        let solicitudesCompletadas = 0;
-
-        if (permisos.length === 0) {
+        if (permisosActivos.length === 0) {
           this.permisos = [];
           return;
         }
 
+        const permisosOrdenados = [...permisosActivos].sort((a, b) => a.id - b.id);
+        const permisosConRoles: any[] = [];
+        let solicitudesCompletadas = 0;
+
         permisosOrdenados.forEach(permiso => {
           this.permisosxrolPermisosService.obtenerRolesPorPermiso(permiso.id).subscribe({
             next: (rolesAsignados) => {
-              //console.log(`Permiso ${permiso.modulo}-${permiso.accion} tiene roles:`, rolesAsignados);
-
               permisosConRoles.push({
                 ...permiso,
                 rolesAsignados: rolesAsignados.map((r: any) => r.nombre)
@@ -173,10 +165,8 @@ export class PermisosPermisosxrolComponent {
 
               solicitudesCompletadas++;
 
-              // Cuando todas las solicitudes terminen, asignar a this.permisos
-              if (solicitudesCompletadas === permisos.length) {
+              if (solicitudesCompletadas === permisosActivos.length) {
                 this.permisos = [...permisosConRoles].sort((a, b) => a.id - b.id);
-                //console.log('Todos los permisos con roles cargados:', this.permisos);
               }
             },
             error: (err) => {
@@ -187,7 +177,7 @@ export class PermisosPermisosxrolComponent {
               });
               solicitudesCompletadas++;
 
-              if (solicitudesCompletadas === permisos.length) {
+              if (solicitudesCompletadas === permisosActivos.length) {
                 this.permisos = permisosConRoles;
               }
             }
@@ -196,7 +186,7 @@ export class PermisosPermisosxrolComponent {
       },
       error: (err) => {
         this.notificacionSnackbarService.error('Error', 'No se pudieron cargar los permisos');
-        console.error('❌ Error al cargar permisos:', err);
+        console.error('Error al cargar permisos:', err);
       }
     });
   }
@@ -220,7 +210,7 @@ export class PermisosPermisosxrolComponent {
 
   guardarCambios() {
     // Verificar permiso para crear
-    if (!this.permisoModuloService.puede('permisos', 'asignar')) {
+    if (!this.permisoModuloService.puede('ADMIN', 'ASIGNAR')) {
       this.notificacionSnackbarService.error('Sin permiso', 'No puedes asignar permisos a roles');
       return;
     }

@@ -8,6 +8,7 @@ import com.sistemas_inventario_backend.repositorios.UsuariosRepository;
 
 import jakarta.transaction.Transactional;
 import org.springframework.stereotype.Service;
+
 import java.util.*;
 import java.util.Set;
 import java.util.stream.Collectors;
@@ -29,7 +30,7 @@ public class RolService {
         this.permisosRepository = permisosRepository;
     }
 
-    // Listar todos los roles existentes
+    // Listar todos los roles existentes (El frontend puede filtrar por activo/inactivo)
     public List<Rol> listarRoles() {
         return rolRepository.findAll();
     }
@@ -41,21 +42,47 @@ public class RolService {
 
     // Crear o editar un rol
     public Rol crear(Rol rol) {
+        // Aseguramos que nazca activo por defecto
+        if (rol.getActivo() == null) {
+            rol.setActivo(true);
+        }
         return rolRepository.save(rol);
     }
 
 
-    //Eliminar rol , si existe usuario con rol (SE BLOQUEA , NO PERMITE)
-    public String eliminarRol(Long id) {
-        boolean tieneUsuarios = usuariosRepository.existsByRol_Id(id);
-
-        if (tieneUsuarios) {
-            return "No se puede eliminar: hay usuarios con este rol";
+    /// ==========================================
+    // INACTIVAR Y ACTIVAR (BORRADO LÓGICO)
+    // ==========================================
+    @Transactional
+    public String inactivarRol(Long id) {
+        Rol rol = rolRepository.findById(id).orElse(null);
+        if (rol == null) {
+            return "Rol no encontrado";
         }
 
-        rolRepository.deleteById(id);
-        return "Rol eliminado correctamente";
+        boolean tieneUsuariosActivos = usuariosRepository.existsByRol_IdAndActivoTrue(id);
+
+        if (tieneUsuariosActivos) {
+            return "No se puede inactivar: hay usuarios activos con este rol";
+        }
+
+        rol.setActivo(false);
+        rolRepository.save(rol);
+        return "Rol inactivado correctamente";
     }
+
+    @Transactional
+    public String activarRol(Long id) {
+        Rol rol = rolRepository.findById(id).orElse(null);
+        if (rol == null) {
+            return "Rol no encontrado";
+        }
+
+        rol.setActivo(true);
+        rolRepository.save(rol);
+        return "Rol activado correctamente";
+    }
+
 
     public boolean existeRol(String nombre) {
         return rolRepository.findByNombre(nombre).isPresent();
@@ -65,6 +92,13 @@ public class RolService {
         Rol rolExistente = rolRepository.findById(id).orElse(null);
         if (rolExistente == null) return null;
         rolExistente.setNombre(rolActualizado.getNombre());
+
+        // Opcional: Si envias el estado 'activo' desde el frontend al editar, lo actualizas aqui
+        if (rolActualizado.getActivo() != null) {
+            rolExistente.setActivo(rolActualizado.getActivo());
+        }
+
+
         return rolRepository.save(rolExistente);
     }
 
@@ -102,7 +136,6 @@ public class RolService {
 
         return resultado;
     }
-
 
 
     /*** Actualiza los permisos de un rol (asigna y desasigna)  */

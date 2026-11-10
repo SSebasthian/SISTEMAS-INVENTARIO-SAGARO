@@ -42,7 +42,6 @@
     flex-direction: column;
 }
 
-
 .listar-roles {
     flex: 1;
     display: flex;
@@ -57,13 +56,19 @@
     flex: 1;
 }
 
+/* =========================================
+   ESTILO PARA ROLES INACTIVOS
+   ========================================= */
+
+
 .listar-roles .rol-item {
     display: grid;
-    grid-template-columns: 2fr 1fr auto;
+    grid-template-columns: 2fr 1fr 1fr auto;
     align-items: center;
     padding: 12px;
     border: 1px solid #c4b9b9;
     border-radius: 8px;
+    transition: all 0.3s ease;
 }
 
 .listar-roles .rol-item .nombre {
@@ -81,10 +86,10 @@
     display: flex;
     align-items: center;
     gap: 8px;
-    padding: 3px 12px;
+    padding: 1px 12px;
     border-radius: 8px;
-    background: #e6f4ea;
-    color: #2e7d32;
+    background: #b8ebff82;
+    color: #3678ad;
     font-size: 13px;
     font-weight: 500;
     width: fit-content;
@@ -98,9 +103,26 @@
     font-size: 15px;
 }
 
+/* ESTADOS */
+.listar-roles .estado span {
+    padding: 10px;
+    border-radius: 10px;
+    font-size: 15px;
+}
+
+.listar-roles .activo {
+    background: #e6f4ea;
+    color: #2e7d32;
+}
+
+.listar-roles .inactivo {
+    background: #fdecea;
+    color: #c62828;
+}
+
 .listar-roles .acciones {
     display: flex;
-    gap: 5px;
+    gap: 8px;
 }
 
 .listar-roles .acciones a {
@@ -112,8 +134,10 @@
     align-items: center;
     gap: 6px;
     cursor: pointer;
+    transition: background 0.2s;
 }
 
+/* BOTON EDITAR */
 .listar-roles .acciones .editar {
     background: #393e7f;
 }
@@ -122,16 +146,25 @@
     background: #1f2148;
 }
 
-.listar-roles .acciones .eliminar {
+/* BOTON INACTIVAR (Antes .eliminar) */
+.listar-roles .acciones .inactivar {
     background: #c62828;
 }
 
-.listar-roles .acciones .eliminar:hover {
+.listar-roles .acciones .inactivar:hover {
     background: #681414;
 }
 
-/*SCROLL*/
+/* BOTON ACTIVAR (Nuevo) */
+.listar-roles .acciones .activar {
+    background: #2e7d32;
+}
 
+.listar-roles .acciones .activar:hover {
+    background: #1b5e20;
+}
+
+/*SCROLL*/
 .listar-roles .lista {
     max-height: 240px;
     overflow-y: auto;
@@ -152,9 +185,6 @@
     background: #999;
 }
 
-
-
-
 /*EDITAR ROL*/
 .editar-rol {
     padding: 20px;
@@ -163,23 +193,12 @@
     gap: 20px;
 }
 
-
 .editar-rol .form-grid,
 .crear-rol .form-grid {
     display: grid;
     grid-template-columns: 1fr;
     gap: 15px;
 }
-
-
-
-/* CANTIDAD ROL USUARIOS VISTA */
-
-
-
-
-
-
 
 /* ACCION BOTONES */
 .acciones-roles {
@@ -249,12 +268,6 @@
     font-size: 30px;
 }
 
-
-
-
-
-
-
 .editar-usuario-clave {
     display: grid;
     grid-template-columns: 1fr 1fr;
@@ -266,20 +279,19 @@
     padding-right: 5px;
 }
 
-
 .editar-usuario-clave .usuario-item {
     display: grid;
     grid-template-columns: 3fr 1fr;
     grid-template-rows: auto auto;
     gap: 13px;
-    padding: 12px 12px 5px 10px ;
+    padding: 12px 12px 5px 10px;
     border: 1px solid #c4b9b9;
     border-radius: 8px;
 }
 
 .editar-usuario-clave .estado {
     display: flex;
-    justify-content: flex-end; 
+    justify-content: flex-end;
 }
 
 .editar-usuario-clave .info {
@@ -316,7 +328,7 @@
 .editar-usuario-clave .inactivo {
     background: #fdecea;
     color: #c62828;
-} 
+}
 
 .sin-usuarios {
     width: 470px;
@@ -329,8 +341,6 @@
     padding: 20px;
     color: #777;
 }
-
-
 
 .error-mensaje {
     display: flex;
@@ -354,7 +364,6 @@
     font-size: 22px;
     color: #dc2626;
 }
-
 
 /* Estilos generales del modal */
 .mostrar-modal {
@@ -385,12 +394,13 @@
     color: #595959;
 }
 
+/* Un pequeño ajuste: cuando es inactivar, el color fuerte puede ser naranja/rojo */
 .mostrar-modal .modal h2 strong {
     font-size: 20px;
     color: #c23232d5;
 }
 
-.mostrar-modal .modal hr{
+.mostrar-modal .modal hr {
     margin: 15px 0;
 }
 

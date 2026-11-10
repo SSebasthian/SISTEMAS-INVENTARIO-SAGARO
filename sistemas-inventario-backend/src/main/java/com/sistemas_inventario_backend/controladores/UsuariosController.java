@@ -24,7 +24,7 @@ public class UsuariosController {
     private final RolService rolService;
     private final PermisosService permisosService;
 
-    // Inyección del servicio mediante constructor
+    // Inyeccion del servicio mediante constructor
     public UsuariosController(UsuariosService usuariosService, RolService rolService, PermisosService permisosService) {
         this.usuariosService = usuariosService;
         this.rolService = rolService;
@@ -61,6 +61,15 @@ public class UsuariosController {
         );
 
         return Map.of("mensaje", mensaje);
+    }
+
+    @GetMapping("/admin/{usuario}/clave")
+    public Map<String, String> obtenerClaveAdmin(@PathVariable String usuario) {
+        String clave = usuariosService.obtenerClaveDesencriptada(usuario);
+        if (clave == null) {
+            return Map.of("mensaje", "No se pudo obtener la contraseña");
+        }
+        return Map.of("clave", clave);
     }
 
     //LISTAR USUARIOS (GET /usuarios)
@@ -100,9 +109,9 @@ public class UsuariosController {
         return Map.of("mensaje", "Usuario eliminado correctamente");
     }
 
-    //////////////////////////////////
-    ////////////// ROL ///////////////
-    //////////////////////////////////
+    /// ///////////////////////////////
+    /// /////////// ROL ///////////////
+    /// ///////////////////////////////
 
     //OBTENER ROL
     @GetMapping("/admin/roles")

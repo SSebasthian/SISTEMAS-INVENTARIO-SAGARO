@@ -1,4 +1,5 @@
 package com.sistemas_inventario_backend.controladores;
+
 import com.sistemas_inventario_backend.entidades.Rol;
 import com.sistemas_inventario_backend.servicios.PermisosService;
 import com.sistemas_inventario_backend.servicios.RolService;
@@ -18,7 +19,7 @@ public class RolController {
     private final PermisosService permisosService;
 
     // Inyección del servicio mediante constructor
-    public RolController(RolService rolService,  PermisosService permisosService) {
+    public RolController(RolService rolService, PermisosService permisosService) {
         this.rolService = rolService;
         this.permisosService = permisosService;
     }
@@ -35,10 +36,18 @@ public class RolController {
         return rolService.actualizarRol(id, datos);
     }
 
-    //Eliminar Rol
-    @DeleteMapping("/admin/{id}")
-    public String  eliminarRol(@PathVariable Long id) {
-        return rolService.eliminarRol(id);
+    // ==========================================
+    // NUEVOS ENDPOINTS PARA INACTIVAR / ACTIVAR
+    // ==========================================
+
+    @PutMapping("/admin/{id}/inactivar")
+    public String inactivarRol(@PathVariable Long id) {
+        return rolService.inactivarRol(id);
+    }
+
+    @PutMapping("/admin/{id}/activar")
+    public String activarRol(@PathVariable Long id) {
+        return rolService.activarRol(id);
     }
 
     // Crear un rol (POST /roles)
@@ -88,15 +97,12 @@ public class RolController {
     }
 
 
-
-
 }
 
 
-
-/////////////////////////////////////////////////////////////////////////////////
-////////////////////////// COMO PROBAR EN POSTMAN  //////////////////////////////
-/////////////////////////////////////////////////////////////////////////////////
+/// //////////////////////////////////////////////////////////////////////////////
+/// /////////////////////// COMO PROBAR EN POSTMAN  //////////////////////////////
+/// //////////////////////////////////////////////////////////////////////////////
 
 
 // 1 . Crear Un Rol
@@ -117,7 +123,6 @@ public class RolController {
 // 3. Buscar Un Rol Por ID
 //    Metodo: GET
 //    URL: http://localhost:8080/roles/1
-
 
 
 // 4. Agregar Permiso a Un ROl

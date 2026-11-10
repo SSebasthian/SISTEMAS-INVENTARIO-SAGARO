@@ -15,10 +15,14 @@ public class Rol {
     @GeneratedValue(strategy = GenerationType.IDENTITY)      // MySQL generará el ID automáticamente (auto-increment)
     private Long id;
 
-    @Column(nullable = false, unique = true)                // No permite nulos y debe ser único
+    @Column(nullable = false, unique = true)                // No permite nulos y debe ser unico
     private String nombre;
 
-    @ManyToMany(fetch = FetchType.EAGER)                    // Relación muchos-a-muchos
+    @Column(nullable = false)
+    private Boolean activo = true;
+
+
+    @ManyToMany(fetch = FetchType.EAGER)                    // Relacion muchos-a-muchos
     @JoinTable(
             name = "permisosxrol",                           // Nombre de la tabla intermedia
             joinColumns = @JoinColumn(name = "id_rol"),
