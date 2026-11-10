@@ -117,30 +117,27 @@ export class OpcEquipoComponent implements OnInit {
     private consultarAsignacionesService: ConsultarAsignacionesService
   ) { }
 
-  // Propiedad computada para el permiso
+  // Propiedad  para el permiso
+
+  get puedeRegistrarAdmin(): boolean {
+    return this.permisoModuloService.puede('ADMIN', 'REGISTRAR');
+  }
+
+  get puedeVisualizarGestion(): boolean {
+    return this.permisoModuloService.puede('GESTION', 'VISUALIZAR');
+  }
+
+  get puedeRegistrarGestion(): boolean {
+    return this.permisoModuloService.puede('GESTION', 'REGISTRAR');
+  }
+
   get puedeEditarRegistro(): boolean {
-    return this.permisoModuloService.puede('registro', 'editar');
+    return this.permisoModuloService.puede('GESTION', 'EDITAR');
   }
 
-  // Determina si debe mostrar el boton Editar
-  get mostrarBotonEditar(): boolean {
-    // SOLO si tiene permiso Y no esta editando
-    if (this.puedeEditarRegistro && !this.modoEdicion) {
-      return true;
-    }
-    return false;
-  }
 
-  // Determina si debe mostrar el boton Limpiar
-  get mostrarBotonLimpiar(): boolean {
-    // Muestra Limpiar en dos casos:
-    // 1. Esta en modo edicion (cualquier usuario)
-    // 2. No tiene permiso de editar (siempre)
-    if (this.modoEdicion || !this.puedeEditarRegistro) {
-      return true;
-    }
-    return false;
-  }
+
+
 
   ngOnInit(): void {
     this.cargarDatosIniciales();
@@ -186,6 +183,13 @@ export class OpcEquipoComponent implements OnInit {
   onMarcaChange(): void {
     // Si selecciono "NUEVA MARCA"
     if (this.marcaSeleccionada === ('new' as any)) {
+
+      if (!this.puedeRegistrarAdmin) {
+        this.notificacionSnackbarService.error('Sin permiso', 'No puedes crear marcas');
+        this.marcaSeleccionada = null;
+        return;
+      }
+
       this.abrirModalMarca();
       this.marcaSeleccionada = null;
       return;
@@ -210,6 +214,13 @@ export class OpcEquipoComponent implements OnInit {
   onModeloChange(): void {
     // Si selecciono "NUEVO MODELO"
     if (this.modeloSeleccionado === ('new' as any)) {
+
+      if (!this.puedeRegistrarAdmin) {
+        this.notificacionSnackbarService.error('Sin permiso', 'No puedes crear modelos');
+        this.modeloSeleccionado = null;
+        return;
+      }
+
       this.abrirModalModelo();
       this.modeloSeleccionado = null;
       return;
@@ -240,6 +251,13 @@ export class OpcEquipoComponent implements OnInit {
   onVersionSOChange(): void {
     // Si selecciono "NUEVA VERSION"
     if (this.versionSOSeleccionada === ('new' as any)) {
+
+      if (!this.puedeRegistrarAdmin) {
+        this.notificacionSnackbarService.error('Sin permiso', 'No puedes crear versiones de SO');
+        this.versionSOSeleccionada = null;
+        return;
+      }
+
       this.abrirModalVersionSO();
       this.versionSOSeleccionada = null;
       return;
@@ -258,6 +276,13 @@ export class OpcEquipoComponent implements OnInit {
 
   // Abrir modal
   abrirModalMarca(): void {
+
+    if (!this.puedeRegistrarAdmin) {
+      this.notificacionSnackbarService.error('Sin permiso', 'No puedes crear marcas');
+      return;
+    }
+
+
     if (!this.tipoSeleccionado) {
       this.notificacionSnackbarService.warning('Tipo requerido', 'Primero debe seleccionar un tipo');
       return;
@@ -306,6 +331,12 @@ export class OpcEquipoComponent implements OnInit {
 
   // Crear marca
   crearMarca(): void {
+
+    if (!this.puedeRegistrarAdmin) {
+      this.notificacionSnackbarService.error('Sin permiso', 'No puedes crear marcas');
+      return;
+    }
+
     if (!this.nuevaMarcaDescripcion.trim()) {
       this.notificacionSnackbarService.warning('Campo requerido', 'Ingrese el nombre de la marca');
       return;
@@ -358,6 +389,12 @@ export class OpcEquipoComponent implements OnInit {
 
   // Abrir modal
   abrirModalModelo(): void {
+
+    if (!this.puedeRegistrarAdmin) {
+      this.notificacionSnackbarService.error('Sin permiso', 'No puedes crear modelos');
+      return;
+    }
+
     if (!this.tipoSeleccionado) {
       this.notificacionSnackbarService.warning('Tipo requerido', 'Primero debe seleccionar un tipo');
       return;
@@ -410,6 +447,12 @@ export class OpcEquipoComponent implements OnInit {
 
   // Crear Modelo
   crearModelo(): void {
+
+    if (!this.puedeRegistrarAdmin) {
+      this.notificacionSnackbarService.error('Sin permiso', 'No puedes crear modelos');
+      return;
+    }
+
     if (!this.nuevaModeloDescripcion.trim()) {
       this.notificacionSnackbarService.warning('Campo requerido', 'Ingrese el nombre del modelo');
       return;
@@ -467,6 +510,13 @@ export class OpcEquipoComponent implements OnInit {
 
   // Abrir modal
   abrirModalVersionSO(): void {
+
+    if (!this.puedeRegistrarAdmin) {
+      this.notificacionSnackbarService.error('Sin permiso', 'No puedes crear versiones');
+      return;
+    }
+
+
     if (!this.soSeleccionado) {
       this.notificacionSnackbarService.warning('SO requerido', 'Primero debe seleccionar un Sistema Operativo');
       return;
@@ -514,6 +564,13 @@ export class OpcEquipoComponent implements OnInit {
 
   // Crear VersionSO
   crearVersionSO(): void {
+
+    if (!this.puedeRegistrarAdmin) {
+      this.notificacionSnackbarService.error('Sin permiso', 'No puedes crear versiones de SO');
+      return;
+    }
+
+
     if (!this.nuevaVersionSODescripcion.trim()) {
       this.notificacionSnackbarService.warning('Campo requerido', 'Ingrese el nombre de la version');
       return;
@@ -673,6 +730,10 @@ export class OpcEquipoComponent implements OnInit {
 
   registrarEquipo(): void {
 
+    if (!this.puedeRegistrarGestion) {
+      this.notificacionSnackbarService.error('Sin permiso', 'No puedes registrar equipos');
+      return;
+    }
 
     if (this.estado === 'INOPERATIVO' && this.equipoEnUso) {
       this.notificacionSnackbarService.error('Accion bloqueada', 'El equipo esta en uso. No debe ser inactivado.');
@@ -915,6 +976,12 @@ export class OpcEquipoComponent implements OnInit {
 
 
   abrirModalBuscarEquipo(): void {
+
+    if (!this.puedeEditarRegistro) {
+      this.notificacionSnackbarService.error('Sin permiso', 'No puedes editar equipos');
+      return;
+    }
+
     this.mostrarModalBuscarEquipo = true;
     this.busquedaEquipoModal = '';
     this.resultadosBusquedaModal = [];
@@ -949,6 +1016,12 @@ export class OpcEquipoComponent implements OnInit {
   }
 
   seleccionarEquipoDelModal(equipo: EquipoDeComputoLlamarDatos): void {
+
+    if (!this.puedeEditarRegistro) {
+      this.notificacionSnackbarService.error('Sin permiso', 'No puedes editar equipos');
+      return;
+    }
+
     this.modoEdicion = true;
     this.serialOriginal = equipo.serial;
     this.estadoOriginal = equipo.estado;
@@ -1027,6 +1100,12 @@ export class OpcEquipoComponent implements OnInit {
 
   // ========== EDITAR EQUIPO ==========
   editarEquipo(): void {
+
+    if (!this.puedeEditarRegistro) {
+      this.notificacionSnackbarService.error('Sin permiso', 'No puedes editar equipos');
+      return;
+    }
+
 
 
     if (this.estado === 'INOPERATIVO' && this.equipoEnUso) {
