@@ -52,7 +52,7 @@
                         <option [ngValue]="null"></option>
                         <option *ngFor="let m of marcas" [ngValue]="m"> {{ m.descripcion }} </option>
                         <!-- SOLO aparece NUEVA MARCA si hay un tipo seleccionado -->
-                        <ng-container *ngIf="tipoSeleccionado">
+                        <ng-container *ngIf="tipoSeleccionado && puedeRegistrarAdmin">
                             <option [value]="-1" [disabled]="true">─────────────────</option>
                             <option value="new">NUEVA MARCA</option>
                         </ng-container>
@@ -69,7 +69,7 @@
                         <option [ngValue]="null"></option>
                         <option *ngFor="let mod of modelos" [ngValue]="mod"> {{ mod.descripcion }} </option>
                         <!-- SOLO aparece NUEVO MODELO si hay tipo Y marca seleccionados -->
-                        <ng-container *ngIf="tipoSeleccionado && marcaSeleccionada">
+                        <ng-container *ngIf="tipoSeleccionado && marcaSeleccionada && puedeRegistrarAdmin">
                             <option [value]="-1" [disabled]="true">─────────────────</option>
                             <option value="new">NUEVO MODELO</option>
                         </ng-container>
@@ -97,7 +97,7 @@
                         <option [ngValue]="null"></option>
                         <option *ngFor="let v of versionesSO" [ngValue]="v"> {{ v.descripcion }} </option>
                         <!-- SOLO aparece NUEVA VERSION si hay SO seleccionado -->
-                        <ng-container *ngIf="soSeleccionado">
+                        <ng-container *ngIf="soSeleccionado && puedeRegistrarAdmin">
                             <option [value]="-1" [disabled]="true">─────────────────</option>
                             <option value="new">NUEVA VERSION</option>
                         </ng-container>
@@ -219,7 +219,7 @@
                 <div class="botones-registroeditar">
 
                     <!-- Boton Registrar/Actualizar -->
-                    <div>
+                    <div *ngIf="(modoEdicion && puedeEditarRegistro) || (!modoEdicion && puedeRegistrarGestion)">
                         <input type="submit" id="checkboxInput" [value]="modoEdicion ? 'Actualizar' : 'Registrar'">
                         <label for="checkboxInput" class="bookmark">
                             <mat-icon>bookmark</mat-icon>
@@ -235,7 +235,8 @@
                     </div>
 
                     <!-- Boton Limpiar (se oculta en modo edicion) -->
-                    <div *ngIf="!puedeEditarRegistro || modoEdicion" (click)="limpiarFormularioEditar()">
+                    <div *ngIf="modoEdicion || (!puedeEditarRegistro && !puedeRegistrarGestion)"
+                        (click)="limpiarFormularioEditar()">
                         <input id="checkboxInput3">
                         <label for="checkboxInput3" class="bookmark3">
                             <mat-icon>bookmark</mat-icon>
