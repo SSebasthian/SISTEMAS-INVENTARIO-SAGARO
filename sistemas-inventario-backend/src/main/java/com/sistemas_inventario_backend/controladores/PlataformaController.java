@@ -17,17 +17,22 @@ public class PlataformaController {
     private final PlataformaService service;
 
     @GetMapping("/activos")
-    public List<Plataforma> listarActivos() { return service.listarActivos(); }
+    public List<Plataforma> listarActivos() {
+        return service.listarActivos();
+    }
 
     @GetMapping("/por-tipo/{recursoTipoCodigo}")
     public List<Plataforma> listarPorRecursoTipo(@PathVariable Long recursoTipoCodigo) {
         return service.listarPorRecursoTipo(recursoTipoCodigo);
     }
 
-    @PostMapping
-    public ResponseEntity<?> registrar(@RequestBody Plataforma plataforma) {
+    @PostMapping("/registrar")
+    public ResponseEntity<?> registrar(@RequestBody Map<String, Object> datos) {
         try {
-            return ResponseEntity.ok(service.registrar(plataforma));
+            String descripcion = datos.get("descripcion").toString();
+            Long recursoTipoCodigo = Long.valueOf(datos.get("recursoTipoCodigo").toString());
+            Plataforma nueva = service.registrar(descripcion, recursoTipoCodigo);
+            return ResponseEntity.ok(nueva);
         } catch (Exception e) {
             return ResponseEntity.badRequest().body(Map.of("error", e.getMessage()));
         }

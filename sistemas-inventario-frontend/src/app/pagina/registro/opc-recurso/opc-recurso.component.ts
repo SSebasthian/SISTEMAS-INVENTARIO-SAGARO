@@ -17,7 +17,7 @@ import { RegistroLineaTelefonoService } from '../../../arquitectura/servicio/reg
 import { RegistroCuentaService } from '../../../arquitectura/servicio/registro/RegistroCuenta.service';
 import { ConsultarPlataformaService } from '../../../arquitectura/servicio/consulta/ConsultarPlataforma.service';
 import { ConsultarPlataformaRolService } from '../../../arquitectura/servicio/consulta/ConsultarPlataformaRol.service';
-
+import { RegistroPlataformaService } from '../../../arquitectura/servicio/registro/RegistroPlataforma.service';
 
 
 
@@ -84,7 +84,10 @@ export class OpcRecursoComponent {
   roles: any[] = [];
   intentadoGuardar = false;
 
-
+  // ========== VARIABLES PARA MODAL PLATAFORMA ==========
+  mostrarModalPlataforma = false;
+  nuevaPlataformaDescripcion = '';
+  plataformasFiltradas: any[] = [];
 
 
 
@@ -98,10 +101,30 @@ export class OpcRecursoComponent {
     private permisoModuloService: PermisoModuloService,
     private consultarPlataformaService: ConsultarPlataformaService,
     private consultarPlataformaRolService: ConsultarPlataformaRolService,
+    private registroPlataformaService: RegistroPlataformaService
   ) { }
 
   ngOnInit(): void {
     this.cargarDatos();
+  }
+
+
+  // ========== PERMISOS GESTION ==========
+
+  get puedeRegistrarAdmin(): boolean {
+    return this.permisoModuloService.puede('ADMIN', 'REGISTRAR');
+  }
+
+  get puedeVisualizarGestion(): boolean {
+    return this.permisoModuloService.puede('GESTION', 'VISUALIZAR');
+  }
+
+  get puedeRegistrarGestion(): boolean {
+    return this.permisoModuloService.puede('GESTION', 'REGISTRAR');
+  }
+
+  get puedeEditarRegistro(): boolean {
+    return this.permisoModuloService.puede('GESTION', 'EDITAR');
   }
 
 
@@ -210,6 +233,18 @@ export class OpcRecursoComponent {
   }
 
   onPlataformaChange(): void {
+    // Si selecciono "NUEVA PLATAFORMA"
+    if (this.recurso.plataformaCodigo === 'new') {
+      if (!this.puedeRegistrarAdmin) {
+        this.snackbar.error('Sin permiso', 'No puedes crear plataformas');
+        this.recurso.plataformaCodigo = null;
+        return;
+      }
+      this.abrirModalPlataforma();
+      this.recurso.plataformaCodigo = null;
+      return;
+    }
+
     const plataformaCodigo = Number(this.recurso.plataformaCodigo);
     this.cargarRolesPorPlataforma(plataformaCodigo);
   }
@@ -236,6 +271,12 @@ export class OpcRecursoComponent {
 
 
   registrar(): void {
+
+    if (!this.puedeRegistrarGestion) {
+      this.snackbar.error('Sin permiso', 'No puedes registrar recursos');
+      return;
+    }
+
     if (this.enviando) return;
 
     this.intentadoGuardar = true;
@@ -370,6 +411,12 @@ export class OpcRecursoComponent {
 
 
   editar(): void {
+
+    if (!this.puedeEditarRegistro) {
+      this.snackbar.error('Sin permiso', 'No puedes editar recursos');
+      return;
+    }
+
     if (this.enviando) return;
     this.intentadoGuardar = true;
     if (!this.idOriginal) {
@@ -455,6 +502,12 @@ export class OpcRecursoComponent {
   // ================================
 
   abrirModalBuscar(): void {
+
+    if (!this.puedeEditarRegistro) {
+      this.snackbar.error('Sin permiso', 'No puedes editar recursos');
+      return;
+    }
+
     this.mostrarModalBuscar = true;
     this.filtroBusquedaModal = '';
     if (this.subtipos.length === 0 && this.tipoSeleccionado) {
@@ -489,6 +542,12 @@ export class OpcRecursoComponent {
 
 
   seleccionarRegistro(registro: any): void {
+
+    if (!this.puedeEditarRegistro) {
+      this.snackbar.error('Sin permiso', 'No puedes editar recursos');
+      return;
+    }
+
     this.modoEdicion = true;
     this.idOriginal = registro.codigo;
     this.recurso.tipoCodigo = this.tipoSeleccionado?.codigo;
@@ -593,14 +652,110 @@ export class OpcRecursoComponent {
 
 
 
+
+
+  // ========== METODOS PARA MODAL DE PLATAFORMA ==========
+
+  abrirModalPlataforma(): void {
+    if (!this.puedeRegistrarAdmin) {
+      this.snackbar.error('Sin permiso', 'No puedes crear plataformas');
+      return;
+    }
+    if (!this.recurso.subtipoCodigo) {
+      this.snackbar.warning('Subtipo requerido', 'Primero seleccione PROPIO o TERCERO');
+      return;
+    }
+    this.mostrarModalPlataforma = true;
+    this.nuevaPlataformaDescripcion = '';
+    this.plataformasFiltradas = [];
+  }
+
+  cerrarModalPlataforma(): void {
+    this.mostrarModalPlataforma = false;
+    this.nuevaPlataformaDescripcion = '';
+    this.plataformasFiltradas = [];
+  }
+
+  filtrarPlataformas(): void {
+    const texto = this.nuevaPlataformaDescripcion?.toLowerCase() || '';
+    if (texto.length > 0) {
+      this.plataformasFiltradas = this.plataformas
+        .filter(p => p.descripcion.toLowerCase().includes(texto))
+        .slice(0, 10);
+    } else {
+      this.plataformasFiltradas = [];
+    }
+  }
+
+  seleccionarPlataformaExistente(event: any): void {
+    const p = this.plataformas.find(x => x.descripcion === event.option.value);
+    if (p) {
+      this.snackbar.info('Plataforma existente',
+        `La plataforma "${p.descripcion}" ya existe. Se ha seleccionado automaticamente.`);
+      this.recurso.plataformaCodigo = p.codigo;
+      this.onPlataformaChange();
+      this.cerrarModalPlataforma();
+    }
+  }
+
+  crearPlataforma(): void {
+    if (!this.puedeRegistrarAdmin) {
+      this.snackbar.error('Sin permiso', 'No puedes crear plataformas');
+      return;
+    }
+
+    const descripcion = this.nuevaPlataformaDescripcion.trim().toUpperCase();
+    if (!descripcion) {
+      this.snackbar.warning('Campo requerido', 'Ingrese el nombre de la plataforma');
+      return;
+    }
+
+    if (!this.recurso.subtipoCodigo) {
+      this.snackbar.warning('Subtipo requerido', 'Seleccione PROPIO o TERCERO');
+      return;
+    }
+
+    // Verificar duplicado en la lista local
+    const existente = this.plataformas.find(
+      p => p.descripcion.toUpperCase() === descripcion
+    );
+    if (existente) {
+      this.snackbar.info('Plataforma existente',
+        `La plataforma "${existente.descripcion}" ya existe. Se ha seleccionado automaticamente.`);
+      this.recurso.plataformaCodigo = existente.codigo;
+      this.onPlataformaChange();
+      this.cerrarModalPlataforma();
+      return;
+    }
+
+    // Crear nueva
+    this.registroPlataformaService.crearPlataforma(
+      descripcion,
+      Number(this.recurso.subtipoCodigo)  //DINAMICO: 6 o 7
+    ).subscribe({
+      next: (nuevaPlataforma: any) => {
+        this.plataformas.push(nuevaPlataforma);
+        this.plataformas.sort((a, b) => a.descripcion.localeCompare(b.descripcion));
+        this.recurso.plataformaCodigo = nuevaPlataforma.codigo;
+
+        this.snackbar.success('Plataforma creada',
+          `"${nuevaPlataforma.descripcion}" creada exitosamente`);
+
+        this.cerrarModalPlataforma();
+        this.onPlataformaChange(); // Cargar roles de la nueva plataforma
+      },
+      error: (err: any) => {
+        const mensaje = err.error?.error || err.error?.message || 'Error al crear la plataforma';
+        this.snackbar.error('Error', mensaje);
+      }
+    });
+  }
+
+
   // ================================
   //  UTILIDADES
   // ================================
 
-
-  get puedeEditarRegistro(): boolean {
-    return this.permisoModuloService.puede('registro', 'editar');
-  }
 
   // ========== MOSTRAR/OCULTAR CLAVE ==========
 
@@ -683,6 +838,14 @@ export class OpcRecursoComponent {
 
   }
 
+
+  get subtipoSeleccionadoNombre(): string {
+    if (!this.recurso.subtipoCodigo) return '';
+    const subtipo = this.subtipos.find(
+      s => s.codigo === Number(this.recurso.subtipoCodigo)
+    );
+    return subtipo ? subtipo.nombre : '';
+  }
 
 
   // ============ CORREOS ============

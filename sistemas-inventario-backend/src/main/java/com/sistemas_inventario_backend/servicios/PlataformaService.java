@@ -30,20 +30,20 @@ public class PlataformaService {
     }
 
     @Transactional
-    public Plataforma registrar(Plataforma plataforma) {
-        if (repository.findByDescripcion(plataforma.getDescripcion()).isPresent()) {
-            throw new RuntimeException("Ya existe una plataforma con esa descripcion");
+    public Plataforma registrar(String descripcion, Long recursoTipoCodigo) {
+        if (repository.findByDescripcion(descripcion.toUpperCase()).isPresent()) {
+            throw new RuntimeException("Ya existe una plataforma con esa descripción");
         }
 
-        // Asignar el recurso PLATAFORMAS (codigo 3)
         Recurso recurso = recursoRepository.findById(3L)
-                .orElseThrow(() -> new RuntimeException("Recurso PLATAFORMAS no encontrado"));
+                .orElseThrow(() -> new RuntimeException("Recurso PLATAFORMA no encontrado"));
 
-        // Asignar el recursoTipo (por ejemplo, PROPIO = codigo 6)
-        // Puedes cambiarlo según la logica de negocio
-        Recurso_Tipo recursoTipo = tipoRepository.findById(6L)
-                .orElseThrow(() -> new RuntimeException("RecursoTipo PROPIO no encontrado"));
+        // DINAMICO: 6=PROPIO, 7=TERCERO
+        Recurso_Tipo recursoTipo = tipoRepository.findById(recursoTipoCodigo)
+                .orElseThrow(() -> new RuntimeException("RecursoTipo no encontrado"));
 
+        Plataforma plataforma = new Plataforma();
+        plataforma.setDescripcion(descripcion.toUpperCase());
         plataforma.setRecurso(recurso);
         plataforma.setRecursoTipo(recursoTipo);
         plataforma.setActivo(true);

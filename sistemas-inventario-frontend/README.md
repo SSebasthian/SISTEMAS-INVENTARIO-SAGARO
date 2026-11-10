@@ -74,6 +74,7 @@
 `ng generate service arquitectura/servicio/Registro/RegistroLineaTelefono` (Servicio REGISTRAR LINEA TELEFONO)<br>
 `ng generate service arquitectura/servicio/Registro/RegistroCuenta` (Servicio REGISTRAR CUENTA)<br>
 `ng generate service arquitectura/servicio/Registro/RegistroBackup_Informacion` (Servicio REGISTRAR INFORMACION DE BACKUP)<br>
+`ng generate service arquitectura/servicio/Registro/RegistroPlataforma` (Servicio REGISTRAR INFORMACION DE BACKUP)<br>
 
 
 

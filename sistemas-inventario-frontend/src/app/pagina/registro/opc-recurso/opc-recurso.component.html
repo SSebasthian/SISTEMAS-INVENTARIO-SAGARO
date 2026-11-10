@@ -188,6 +188,12 @@
             [class.input-error]="intentadoGuardar && !recurso.plataformaCodigo">
             <option [value]="null" disabled selected></option>
             <option *ngFor="let p of plataformas" [value]="p.codigo">{{ p.descripcion }}</option>
+
+            <!-- NUEVA PLATAFORMA (solo si tiene permiso) -->
+            <ng-container *ngIf="puedeRegistrarAdmin && recurso.subtipoCodigo">
+              <option [value]="-1" [disabled]="true">─────────────────</option>
+              <option value="new">NUEVA PLATAFORMA</option>
+            </ng-container>
           </select>
           <span class="mensaje-error-campo" *ngIf="intentadoGuardar && !recurso.plataformaCodigo">
             Campo requerido
@@ -237,7 +243,8 @@
 
       <!-- Botones de accion -->
       <div class="botones-registroeditar">
-        <div>
+
+        <div *ngIf="(modoEdicion && puedeEditarRegistro) || (!modoEdicion && puedeRegistrarGestion)">
           <input type="submit" id="checkboxInput" [value]="modoEdicion ? 'Actualizar' : 'Registrar'">
           <label for="checkboxInput" class="bookmark">
             <mat-icon>bookmark</mat-icon>
@@ -254,9 +261,10 @@
           </label>
         </div>
 
+
         <!-- Boton limpiar (visible cuando no se puede editar, o en modo edicion, o el tipo no es editable) -->
         <div
-          *ngIf="!puedeEditarRegistro || modoEdicion || (tipoSeleccionado?.nombre !== 'CORREO' && tipoSeleccionado?.nombre !== 'LINEATELEFONICA' && tipoSeleccionado?.nombre !== 'PLATAFORMA')"
+          *ngIf="modoEdicion || (!puedeEditarRegistro && !puedeRegistrarGestion) || (tipoSeleccionado?.nombre !== 'CORREO' && tipoSeleccionado?.nombre !== 'LINEATELEFONICA' && tipoSeleccionado?.nombre !== 'PLATAFORMA')"
           (click)="limpiarFormulario()">
           <input id="checkboxInput3">
           <label for="checkboxInput3" class="bookmark3">
@@ -542,3 +550,54 @@
 
 <br><br>
 <br><br>
+
+
+<!-- Modal para crear Plataforma -->
+<div class="modal" [class.show]="mostrarModalPlataforma" *ngIf="mostrarModalPlataforma">
+  <div class="modal-contenido">
+    <div class="modal-cabezera">
+      <div class="titulo">
+        <h2>
+          <mat-icon class="cargoicon">select_all</mat-icon> Nueva Plataforma
+          <br>
+          <strong *ngIf="recurso.subtipoCodigo">
+            {{ subtipoSeleccionadoNombre | uppercase }}
+          </strong>
+        </h2>
+      </div>
+    </div>
+    <br><br>
+
+    <div class="crear">
+      <mat-form-field appearance="outline" class="full-width">
+        <mat-label>Nombre de la Plataforma</mat-label>
+        <input matInput [(ngModel)]="nuevaPlataformaDescripcion" [matAutocomplete]="autoPlataforma"
+          (input)="nuevaPlataformaDescripcion = nuevaPlataformaDescripcion.toUpperCase(); filtrarPlataformas()"
+          placeholder="Ejemplo: Nomina, Facturacion, Inventario" autocomplete="off">
+
+        <mat-autocomplete #autoPlataforma="matAutocomplete" (optionSelected)="seleccionarPlataformaExistente($event)">
+          <mat-option *ngFor="let p of plataformasFiltradas" [value]="p.descripcion">
+            <div class="sugerencia-option">
+              <mat-icon>apps</mat-icon>
+              <span>{{ p.descripcion }}</span>
+              <small class="ya-existe"> - Ya existe</small>
+            </div>
+          </mat-option>
+          <mat-option *ngIf="plataformasFiltradas.length === 0 && nuevaPlataformaDescripcion" disabled>
+            No hay plataformas coincidentes. Se creara una nueva.
+          </mat-option>
+        </mat-autocomplete>
+      </mat-form-field>
+    </div>
+
+    <div class="modal-footer">
+      <button mat-raised-button type="button" class="btn-guardar" color="primary" (click)="crearPlataforma()"
+        [disabled]="!nuevaPlataformaDescripcion.trim()">
+        <mat-icon>done_all</mat-icon> Crear
+      </button>
+      <button mat-button type="button" class="btn-cancelar" (click)="cerrarModalPlataforma()">
+        <mat-icon>cancel</mat-icon> Cancelar
+      </button>
+    </div>
+  </div>
+</div>
