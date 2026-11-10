@@ -97,29 +97,22 @@ export class OpcImpresoraComponent implements OnInit {
   ) { }
 
 
-  // Propiedad computada para el permiso
+  // Propiedad para el permiso
+
+  get puedeRegistrarAdmin(): boolean {
+    return this.permisoModuloService.puede('ADMIN', 'REGISTRAR');
+  }
+
+  get puedeVisualizarGestion(): boolean {
+    return this.permisoModuloService.puede('GESTION', 'VISUALIZAR');
+  }
+
+  get puedeRegistrarGestion(): boolean {
+    return this.permisoModuloService.puede('GESTION', 'REGISTRAR');
+  }
+
   get puedeEditarRegistro(): boolean {
-    return this.permisoModuloService.puede('registro', 'editar');
-  }
-
-  // Determina si debe mostrar el boton Editar
-  get mostrarBotonEditar(): boolean {
-    // SOLO si tiene permiso Y no esta editando
-    if (this.puedeEditarRegistro && !this.modoEdicion) {
-      return true;
-    }
-    return false;
-  }
-
-  // Determina si debe mostrar el boton Limpiar
-  get mostrarBotonLimpiar(): boolean {
-    // Muestra Limpiar en dos casos:
-    // 1. Esta en modo edicion (cualquier usuario)
-    // 2. No tiene permiso de editar (siempre)
-    if (this.modoEdicion || !this.puedeEditarRegistro) {
-      return true;
-    }
-    return false;
+    return this.permisoModuloService.puede('GESTION', 'EDITAR');
   }
 
 
@@ -166,6 +159,13 @@ export class OpcImpresoraComponent implements OnInit {
   onMarcaChange(): void {
     // Si selecciono "NUEVA MARCA"
     if (this.marcaSeleccionada === ('new' as any)) {
+
+      if (!this.puedeRegistrarAdmin) {
+        this.notificacionSnackbarService.error('Sin permiso', 'No puedes crear marcas');
+        this.marcaSeleccionada = null;
+        return;
+      }
+
       this.abrirModalMarca();
       this.marcaSeleccionada = null;
       return;
@@ -190,6 +190,13 @@ export class OpcImpresoraComponent implements OnInit {
   onModeloChange(): void {
     // Si selecciono "NUEVO MODELO"
     if (this.modeloSeleccionado === ('new' as any)) {
+
+      if (!this.puedeRegistrarAdmin) {
+        this.notificacionSnackbarService.error('Sin permiso', 'No puedes crear modelos');
+        this.modeloSeleccionado = null;
+        return;
+      }
+      
       this.abrirModalModelo();
       this.modeloSeleccionado = null;
       return;
@@ -210,6 +217,12 @@ export class OpcImpresoraComponent implements OnInit {
 
   // Abrir modal
   abrirModalMarca(): void {
+
+    if (!this.puedeRegistrarAdmin) {
+      this.notificacionSnackbarService.error('Sin permiso', 'No puedes crear marcas');
+      return;
+    }
+
     if (!this.tipoSeleccionado) {
       this.notificacionSnackbarService.warning('Tipo requerido', 'Primero debe seleccionar un tipo');
       return;
@@ -258,6 +271,12 @@ export class OpcImpresoraComponent implements OnInit {
 
   // Crear marca
   crearMarca(): void {
+
+     if (!this.puedeRegistrarAdmin) {
+      this.notificacionSnackbarService.error('Sin permiso', 'No puedes crear marcas');
+      return;
+    }
+
     if (!this.nuevaMarcaDescripcion.trim()) {
       this.notificacionSnackbarService.warning('Campo requerido', 'Ingrese el nombre de la marca');
       return;
@@ -309,6 +328,12 @@ export class OpcImpresoraComponent implements OnInit {
 
   // Abrir modal
   abrirModalModelo(): void {
+
+    if (!this.puedeRegistrarAdmin) {
+      this.notificacionSnackbarService.error('Sin permiso', 'No puedes crear modelos');
+      return;
+    }
+
     if (!this.tipoSeleccionado) {
       this.notificacionSnackbarService.warning('Tipo requerido', 'Primero debe seleccionar un tipo');
       return;
@@ -360,6 +385,12 @@ export class OpcImpresoraComponent implements OnInit {
 
   // Crear Modelo
   crearModelo(): void {
+
+    if (!this.puedeRegistrarAdmin) {
+      this.notificacionSnackbarService.error('Sin permiso', 'No puedes crear modelos');
+      return;
+    }
+
     if (!this.nuevaModeloDescripcion.trim()) {
       this.notificacionSnackbarService.warning('Campo requerido', 'Ingrese el nombre del modelo');
       return;
@@ -431,6 +462,10 @@ export class OpcImpresoraComponent implements OnInit {
 
   registrarImpresora(): void {
 
+    if (!this.puedeRegistrarGestion) {
+      this.notificacionSnackbarService.error('Sin permiso', 'No puedes registrar impresoras');
+      return;
+    }
 
     // Bloqueo si intenta inactivar un dispositivo en uso
     if (this.estado === 'INOPERATIVO' && this.impresoraEnUso) {
@@ -626,6 +661,12 @@ export class OpcImpresoraComponent implements OnInit {
 
 
   abrirModalBuscarImpresora(): void {
+
+    if (!this.puedeEditarRegistro) {
+      this.notificacionSnackbarService.error('Sin permiso', 'No puedes editar impresoras');
+      return;
+    }
+
     this.mostrarModalBuscarImpresora = true;
     this.busquedaImpresoraModal = '';
     this.resultadosBusquedaModal = [];
@@ -660,6 +701,12 @@ export class OpcImpresoraComponent implements OnInit {
   }
 
   seleccionarImpresoraDelModal(impresora: ImpresoraLlamarDatos): void {
+
+    if (!this.puedeEditarRegistro) {
+      this.notificacionSnackbarService.error('Sin permiso', 'No puedes editar impresoras');
+      return;
+    }
+
     this.modoEdicion = true;
     this.serialOriginal = impresora.serial;
 
@@ -743,6 +790,11 @@ export class OpcImpresoraComponent implements OnInit {
 
   // ========== EDITAR IMPRESORA ==========
   editarImpresora(): void {
+
+    if (!this.puedeEditarRegistro) {
+      this.notificacionSnackbarService.error('Sin permiso', 'No puedes editar impresoras');
+      return;
+    }
 
     // Bloqueo si intenta inactivar un dispositivo en uso
     if (this.estado === 'INOPERATIVO' && this.impresoraEnUso) {
