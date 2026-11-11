@@ -25,13 +25,14 @@ public class Area {
 
 
 
-    // Relación muchos a muchos con Cargo
+    // Relacion muchos a muchos con Cargo
     @ManyToMany(fetch = FetchType.LAZY)
     @JoinTable(
             name = "cargosxarea",                    // nombre de la tabla intermedia
             joinColumns = @JoinColumn(name = "area_codigo"),
             inverseJoinColumns = @JoinColumn(name = "cargo_codigo")
     )
+    @OrderBy("codigo ASC")
     private Set<Cargo> cargos = new HashSet<>();
 }
 
@@ -46,7 +47,6 @@ INSERT INTO area (descripcion, activo) VALUES
     ('CONTABILIDAD', 1),
     ('CULTIVO CLAVEL', 1),
     ('CULTIVO ROSAS', 1),
-    ('DIRECTIVOS', 1),
     ('ESTADISTICA', 1),
     ('EXPORTACIONES', 1),
     ('FACTURACION', 1),

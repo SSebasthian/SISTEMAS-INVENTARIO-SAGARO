@@ -28,3 +28,22 @@ public class Antivirus_Politica {
     private Software software;
 
 }
+
+
+
+/*
+
+INSERT INTO antivirus_politica
+        (codigo, activo, politica, puertos_bloqueados, software_codigo)
+VALUES
+        (0, 1, 'NO APLICA',                0, 0),
+        (1, 1, 'SIN PROTECCION',           0, 1),
+        (2, 1, 'CONTROL TOTAL (VIP)',      0, 2),
+        (3, 1, 'BLOQUEO PAGINAS',          1, 2),
+        (4, 1, 'SOLO LECTURA',             1, 2),
+        (5, 1, 'PUERTOS BLOQUEADOS',       1, 2),
+        (6, 1, 'PROTECCION EN TIEMPO REAL', 0, 3);
+
+
+
+*/

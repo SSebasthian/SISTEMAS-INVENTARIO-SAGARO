@@ -8,7 +8,7 @@ import java.util.List;
 
 
 // Repositorio para la entidad Empleado
-// La clave primaria es String (cédula)
+// La clave primaria es String (cedula)
 public interface EmpleadoRepository extends JpaRepository<Empleado, String> {
 
 
@@ -17,10 +17,10 @@ public interface EmpleadoRepository extends JpaRepository<Empleado, String> {
     List<Empleado> findByActivoTrue();   // empleados activos
 
     // Metodo derivado
-    // Busca empleados que aún NO tienen fecha de retiro (siguen activos en la empresa)
+    // Busca empleados que aun NO tienen fecha de retiro (siguen activos en la empresa)
     List<Empleado> findByFechaRetiroIsNull();
 
-    // Buscar en cédula, nombre y apellido con un solo parámetro
+    // Buscar en cedula, nombre y apellido con un solo parámetro
     @Query("SELECT e FROM Empleado e WHERE " +
             "LOWER(e.cedula) LIKE LOWER(CONCAT('%', :termino, '%')) OR " +
             "LOWER(e.nombre) LIKE LOWER(CONCAT('%', :termino, '%')) OR " +

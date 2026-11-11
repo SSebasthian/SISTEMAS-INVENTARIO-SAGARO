@@ -586,7 +586,7 @@ td.asignacion mat-icon {
 /* FILTROS */
 
 .filtro {
-    position: absolute;
+    position: fixed;
     background: #f8f9fa;
     border: 1px solid #e8e8e8;
     border-radius: 8px;

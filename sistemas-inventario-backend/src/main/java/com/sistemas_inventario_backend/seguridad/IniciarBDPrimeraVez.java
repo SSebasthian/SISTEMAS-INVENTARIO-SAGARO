@@ -2,7 +2,6 @@ package com.sistemas_inventario_backend.seguridad;
 
 import org.springframework.boot.CommandLineRunner;
 import org.springframework.jdbc.core.JdbcTemplate;
-import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -39,7 +38,11 @@ public class IniciarBDPrimeraVez implements CommandLineRunner {
                     {2L, "ADMIN", "CREAR"},
                     {3L, "ADMIN", "EDITAR"},
                     {4L, "ADMIN", "ELIMINAR"},
-                    {5L, "ADMIN", "ASIGNAR"}
+                    {5L, "ADMIN", "ASIGNAR"},
+                    {6L, "ADMIN", "REGISTRAR"},
+                    {7L, "GESTION", "CONSULTAR"},
+                    {8L, "GESTION", "REGISTRAR"},
+                    {9L, "GESTION", "EDITAR"},
             };
             for (Object[] p : permisos) {
                 jdbcTemplate.update(
@@ -64,7 +67,7 @@ public class IniciarBDPrimeraVez implements CommandLineRunner {
                 "SELECT COUNT(*) FROM usuarios WHERE usuario = 'ADMIN'", Integer.class);
 
         if (adminExiste != null && adminExiste == 0) {
-            // 🔥 AHORA USA AES EN VEZ DE BCRYPT
+            // AHORA USA AES EN VEZ DE BCRYPT
             String claveEncriptada = SeguridadClave.encrypt("admin");
 
             jdbcTemplate.update(

@@ -569,7 +569,7 @@ td.asignacion mat-icon {
 /* FILTROS */
 
 .filtro {
-    position: absolute;
+    position: fixed;
     background: #f8f9fa;
     border: 1px solid #e8e8e8;
     border-radius: 8px;
@@ -586,6 +586,7 @@ td.asignacion mat-icon {
 .tabla-equipos th:nth-child(12) .filtro {
     margin-left: -160px;
 }
+
 
 .select-operador,
 .select-filtro,
