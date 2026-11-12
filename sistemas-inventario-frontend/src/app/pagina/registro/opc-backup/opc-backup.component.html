@@ -1,0 +1,340 @@
+<div class="contenedor-regBacup">
+    <form id="form-registro-backup" (ngSubmit)="modoEdicion ? actualizar() : registrar()">
+        <div class="contenido">
+            <div class="fila-de-tres">
+
+                <!-- TIPO -->
+                <p>
+                    <label [class.label-disabled]="modoEdicion">TIPO DE BACKUP</label>
+                    <select class="opcionForm select" [(ngModel)]="tipoSeleccionado" name="tipoSeleccionado"
+                        (change)="cambiarTipo(tipoSeleccionado)" [disabled]="modoEdicion">
+                        <option value="EQUIPO">EQUIPO</option>
+                        <option value="CORREO">CORREO</option>
+                    </select>
+                </p>
+
+                <!-- PROGRAMA -->
+                <p>
+                    <label [class.label-disabled]="modoEdicion">PROGRAMA</label>
+                    <select class="opcionForm select" [(ngModel)]="backup.softwareCodigo" name="softwareCodigo"
+                        [disabled]="modoEdicion" [class.input-error]="intentadoGuardar && !backup.softwareCodigo">
+                        <option [value]="null"></option>
+                        <option *ngFor="let prog of programasBackup" [value]="prog.codigo">
+                            {{ prog.nombre }}
+                        </option>
+                    </select>
+                    <span class="mensaje-error-campo" *ngIf="intentadoGuardar && !backup.softwareCodigo">
+                        Campo requerido
+                    </span>
+                </p>
+
+                <!-- NOMBRE -->
+                <p>
+                    <label>NOMBRE BACKUP</label>
+                    <input class="opcionForm" type="text" [(ngModel)]="backup.nombre" name="nombre"
+                        (input)="onNombreBackupInput($event)" required (keydown)="bloquearEspacios($event)"
+                        [class.input-error]="intentadoGuardar && !backup.nombre?.trim()">
+                    <span class="mensaje-error-campo" *ngIf="intentadoGuardar && !backup.nombre?.trim()">
+                        Campo requerido
+                    </span>
+                </p>
+
+                <!-- FRECUENCIA -->
+                <p>
+                    <label>FRECUENCIA</label>
+                    <select class="opcionForm select" [(ngModel)]="backup.frecuencia" name="frecuencia"
+                        (change)="onFrecuenciaChange()" [class.input-error]="intentadoGuardar && !backup.frecuencia">
+                        <option value=""></option>
+                        <option value="DIARIO">DIARIO</option>
+                        <option value="SEMANAL">SEMANAL</option>
+                        <option value="MENSUAL">MENSUAL</option>
+                    </select>
+                    <span class="mensaje-error-campo" *ngIf="intentadoGuardar && !backup.frecuencia">
+                        Campo requerido
+                    </span>
+                </p>
+
+                <!-- DIA -->
+                <p>
+                    <label>DIA</label>
+                    <input class="opcionForm" type="number" min="1" [max]="maxDia" [(ngModel)]="backup.dia" name="dia"
+                        [disabled]="backup.frecuencia === 'DIARIO' || !backup.frecuencia"
+                        [class.input-error]="intentadoGuardar && backup.frecuencia !== 'DIARIO' && (!backup.dia || backup.dia < 1 || backup.dia > maxDia)">
+                    <span class="mensaje-error-campo"
+                        *ngIf="intentadoGuardar && backup.frecuencia !== 'DIARIO' && (!backup.dia || backup.dia < 1 || backup.dia > maxDia)">
+                        Dia invalido
+                    </span>
+                </p>
+
+                <!-- HORA -->
+                <p>
+                    <label>HORA</label>
+                    <input class="opcionForm" type="time" [(ngModel)]="backup.hora" name="hora">
+
+                </p>
+
+
+            </div>
+
+
+
+
+            <!-- ============================================= -->
+            <!-- SECCION DE UBICACIONES (CON EL DISEÑO SOLICITADO) -->
+            <!-- ============================================= -->
+            <div class="campo-panel seccion-ubicaciones" style="margin-top: 20px;">
+                <div class="fila-doble">
+                    <span class="tab-label" [class.active]="modoUbicacion === 'normales'"
+                        (click)="cambiarModoUbicacion('normales')">
+                        AGREGAR UBICACION
+                        <mat-icon *ngIf="modoUbicacion === 'normales'" class="icon-add-tab"
+                            (click)="$event.stopPropagation(); agregarUbicacion()" title="Agregar ubicacion">
+                            queue
+                        </mat-icon>
+                    </span>
+                    <span class="tab-label" [class.active]="modoUbicacion === 'excluidas'"
+                        (click)="cambiarModoUbicacion('excluidas')">
+                        EXCLUIR UBICACION
+                        <mat-icon *ngIf="modoUbicacion === 'excluidas'" class="icon-add-tab"
+                            (click)="$event.stopPropagation(); agregarUbicacionExcluida()"
+                            title="Agregar ubicacion excluida">
+                            queue
+                        </mat-icon>
+                    </span>
+                </div>
+
+                <!-- Lista de ubicaciones normales -->
+                <div *ngIf="modoUbicacion === 'normales'" class="ubicaciones-list agregarubicacion">
+
+                    <div *ngFor="let ubic of backup.ubicaciones; let i = index; let ultimo = last; trackBy: trackByIndex"
+                        class="ubicacion-item">
+                        <div class="ubicacion-input-group">
+                            <input class="opcionForm" [(ngModel)]="backup.ubicaciones[i]" [name]="'ubicacion_' + i"
+                                class="agregar" placeholder="C:\Backups"
+                                [class.input-error]="intentadoGuardar && !ubicacionValida" />
+                            <button type="button" class="btn-eliminar-ubicacion" (click)="eliminarUbicacion(i)"
+                                [disabled]="backup.ubicaciones.length === 1">
+                                <mat-icon>delete_sweep</mat-icon>
+                            </button>
+                        </div>
+                         <!-- Mensaje de error solo para ubicaciones normales -->
+                    <span class="mensaje-error-campo" *ngIf="intentadoGuardar && !ubicacionValida">
+                        Debe agregar al menos una ubicacion
+                    </span>
+                    </div>
+
+                   
+                </div>
+
+                <!-- Lista de ubicaciones excluidas -->
+                <div *ngIf="modoUbicacion === 'excluidas'" class="campo-panel excluirubicacion">
+                    <div class="ubicaciones-list">
+                        <div *ngFor="let excl of backup.ubicacionesExcluidas; let i = index; trackBy: trackByIndex"
+                            class="ubicacion-item">
+                            <div class="ubicacion-input-group">
+                                <input class="opcionForm" [(ngModel)]="backup.ubicacionesExcluidas[i]"
+                                    [name]="'ubicacion_exc_' + i" class="excluida" placeholder="C:\Temporal" />
+                                <button type="button" class="btn-eliminar-ubicacion"
+                                    (click)="eliminarUbicacionExcluida(i)"
+                                    [disabled]="backup.ubicacionesExcluidas.length === 1">
+                                    <mat-icon>delete_sweep</mat-icon>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+
+            </div>
+            <br>
+
+            <!-- ESTADO -->
+            <p class="checkbox-wrapper-10">
+                <label>ESTADO</label>
+                <input type="checkbox" id="cb5" class="tgl tgl-flip" [(ngModel)]="backup.activo" name="activo"
+                    [disabled]="!modoEdicion">
+                <label for="cb5" data-tg-on="ACTIVO" data-tg-off="INACTIVO" class="tgl-btn"
+                    [class.tgl-btn-disabled]="!modoEdicion">
+                </label>
+            </p>
+
+
+            <div class="botones-registroeditar">
+
+                <!-- Boton Registrar/Actualizar -->
+                <div *ngIf="(modoEdicion && puedeEditar) || (!modoEdicion && puedeRegistrar)">
+                    <input type="submit" id="checkboxInput"
+                        [value]="enviando ? 'Guardando...' : (modoEdicion ? 'Actualizar' : 'Registrar')"
+                        [disabled]="enviando">
+                    <label for="checkboxInput" class="bookmark">
+                        <mat-icon>bookmark</mat-icon>
+                    </label>
+                </div>
+
+                <!-- Boton Editar (solo si tiene permiso) -->
+                <div *ngIf="puedeEditar && !modoEdicion" (click)="abrirModalBuscarBackup()">
+                    <input id="checkboxInput2">
+                    <label for="checkboxInput2" class="bookmark2">
+                        <mat-icon>bookmark</mat-icon>
+                    </label>
+                </div>
+
+                <!-- Boton Limpiar (se oculta en modo edicion) -->
+                <div *ngIf="modoEdicion || (!puedeEditar && !puedeRegistrar)" (click)="limpiarFormulario()">
+                    <input id="checkboxInput3">
+                    <label for="checkboxInput3" class="bookmark3">
+                        <mat-icon>bookmark</mat-icon>
+                    </label>
+                </div>
+
+            </div>
+        </div>
+
+
+        <!-- ============================================= -->
+        <!-- SUGERENCIAS DE NOMBRE (estilo EQUIPO) -->
+        <!-- ============================================= -->
+        <div class="sug-bloque" [class.sug-bloque-exito]="nombreExisteExacto"
+            [class.sug-bloque-error]="nombreExisteExacto"
+            *ngIf="!modoEdicion && backup.nombre && backup.nombre.length >= 2 && coincidenciasNombre.length > 0">
+
+            <div class="sug-titulo" [class.sug-titulo-alerta]="nombreExisteExacto"
+                [class.sug-titulo-exito]="!nombreExisteExacto && coincidenciasNombre.length > 0">
+
+                <mat-icon [class.icono-verde]="!nombreExisteExacto" [class.icono-rojo]="nombreExisteExacto">
+                    {{ nombreExisteExacto ? 'warning' : 'info' }}
+                </mat-icon>
+
+                <div class="texto-titulo">
+                    <ng-container *ngIf="nombreExisteExacto">
+                        Este nombre de backup ya esta registrado:
+                    </ng-container>
+                    <ng-container *ngIf="!nombreExisteExacto">
+                        Backups existentes que coinciden:
+                    </ng-container>
+                </div>
+            </div>
+
+            <div class="sug-contenedor">
+                <div class="sug-tarjeta" *ngFor="let item of coincidenciasNombre"
+                    [class.sug-tarjeta-alerta]="esCoincidenciaExactaNombre(item)">
+
+                    <div class="sug-info">
+                        <strong class="sug-cuerpo">{{ item.nombre }}</strong>
+                        <span class="sug-dominio">
+                            - <strong>{{ item.programa | titlecase }}</strong> - {{ item.frecuencia | titlecase }}
+                        </span>
+                        <span class="sug-estado" [class.sug-activo]="item.activo" [class.sug-inactivo]="!item.activo">
+                            ● {{ item.activo ? 'Activo' : 'Inactivo' }}
+                        </span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </form>
+
+
+
+</div>
+
+
+
+
+
+
+<!-- ============================================= -->
+<!-- MODAL BUSCAR BACKUP (para editar) -->
+<!-- ============================================= -->
+<div class="modal" [class.show]="mostrarModalBuscarBackup" *ngIf="mostrarModalBuscarBackup">
+    <div class="modal-contenido">
+        <div class="modal-cabezera">
+            <div class="titulo">
+                <h2>
+                    <mat-icon class="cargoicon">search</mat-icon>
+                    Buscar Backup
+                </h2>
+            </div>
+        </div>
+
+        <div class="buscar-contenido">
+            <mat-form-field appearance="outline" class="full-width">
+                <mat-label>Buscar Backup</mat-label>
+                <input class="inputbuscar" matInput [(ngModel)]="busquedaBackupModal" (input)="buscarBackupsEnModal()"
+                    placeholder="Ingrese nombre, programa o frecuencia" autocomplete="off">
+                <mat-icon matSuffix>backup</mat-icon>
+            </mat-form-field>
+
+            <div class="filtro" [class.con-resultados]="resultadosBusquedaModal.length > 0">
+
+                <!-- Lista de resultados -->
+                <div class="resultado-item-modal" *ngFor="let item of resultadosBusquedaModal"
+                    (click)="seleccionarBackupDelModal(item)">
+
+                    <div class="resultado-info-modal">
+                        <strong>{{ item.nombre }}</strong>
+
+                        <div class="backup-agregado-backup">
+                            <div class="backup-info">
+                                <span class="backup-chip">
+                                    <mat-icon>storage</mat-icon>
+                                    {{ item.programa.charAt(0).toUpperCase() +
+                                    item.programa.slice(1).toLowerCase() }}
+                                </span>
+
+                                <span class="backup-chip" *ngIf="item.frecuencia">
+                                    <mat-icon>schedule</mat-icon>
+                                    {{ item.frecuencia.charAt(0).toUpperCase() +
+                                    item.frecuencia.slice(1).toLowerCase()}}
+                                </span>
+
+                                <span class="backup-chip" *ngIf="item.frecuencia">
+                                    <mat-icon>calendar_today</mat-icon>
+                                    Dia {{ item.dia }}
+                                </span>
+
+                                <span class="backup-chip" *ngIf="item.frecuencia">
+                                    <mat-icon>alarm_on</mat-icon>
+                                    {{ item.hora?.slice(0, 5) }}
+                                </span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="resultado-estado-modal">
+                        <span class="estado-badge" [class.estado-activo]="item.activo"
+                            [class.estado-inactivo]="!item.activo">
+                            {{ item.activo ? 'Activo' : 'Inactivo' }}
+                        </span>
+                        <mat-icon class="iconactivo">touch_app</mat-icon>
+                    </div>
+                </div>
+
+
+                <!-- Sin resultados -->
+                <div class="sin-resultados" *ngIf="!buscandoModal
+                && busquedaBackupModal.length >= 2
+                && resultadosBusquedaModal.length === 0">
+                    <mat-icon>info</mat-icon>
+                    <p>
+                        No se encontraron backups con: <br>
+                        <strong>{{ busquedaBackupModal }}</strong>
+                    </p>
+                </div>
+
+                <!-- Menos de 2 caracteres -->
+                <div class="sin-resultados" *ngIf="busquedaBackupModal.length < 2 && busquedaBackupModal.length > 0">
+                    <mat-icon>info</mat-icon>
+                    <p>Ingrese al menos 2 caracteres para buscar</p>
+                </div>
+
+            </div>
+
+            <br>
+            <div class="modal-footer">
+                <button mat-button type="button" class="btn-cancelar" (click)="cerrarModalBuscarBackup()">
+                    <mat-icon>cancel</mat-icon> Cancelar
+                </button>
+            </div>
+        </div>
+    </div>
+</div>

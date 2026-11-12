@@ -47,6 +47,14 @@
 }
 
 
+.contenedor-regImpresora .contenido .opcionForm:disabled {
+    background-color: #e9ecef !important;
+    color: #a0a0a0 !important;
+    opacity: 0.8;
+    box-shadow: none;
+}
+
+
 .contenedor-regImpresora .contenido .select {
     width: 225px;
     padding: 8.5px;

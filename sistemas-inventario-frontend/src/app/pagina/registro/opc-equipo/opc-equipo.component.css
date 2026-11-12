@@ -47,6 +47,13 @@
     text-transform: uppercase;
 }
 
+.contenedor-regEquipo .contenido .opcionForm:disabled {
+    background-color: #e9ecef !important;
+    color: #a0a0a0 !important;
+    opacity: 0.8;
+    box-shadow: none;
+}
+
 mat-form-field .inputbuscar,
 mat-form-field input.inputbuscar,
 ::ng-deep .inputbuscar {

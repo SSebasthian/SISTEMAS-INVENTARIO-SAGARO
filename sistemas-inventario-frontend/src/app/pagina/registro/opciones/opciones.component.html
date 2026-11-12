@@ -8,14 +8,7 @@
                 </div>
             </div>
         </div>
-        <div class="carta"  [ngClass]="{'selected': componenteActivo === 'recurso'}">
-            <div class="contenedor-caja">
-                <div class="contenido" (click)="mostrarComponenteRegistroRecurso()">
-                    <mat-icon>ballot</mat-icon>
-                    <h3>Recurso</h3>
-                </div>
-            </div>
-        </div>
+        
         <div class="carta" [ngClass]="{'selected': componenteActivo === 'equipo'}">
             <div class="contenedor-caja">
                 <div class="contenido" (click)="mostrarComponenteRegistroEquipo()">
@@ -41,6 +34,26 @@
                 </div>
             </div>
         </div>
+
+        <div class="carta"  [ngClass]="{'selected': componenteActivo === 'recurso'}">
+            <div class="contenedor-caja">
+                <div class="contenido" (click)="mostrarComponenteRegistroRecurso()">
+                    <mat-icon>ballot</mat-icon>
+                    <h3>Recurso</h3>
+                </div>
+            </div>
+        </div>
+
+        <div class="carta"  [ngClass]="{'selected': componenteActivo === 'backup'}">
+            <div class="contenedor-caja">
+                <div class="contenido" (click)="mostrarComponenteRegistroBackup()">
+                    <mat-icon>backup</mat-icon>
+                    <h3>Backup</h3>
+                </div>
+            </div>
+        </div>
+        
+
     </div>
 
 
@@ -63,5 +76,9 @@
 
     <div *ngIf="componenteActivo === 'impresora'">
         <app-opc-impresora></app-opc-impresora> <!-- Llamamos a OpcImpresoraComponent -->
+    </div>
+
+    <div *ngIf="componenteActivo === 'backup'">
+        <app-opc-backup></app-opc-backup> <!-- Llamamos a OpcBackupComponent -->
     </div>
 </div>

@@ -51,9 +51,11 @@ public class Backup_InformacionService {
     }
 
     public List<Backup_InformacionRespuesta> listarPorSoftwareYTipo(Long softwareCodigo, String tipo) {
-        List<Backup_Informacion> lista = repository.findBySoftwareCodigoAndTipoAndActivoTrue(softwareCodigo, tipo);
+        List<Backup_Informacion> lista = repository.findBySoftwareCodigoAndTipo(softwareCodigo, tipo);
+
         return lista.stream().map(info -> {
-            boolean enUso = equipoDeComputoBackupRepository.existsByBackupInformacionCodigoAndActivoTrue(info.getCodigo());
+            boolean enUso = equipoDeComputoBackupRepository
+                    .existsByBackupInformacionCodigoAndActivoTrue(info.getCodigo());
             return new Backup_InformacionRespuesta(info, enUso);
         }).collect(Collectors.toList());
     }

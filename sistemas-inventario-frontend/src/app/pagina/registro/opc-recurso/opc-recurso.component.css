@@ -70,8 +70,17 @@
     border-radius: 6px;
     outline: none;
     color: #333;
-    transition: all 0.3s ease;
+    transition: 
+    all 0.3s ease;
 }
+.contenedor-regRecurso .contenido .opcionForm:disabled {
+    background-color: #e9ecef !important;
+    color: #a0a0a0 !important;
+    opacity: 0.8;
+    box-shadow: none;
+}
+
+
 
 .contenedor-regRecurso .contenido .cuerpo {
     text-transform: uppercase
@@ -860,6 +869,27 @@
     color: #494949;
 }
 
+/* MENSAJE ERROR AL GUARDAR SI FALTA CASILLA */
+
+
+.input-error {
+    border: 1px solid #c62828 !important;
+    background-color: #fff5f5 !important;
+    box-shadow: 0 0 5px rgba(198, 40, 40, 0.2) !important;
+}
+
+.input-error:focus {
+    border-color: #c62828 !important;
+    box-shadow: 0 0 7px rgba(198, 40, 40, 0.35) !important;
+}
+
+.mensaje-error-campo {
+    display: block;
+    margin-top: 4px;
+    font-size: 11px;
+    color: #c62828;
+    font-weight: 500;
+}
 
 @media (max-width: 1370px) {
     .modal {

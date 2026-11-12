@@ -41,6 +41,7 @@
 `ng generate component pagina/registro/opc-impresora` (Opciones de registro - IMPRESORA)<br>
 `ng generate component pagina/registro/opc-impresora-visualizar` (Opciones de Editar registro - IMPRESORA)<br>
 `ng generate component pagina/registro/opc-recurso` (Opciones de registro - RECURSOS)<br>
+`ng generate component pagina/registro/opc-backup` (Opciones de registro - BACKUP)<br>
 
 
 `Se crea interface Registro EmpleadoRegistro manualmente` (Interface EmpleadoRegistro REGISTRAR EMPLEADO)<br>

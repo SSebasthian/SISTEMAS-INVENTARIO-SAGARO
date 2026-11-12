@@ -6,13 +6,14 @@ import { OpcEquipoComponent } from '../opc-equipo/opc-equipo.component';
 import { OpcDispositivoComponent } from '../opc-dispositivo/opc-dispositivo.component';
 import { OpcImpresoraComponent } from '../opc-impresora/opc-impresora.component';
 import { OpcRecursoComponent } from '../opc-recurso/opc-recurso.component';
+import { OpcBackupComponent } from '../opc-backup/opc-backup.component';
 import { Location } from '@angular/common'; // Importar Location
 import { PermisoModuloService } from '../../../arquitectura/servicio/autenticacion/permiso-modulo.service';
 
 
 @Component({
   selector: 'app-opciones',
-  imports: [MatIconModule, CommonModule, OpcEmpleadoComponent, OpcEquipoComponent, OpcDispositivoComponent, OpcImpresoraComponent, OpcRecursoComponent],
+  imports: [MatIconModule, CommonModule, OpcEmpleadoComponent, OpcEquipoComponent, OpcDispositivoComponent, OpcImpresoraComponent, OpcRecursoComponent, OpcBackupComponent],
   templateUrl: './opciones.component.html',
   styleUrl: './opciones.component.css'
 })
@@ -29,7 +30,7 @@ export class OpcionesComponent {
     private location: Location,
     private permisoModuloService: PermisoModuloService) { }
 
-  // Método para alternar la visibilidad del componente de registro
+  // Metodo para alternar la visibilidad del componente de registro
   mostrarComponenteRegistroEmpleado() {
     if (this.componenteActivo === 'usuario') {
       this.componenteActivo = '';  // Desactiva el componente
@@ -40,18 +41,8 @@ export class OpcionesComponent {
     }
   }
 
-   // Método para alternar la visibilidad del componente de registro
-  mostrarComponenteRegistroRecurso() {
-    if (this.componenteActivo === 'recurso') {
-      this.componenteActivo = '';  // Desactiva el componente
-      this.location.replaceState('/registro/opciones'); // Vuelve a la ruta base
-    } else {
-      this.componenteActivo = 'recurso';  // Activa el componente
-      this.location.replaceState('/registro/recurso'); // Cambia la URL
-    }
-  }
 
-  // Método para alternar la visibilidad del componente de registro
+  // Metodo para alternar la visibilidad del componente de registro
   mostrarComponenteRegistroEquipo() {
     if (this.componenteActivo === 'equipo') {
       this.componenteActivo = '';  // Desactiva el componente
@@ -63,7 +54,7 @@ export class OpcionesComponent {
   }
 
 
-  // Método para alternar la visibilidad del componente de registro
+  // Metodo para alternar la visibilidad del componente de registro
   mostrarComponenteRegistroDispositivo() {
     if (this.componenteActivo === 'dispositivo') {
       this.componenteActivo = '';  // Desactiva el componente
@@ -75,7 +66,7 @@ export class OpcionesComponent {
   }
 
 
-  // Método para alternar la visibilidad del componente de registro
+  // Metodo para alternar la visibilidad del componente de registro
   mostrarComponenteRegistroImpresora() {
     if (this.componenteActivo === 'impresora') {
       this.componenteActivo = '';  // Desactiva el componente
@@ -86,5 +77,28 @@ export class OpcionesComponent {
     }
   }
 
+
+  // Metodo para alternar la visibilidad del componente de registro
+  mostrarComponenteRegistroRecurso() {
+    if (this.componenteActivo === 'recurso') {
+      this.componenteActivo = '';  // Desactiva el componente
+      this.location.replaceState('/registro/opciones'); // Vuelve a la ruta base
+    } else {
+      this.componenteActivo = 'recurso';  // Activa el componente
+      this.location.replaceState('/registro/recurso'); // Cambia la URL
+    }
+  }
+
+
+  // Metodo para alternar la visibilidad del componente de registro
+  mostrarComponenteRegistroBackup() {
+    if (this.componenteActivo === 'backup') {
+      this.componenteActivo = '';  // Desactiva el componente
+      this.location.replaceState('/registro/opciones'); // Vuelve a la ruta base
+    } else {
+      this.componenteActivo = 'backup';  // Activa el componente
+      this.location.replaceState('/registro/backup'); // Cambia la URL
+    }
+  }
 
 }

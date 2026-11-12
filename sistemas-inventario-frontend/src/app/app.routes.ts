@@ -13,6 +13,8 @@ import { DispositivosComponent } from './pagina/compartida/dispositivos/disposit
 import { ImpresorasComponent } from './pagina/compartida/impresoras/impresoras.component';
 import { RecursosComponent } from './pagina/compartida/recursos/recursos.component';
 import { OpcRecursoComponent } from './pagina/registro/opc-recurso/opc-recurso.component';
+import { OpcBackupComponent } from './pagina/registro/opc-backup/opc-backup.component';
+
 
 
 
@@ -71,6 +73,11 @@ export const routes: Routes = [
                 component: OpcImpresoraComponent,
                 canActivate: [estadoPrivado],
             },
+            {
+                path: 'opciones',
+                component: OpcBackupComponent,
+                canActivate: [estadoPrivado],
+            }
         ],
     },
     {

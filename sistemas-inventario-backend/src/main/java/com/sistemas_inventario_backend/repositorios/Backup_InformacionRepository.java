@@ -10,12 +10,17 @@ import java.util.List;
 import java.util.Optional;
 
 public interface Backup_InformacionRepository extends JpaRepository<Backup_Informacion, Long> {
+
+
     List<Backup_Informacion> findByActivoTrue();
 
     List<Backup_Informacion> findBySoftwareCodigoAndActivoTrue(Long softwareCodigo);
 
     // Filtrar por backup y tipo
     List<Backup_Informacion> findBySoftwareCodigoAndTipoAndActivoTrue(Long softwareCodigo, String tipo);
+
+
+    List<Backup_Informacion> findBySoftwareCodigoAndTipo(Long softwareCodigo, String tipo);
 
     List<Backup_Informacion> findByTipoAndActivoTrue(String tipo);
 
