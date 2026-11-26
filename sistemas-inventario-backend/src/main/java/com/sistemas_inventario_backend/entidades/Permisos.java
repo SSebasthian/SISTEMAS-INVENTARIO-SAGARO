@@ -10,7 +10,7 @@ import lombok.Data;
 public class Permisos {
 
     @Id                                                         // Llave primaria de la tabla
-    @GeneratedValue(strategy = GenerationType.IDENTITY)         // MySQL generará el ID automáticamente (auto-increment)
+    @GeneratedValue(strategy = GenerationType.IDENTITY)         // MySQL generara el ID automaticamente (auto-increment)
     private Long id;
 
     @Column(nullable = false)
@@ -29,3 +29,10 @@ public class Permisos {
     private Long cantidadUsuarios;
 
 }
+
+
+/*
+
+    ALTER TABLE permisos AUTO_INCREMENT = 1;
+
+ */

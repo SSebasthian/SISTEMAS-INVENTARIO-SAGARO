@@ -15,7 +15,7 @@ public interface EquipoDeComputoRepository extends JpaRepository<EquipoDeComputo
     // Buscar por serial (busqueda parcial)
     List<EquipoDeComputo> findBySerialContainingIgnoreCase(String serial);
 
-    // Buscar por factura (búsqueda parcial)
+    // Buscar por factura (busqueda parcial)
     List<EquipoDeComputo> findByFacturaCompraContainingIgnoreCase(String facturaCompra);
 
     // Buscar por marca
@@ -26,7 +26,7 @@ public interface EquipoDeComputoRepository extends JpaRepository<EquipoDeComputo
     @Query("SELECT e FROM EquipoDeComputo e WHERE LOWER(e.modelo.descripcion) LIKE LOWER(CONCAT('%', :termino, '%'))")
     List<EquipoDeComputo> findByModeloDescripcionContainingIgnoreCase(@Param("termino") String termino);
 
-    // Búsqueda combinada en serial, marca y modelo (para el buscador)
+    // Busqueda combinada en serial, marca y modelo (para el buscador)
     @Query("SELECT e FROM EquipoDeComputo e WHERE " +
             "LOWER(e.serial) LIKE LOWER(CONCAT('%', :termino, '%')) OR " +
             "LOWER(e.marca.descripcion) LIKE LOWER(CONCAT('%', :termino, '%')) OR " +

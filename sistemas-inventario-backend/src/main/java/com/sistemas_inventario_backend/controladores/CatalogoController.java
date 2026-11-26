@@ -49,7 +49,7 @@ public class CatalogoController {
         return marcaRepo.findAll();
     }
 
-    // Marcas por catálogo
+    // Marcas por catalogo
     @GetMapping("/marcas/catalogo/{catalogoCodigo}")
     public List<DispositivoTecnologico_Marca> getMarcasPorCatalogo(@PathVariable Long catalogoCodigo) {
         return marcaRepo.findByCatalogoCodigo(catalogoCodigo);
@@ -181,22 +181,22 @@ public class CatalogoController {
 Obtiene todas las categorias activas
 GET: http://localhost:8080/catalogo/catalogos
 
-Obtiene los tipos según la categoria
+Obtiene los tipos segun la categoria
 GET: http://localhost:8080/catalogo/tipos/catalogo/{catalogoCodigo}
 
 Obtiene todas las marcas
 GET: http://localhost:8080/catalogo/marcas
 
-Obtiene las marcas según la categoria
+Obtiene las marcas segun la categoria
 GET: http://localhost:8080/catalogo/marcas/catalogo/{catalogoCodigo}
 
-Obtiene los modelos según la marca
+Obtiene los modelos segun la marca
 GET: http://localhost:8080/catalogo/modelos/marca/{marcaCodigo}
 
-Obtiene los sistemas operativos según la categoria
+Obtiene los sistemas operativos segun la categoria
 GET: http://localhost:8080/catalogo/sistemas-operativos/catalogo/{catalogoCodigo}
 
-Obtiene las versiones según el sistema operativo
+Obtiene las versiones segun el sistema operativo
 GET: http://localhost:8080/catalogo/versiones-so/so/{soCodigo}
 
 

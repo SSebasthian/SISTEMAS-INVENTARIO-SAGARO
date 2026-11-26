@@ -24,3 +24,11 @@ public class CuentasCorporativas {
 
 }
 
+
+
+/*
+
+ALTER TABLE cuentascorporativas AUTO_INCREMENT = 1;
+
+
+ */

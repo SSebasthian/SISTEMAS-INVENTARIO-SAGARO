@@ -29,12 +29,13 @@ public class sistemaoperativo_version {
 /*
 
 
-INSERT INTO dispositivotecnologico_versionso
+INSERT INTO sistemaoperativo_version
 (descripcion, activo, so_codigo)
 VALUES
 
     -- WINDOWS (so_codigo = 1)
     ('WINDOWS XP', 1, 1),
+    ('WINDOWS VISTA', 1, 1),
     ('WINDOWS 7', 1, 1),
     ('WINDOWS 8', 1, 1),
     ('WINDOWS 10', 1, 1),
@@ -74,5 +75,8 @@ VALUES
     -- FIRMWARE PROPIETARIO (so_codigo = 5)
     ('FIRMWARE ESTANDAR', 1, 5);
 
+
+
+    ALTER TABLE sistemaoperativo_version AUTO_INCREMENT = 1;
 
  */

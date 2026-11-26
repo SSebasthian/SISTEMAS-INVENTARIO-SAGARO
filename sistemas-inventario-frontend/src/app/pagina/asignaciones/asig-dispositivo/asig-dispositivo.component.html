@@ -26,7 +26,7 @@
                         </div>
                     </div>
                     <div class="info-grid">
-                    
+
                         <div class="info-item">
                             <span class="label">TIPO:</span>
                             <span class="valor">{{ dispositivo.tipo.descripcion }}</span>
@@ -123,7 +123,7 @@
                             </div>
                         </div>
 
-                        <!-- Detalle de devolucion (solo visible en modo devolución) -->
+                        <!-- Detalle de devolucion (solo visible en modo devolucion) -->
                         <div class="seleccionado-observaciones" *ngIf="mostrarDevolucion">
                             <div class="obser-campo">
                                 <span>
@@ -131,7 +131,7 @@
                                     <label>DETALLE DE DEVOLUCION</label>
                                 </span>
                                 <textarea [(ngModel)]="detalleDevolucion" rows="2"
-                                    placeholder="Ingrese el motivo o detalles de la devolución..."
+                                    placeholder="Ingrese el motivo o detalles de la devolucion..."
                                     (input)="detalleDevolucion = detalleDevolucion.toUpperCase()"></textarea>
                             </div>
                         </div>
@@ -146,10 +146,15 @@
 
                     <div *ngIf="!yaAsignada" class="vista-nueva">
 
-                        <!-- Seleccion de empleado -->
+
+
+                        <!-- ================================================ -->
+                        <!-- PASO 1: SELECCION DE EMPLEADO                     -->
+                        <!-- ================================================ -->
+
                         <div class="campo-form">
 
-                            <!-- Buscador y lista de empleados (sin selección) -->
+                            <!-- Buscador y lista de empleados (sin seleccion) -->
                             <ng-container *ngIf="!empleadoSeleccionado">
                                 <div class="buscador-empleado">
                                     <mat-icon>search</mat-icon>
@@ -188,12 +193,83 @@
                                         </div>
                                     </div>
                                 </div>
+
                             </ng-container>
                         </div>
 
 
-                        <!-- Fechas y descripcion (solo cuando hay selección) -->
-                        <ng-container *ngIf="empleadoSeleccionado">
+                        <!-- ================================================ -->
+                        <!-- PASO 2: DETALLE DEL MOVIL                        -->
+                        <!-- ================================================ -->
+                        <ng-container *ngIf="pasoActual === 2 && empleadoSeleccionado">
+                            <div class="seleccion-detalle">
+                                <div class="detalle-campo">
+                                    <mat-icon>mobile_friendly</mat-icon>
+                                    <label>DETALLE ASIGNACION</label>
+                                </div>
+
+                                <div class="detalle-grid">
+                                    
+
+                                    <!-- Numero telefonico --
+                                    <div class="campo-form">
+                                        <div class="fecha-campo sin-asignacion">
+                                            <mat-icon>phone</mat-icon>
+                                            <label>NuMERO TELEFoNICO</label>
+                                        </div>
+                                        <div class="select-numero">
+                                            <select [(ngModel)]="numeroTelefonico" class="select-input">
+                                                <option value="">SIN NuMERO ASIGNADO</option>
+                                                <option *ngFor="let linea of lineasDisponibles" [value]="linea.numero">
+                                                    {{ linea.numero }} — {{ linea.operador }}
+                                                </option>
+                                            </select>
+                                        </div>
+                                        <div class="hint" *ngIf="lineasDisponibles.length === 0">
+                                            <mat-icon>info</mat-icon>
+                                            No hay líneas disponibles
+                                        </div>
+                                    </div>
+
+                                    <!-- Accesorios entregados --
+                                    <div class="accesorios">
+                                        <div class="accesorios-label">
+                                            <mat-icon>inventory_2</mat-icon>
+                                            <span>ACCESORIOS ENTREGADOS</span>
+                                        </div>
+                                        <div class="accesorios-grid">
+                                            <label class="accesorio-item" [class.activo]="entregadoConCargador">
+                                                <input type="checkbox" [(ngModel)]="entregadoConCargador">
+                                                <mat-icon>power</mat-icon>
+                                                <span>Cargador</span>
+                                            </label>
+
+                                            <label class="accesorio-item" [class.activo]="entregadoConForro">
+                                                <input type="checkbox" [(ngModel)]="entregadoConForro">
+                                                <mat-icon>phone_iphone</mat-icon>
+                                                <span>Forro</span>
+                                            </label>
+
+                                            <label class="accesorio-item" [class.activo]="entregadoConVidrioTemplado">
+                                                <input type="checkbox" [(ngModel)]="entregadoConVidrioTemplado">
+                                                <mat-icon>screen_lock_portrait</mat-icon>
+                                                <span>Vidrio Templado</span>
+                                            </label>
+                                        </div>
+                                    </div> -->
+
+                                </div>
+                            </div>
+                        </ng-container>
+
+
+
+
+                        <!-- ================================================ -->
+                        <!-- PASO 3: FECHA Y DESCRIPCION                      -->
+                        <!-- ================================================ -->
+
+                        <ng-container *ngIf=" pasoActual === 3 && empleadoSeleccionado">
 
                             <!-- Fechas -->
                             <div class="seleccionado-fecha">
@@ -238,23 +314,23 @@
                     <mat-icon>close</mat-icon> Cancelar
                 </button>
 
-                <!-- Boton Reasignar (solo visible cuando NO está en modo devolución) -->
+                <!-- Boton Reasignar (solo visible cuando NO está en modo devolucion) -->
                 <button *ngIf="!mostrarDevolucion" class="btn-reasignar" (click)="activarReasignacion()">
                     <mat-icon>refresh</mat-icon> Reasignar
                 </button>
 
-                <!-- Boton Devolver (solo visible cuando NO esta en modo devolución) -->
+                <!-- Boton Devolver (solo visible cuando NO esta en modo devolucion) -->
                 <button *ngIf="!mostrarDevolucion" class="btn-devolver" (click)="activarDevolucion()">
                     <mat-icon>assignment_return</mat-icon> Devolver
                 </button>
 
-                <!-- Boton Confirmar Devolución (visible cuando está en modo devolución y viene de Devolver) -->
+                <!-- Boton Confirmar Devolucion (visible cuando está en modo devolucion y viene de Devolver) -->
                 <button *ngIf="mostrarDevolucion && !esReasignacion" class="btn-confirmar-devolver"
                     (click)="confirmarDevolver()" [disabled]="!fechaDevolucion || !isFechaDevolucionValida()">
                     <mat-icon>done_all</mat-icon> Confirmar Devolucion
                 </button>
 
-                <!-- Boton Confirmar Reasignación (visible cuando está en modo devolución y viene de Reasignar) -->
+                <!-- Boton Confirmar Reasignacion (visible cuando está en modo devolucion y viene de Reasignar) -->
                 <button *ngIf="mostrarDevolucion && esReasignacion" class="btn-confirmar-reasignar"
                     (click)="confirmarReasignar()" [disabled]="!fechaDevolucion || !isFechaDevolucionValida()">
                     <mat-icon>refresh</mat-icon> Confirmar Reasignacion
@@ -265,20 +341,40 @@
             <!-- CASO 2: NO ESTA ASIGNADA (NUEVA ASIGNACION) -->
             <ng-container *ngIf="!yaAsignada">
 
-                <!-- Boton Cancelar (solo visible cuando NO hay seleccion) -->
-                <button *ngIf="!tieneSeleccion()" class="btn-cancelar" (click)="cerrar()">
+                <!-- PASO 1: sin seleccion -->
+                <button *ngIf="pasoActual === 1 && !empleadoSeleccionado" class="btn-cancelar" (click)="cerrar()">
                     <mat-icon>close</mat-icon> Cancelar
                 </button>
 
-                <!-- Boton Volver Atras (solo visible cuando HAY seleccion) -->
-                <button *ngIf="tieneSeleccion()" class="btn-devolver" (click)="limpiarSeleccionTotal()">
-                    <mat-icon>keyboard_arrow_left</mat-icon> Volver
-                </button>
+                <!-- PASO 1: con seleccion -->
+                <ng-container *ngIf="pasoActual === 1 && empleadoSeleccionado">
+                    <button class="btn-cancelar" (click)="cerrar()">
+                        <mat-icon>close</mat-icon> Cancelar
+                    </button>
+                    <button class="btn-asignar" (click)="siguientePaso()">
+                        Siguiente <mat-icon>keyboard_arrow_right</mat-icon>
+                    </button>
+                </ng-container>
 
-                <!-- Boton Asignar (solo visible cuando HAY seleccion) -->
-                <button *ngIf="tieneSeleccion()" class="btn-asignar" [disabled]="!puedeAsignar()" (click)="asignar()">
-                    <mat-icon>done_all</mat-icon> Asignar
-                </button>
+                <!-- PASO 2 -->
+                <ng-container *ngIf="pasoActual === 2">
+                    <button class="btn-devolver" (click)="anteriorPaso()">
+                        <mat-icon>keyboard_arrow_left</mat-icon> Atras
+                    </button>
+                    <button class="btn-asignar" (click)="siguientePaso()">
+                        Siguiente <mat-icon>keyboard_arrow_right</mat-icon>
+                    </button>
+                </ng-container>
+
+                <!-- PASO 3 -->
+                <ng-container *ngIf="pasoActual === 3">
+                    <button class="btn-devolver" (click)="anteriorPaso()">
+                        <mat-icon>keyboard_arrow_left</mat-icon> Atras
+                    </button>
+                    <button class="btn-asignar" [disabled]="!puedeAsignar()" (click)="asignar()">
+                        <mat-icon>done_all</mat-icon> Asignar
+                    </button>
+                </ng-container>
 
             </ng-container>
 
@@ -286,7 +382,7 @@
         <!-- Mensaje de error -->
         <div *ngIf="fechaDevolucion && !isFechaDevolucionValida()" class="error-mensaje">
             <mat-icon>warning</mat-icon>
-            La fecha de devolución no puede ser anterior a {{ dispositivo.fechaAsignacion | date:'dd/MM/yyyy' }}
+            La fecha de devolucion no puede ser anterior a {{ dispositivo.fechaAsignacion | date:'dd/MM/yyyy' }}
         </div>
     </div>
 

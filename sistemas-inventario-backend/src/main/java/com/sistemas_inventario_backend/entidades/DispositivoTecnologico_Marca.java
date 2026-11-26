@@ -89,4 +89,7 @@ public class DispositivoTecnologico_Marca {
     ('ZEBRA', 1, 12);
 
 
+
+ALTER TABLE dispositivotecnologico_marca AUTO_INCREMENT = 1;
+
  */

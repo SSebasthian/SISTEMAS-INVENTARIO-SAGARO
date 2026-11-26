@@ -16,7 +16,7 @@ import java.util.Set;
 public class Area {
 
     @Id                                                             // Llave primaria de la tabla
-    @GeneratedValue(strategy = GenerationType.IDENTITY)             // MySQL generará el ID automáticamente (auto-increment)
+    @GeneratedValue(strategy = GenerationType.IDENTITY)             // MySQL generara el ID automaticamente (auto-increment)
     private Long codigo;
 
     @Column(unique = true, nullable = false)
@@ -39,28 +39,30 @@ public class Area {
 
 /*
 
-INSERT INTO area (descripcion, activo) VALUES
-    ('ADMINISTRACION', 1),
-    ('ALMACEN', 1),
-    ('ARCHIVO', 1),
-    ('COMPRAS', 1),
-    ('CONTABILIDAD', 1),
-    ('CULTIVO CLAVEL', 1),
-    ('CULTIVO ROSAS', 1),
-    ('ESTADISTICA', 1),
-    ('EXPORTACIONES', 1),
-    ('FACTURACION', 1),
-    ('GESTION HUMANA', 1),
-    ('LABORATORIO', 1),
-    ('MANTENIMIENTO', 1),
-    ('NOMINA', 1),
-    ('POSTCOSECHA CLAVEL', 1),
-    ('POSTCOSECHA ROSAS', 1),
-    ('PRODUCCION', 1),
-    ('SEGURIDAD', 1),
-    ('SGI', 1),
-    ('SISTEMAS', 1),
-    ('SST', 1),
-    ('VENTAS', 1);
+INSERT INTO area (codigo, descripcion, activo) VALUES
+    (1, 'ADMINISTRACION', 1),
+    (2, 'ALMACEN', 1),
+    (3, 'ARCHIVO', 1),
+    (4, 'COMPRAS', 1),
+    (5, 'CONTABILIDAD', 1),
+    (6, 'CULTIVO CLAVEL', 1),
+    (7, 'CULTIVO ROSAS', 1),
+    (8, 'ESTADISTICA', 1),
+    (9, 'EXPORTACIONES', 1),
+    (10, 'FACTURACION', 1),
+    (11, 'GESTION HUMANA', 1),
+    (12, 'LABORATORIO', 1),
+    (13, 'MANTENIMIENTO', 1),
+    (14, 'NOMINA', 1),
+    (15, 'POSTCOSECHA CLAVEL', 1),
+    (16, 'POSTCOSECHA ROSAS', 1),
+    (17, 'PRODUCCION', 1),
+    (18, 'SEGURIDAD', 1),
+    (19, 'SGI', 1),
+    (20, 'SISTEMAS', 1),
+    (21, 'SST', 1),
+    (22, 'VENTAS', 1);
+
+    ALTER TABLE area AUTO_INCREMENT = 1;
 
 */

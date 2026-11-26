@@ -175,32 +175,42 @@ export class OpcRecursoComponent {
   cargarSubtipos(recursoCodigo: number): void {
     this.consultarRecursoTipoService.listarPorRecurso(recursoCodigo).subscribe({
       next: (data) => {
-        // FILTRAMOS: Excluimos el que tenga codigo 0 o se llame "NO APLICA"
-        this.subtipos = data.filter((s: any) =>
-          s.codigo !== 0 &&
-          s.nombre?.toUpperCase() !== 'NO APLICA'
-        );
+        this.subtipos = data.filter((s: any) => {
+          if (Number(s?.codigo) === 0) return false;
+          const nombre = String(s?.nombre || '').toUpperCase().replace(/\s+/g, '');
+          return nombre !== 'NOAPLICA';
+        });
       },
       error: () => this.snackbar.error('Error', 'No se pudieron cargar los subtipos')
     });
   }
 
+
+
+
+
   cargarRegistrosActivos(tipoNombre: string): void {
     if (tipoNombre === 'CORREO') {
       this.registroCorreoService.listarTodos().subscribe({
-        next: (data) => { this.registrosActivos = data; },
+        next: (data) => {
+          this.registrosActivos = data.filter((i: any) => !this.esNoAplica(i));
+        },
         error: () => this.snackbar.error('Error', 'No se pudieron cargar los correos activos')
       });
 
     } else if (tipoNombre === 'LINEATELEFONICA') {
       this.registroLineaTelefonoService.listarTodos().subscribe({
-        next: (data) => { this.registrosActivos = data; },
+        next: (data) => {
+          this.registrosActivos = data.filter((i: any) => !this.esNoAplica(i));
+        },
         error: () => this.snackbar.error('Error', 'No se pudieron cargar los telefonos activos')
       });
 
     } else if (tipoNombre === 'PLATAFORMA') {
       this.registroCuentaService.listarTodos().subscribe({
-        next: (data) => { this.registrosActivos = data; },
+        next: (data) => {
+          this.registrosActivos = data.filter((i: any) => !this.esNoAplica(i));
+        },
         error: () => this.snackbar.error('Error', 'No se pudieron cargar las cuentas')
       });
 
@@ -455,6 +465,32 @@ export class OpcRecursoComponent {
       }
 
       servicio = this.registroCorreoService;
+
+
+    } else if (tipo.nombre === 'LINEATELEFONICA') {
+
+      // Validaciones
+      if (!this.recurso.identificador) {
+        this.snackbar.warning('Campos incompletos', 'El número es obligatorio');
+        return;
+      }
+      if (!this.recurso.operador) {
+        this.snackbar.warning('Campos incompletos', 'Seleccione un operador');
+        return;
+      }
+      if (!this.numeroValidoSegunTipo) {
+        this.snackbar.warning('Número inválido', this.mensajeErrorNumero);
+        return;
+      }
+
+      payload = {
+        numero: this.recurso.identificador.toString(),
+        operador: this.recurso.operador,
+        activo: this.recurso.activo,
+        recursoCodigo: tipo.codigo,
+        recursoTipoCodigo: subtipo.codigo
+      };
+      servicio = this.registroLineaTelefonoService;
 
 
     } else if (tipo.nombre === 'PLATAFORMA') {
@@ -849,6 +885,35 @@ export class OpcRecursoComponent {
 
 
   // ============ CORREOS ============
+
+
+  private esNoAplica(item: any): boolean {
+    // Por recursoTipo (lineas, plataformas)
+    if (item?.recursoTipo) {
+      if (Number(item.recursoTipo.codigo) === 0) return true;
+      const n = String(item.recursoTipo.nombre || '').toUpperCase().replace(/\s+/g, '');
+      if (n === 'NOAPLICA') return true;
+    }
+
+    // Por plataforma.recursoTipo (cuentas)
+    if (item?.plataforma?.recursoTipo) {
+      if (Number(item.plataforma.recursoTipo.codigo) === 0) return true;
+      const n = String(item.plataforma.recursoTipo.nombre || '').toUpperCase().replace(/\s+/g, '');
+      if (n === 'NOAPLICA') return true;
+    }
+
+    // Por dominio del correo (direccion = cuerpo@dominio.COM)
+    if (item?.direccion) {
+      const partes = String(item.direccion).split('@');
+      if (partes.length === 2) {
+        const dominio = partes[1].split('.')[0].toUpperCase().replace(/\s+/g, '');
+        if (dominio === 'NOAPLICA') return true;
+      }
+    }
+
+    return false;
+  }
+
 
 
   get registrosCoincidentes(): any[] {

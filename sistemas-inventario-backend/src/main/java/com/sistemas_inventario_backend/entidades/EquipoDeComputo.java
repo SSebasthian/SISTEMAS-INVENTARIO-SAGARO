@@ -54,3 +54,10 @@ public class EquipoDeComputo {
     @JoinColumn(name = "codigo_versionso")
     private sistemaoperativo_version versionSO;
 }
+
+
+/*
+
+    ALTER TABLE equipodecomputo AUTO_INCREMENT = 1;
+
+ */

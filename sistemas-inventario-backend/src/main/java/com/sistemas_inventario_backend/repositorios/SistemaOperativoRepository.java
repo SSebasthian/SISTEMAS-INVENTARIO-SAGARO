@@ -8,7 +8,7 @@ import java.util.List;
 
 public interface SistemaOperativoRepository extends JpaRepository<SistemaOperativo, Long> {
 
-    // Buscar SO por catálogo
+    // Buscar SO por catalogo
     List<SistemaOperativo> findByCatalogoCodigoAndActivoTrue(Long catalogoCodigo);
 
 }

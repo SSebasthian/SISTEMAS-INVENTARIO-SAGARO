@@ -20,3 +20,10 @@ public class PlataformaCriticidad {
     private String justificacion;
     private Boolean activo = true;
 }
+
+
+/*
+
+    ALTER TABLE plataformacriticidad AUTO_INCREMENT = 1;
+
+ */

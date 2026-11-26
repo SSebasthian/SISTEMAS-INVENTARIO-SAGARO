@@ -22,7 +22,7 @@ public class CorsConfig {
         // ORIGENES PERMITIDOS
         // -------------------------------
         // Solo se permite que el backend reciba peticiones desde:http://localhost:4200  (proyecto Angular)
-        // Si más adelante usas hosting, debes agregarlo también.
+        // Si mas adelante usas hosting, debes agregarlo tambien.
 
         config.setAllowedOriginPatterns(List.of("*"));
 
@@ -35,7 +35,7 @@ public class CorsConfig {
         // -------------------------------
         // METODOS HTTP PERMITIDOS
         // -------------------------------
-        // Se permiten todos los métodos usados en APIs REST:
+        // Se permiten todos los metodos usados en APIs REST:
         // GET → Obtener datos
         // POST → Enviar datos
         // PUT → Actualizar datos
@@ -55,23 +55,23 @@ public class CorsConfig {
 
 
         // -------------------------------
-        // PERMITIR ENVÍO DE COOKIES O TOKENS
+        // PERMITIR ENVIO DE COOKIES O TOKENS
         // -------------------------------
-        // true permite que el navegador envíe:
+        // true permite que el navegador envie:
         // - cookies
-        // - sesión
+        // - sesion
         // - tokens
-        // útil cuando más adelante se use JWT
+        // util cuando mas adelante se use JWT
         config.setAllowCredentials(true);
 
 
         // -------------------------------
-        // REGISTRO DE LA CONFIGURACIÓN
+        // REGISTRO DE LA CONFIGURACIoN
         // -------------------------------
         // UrlBasedCorsConfigurationSource permite aplicar CORS a todas las rutas
         UrlBasedCorsConfigurationSource source = new UrlBasedCorsConfigurationSource();
 
-        // "/**" = aplica la configuración CORS a todos los endpoints del backend
+        // "/**" = aplica la configuracion CORS a todos los endpoints del backend
         source.registerCorsConfiguration("/**", config);
 
         return new CorsFilter(source);

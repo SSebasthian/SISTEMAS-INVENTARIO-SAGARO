@@ -57,3 +57,12 @@ public class DispositivoMovil {
     private sistemaoperativo_version versionSO;
 
 }
+
+
+/*
+
+
+ALTER TABLE dispositivosmoviles AUTO_INCREMENT = 1;
+
+
+ */

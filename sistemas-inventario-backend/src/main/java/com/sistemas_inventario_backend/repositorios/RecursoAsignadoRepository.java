@@ -18,7 +18,7 @@ public interface RecursoAsignadoRepository extends JpaRepository<RecursoAsignado
     );
 
 
-    // Metodo para verificar si está asignado
+    // Metodo para verificar si esta asignado
     @Query("SELECT COUNT(ra) > 0 FROM RecursoAsignado ra " +
             "WHERE ra.recurso.codigo = :recursoCodigo " +
             "AND ra.recursoCodigoAsignado = :codigoAsignado " +

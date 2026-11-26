@@ -12,7 +12,23 @@ public class Recurso {
     private Long codigo;
 
     @Column(unique = true, nullable = false)
-    private String nombre;   // "LINEATELEFONO", "CORREO", "CUENTA"
+    private String nombre;
 
     private Boolean activo = true;
 }
+
+
+
+/*
+
+
+    ALTER TABLE recurso AUTO_INCREMENT = 1;
+
+
+    INSERT INTO recurso (codigo, activo, nombre) VALUES
+    (1, 1, 'CORREO'),
+    (2, 1, 'LINEATELEFONICA'),
+    (3, 1, 'PLATAFORMA');
+
+
+ */

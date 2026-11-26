@@ -36,3 +36,11 @@ public class Empleado {
     @Transient
     private Boolean tieneAsignacionActiva;
 }
+
+
+/*
+
+    ALTER TABLE empleado AUTO_INCREMENT = 1;
+
+
+ */

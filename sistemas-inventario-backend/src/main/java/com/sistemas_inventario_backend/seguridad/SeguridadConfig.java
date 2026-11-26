@@ -18,19 +18,19 @@ public class SeguridadConfig {
                 .csrf(csrf -> csrf.disable())
 
                 //Permite que el backend acepte peticiones desde otro origen (Angular corriendo en localhost:4200).
-                //Si no activas CORS, Angular no podrá conectar con tu backend.
+                //Si no activas CORS, Angular no podra conectar con tu backend.
                 .cors(cors ->{})
 
-                // Permite que cualquier petición hacia cualquier endpoint sea accesible
-                // sin autenticación. Es decir, todo el backend queda publico.
+                // Permite que cualquier peticion hacia cualquier endpoint sea accesible
+                // sin autenticacion. Es decir, todo el backend queda publico.
                 .authorizeHttpRequests(auth -> auth.anyRequest().permitAll());
 
-        // Construye y devuelve la configuración de seguridad.
+        // Construye y devuelve la configuracion de seguridad.
         return http.build();
     }
 
 
-    //CODIFICACIÓN DE CLAVES
+    //CODIFICACIoN DE CLAVES
     // Este metodo crea un PasswordEncoder usando BCrypt.
     // lo que evita almacenar contraseñas en texto plano.
     @Bean

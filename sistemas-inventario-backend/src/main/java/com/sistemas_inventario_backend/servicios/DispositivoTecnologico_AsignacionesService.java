@@ -31,6 +31,9 @@ public class DispositivoTecnologico_AsignacionesService {
     private final Backup_InformacionService backupInformacionService;
     private final EquipoDeComputo_DetalleService detalleService;
     private final IPRepository ipRepository;
+    private final DispositivoMovil_DetalleRepository detalleMovilRepository;
+    private final LineaTelefonicaRepository lineaTelefonicaRepository;
+    private final RecursoAsignadoService recursoAsignadoService;
 
 
     // Inyectar servicio de backup
@@ -87,6 +90,9 @@ public class DispositivoTecnologico_AsignacionesService {
         DispositivoTecnologico_Asignaciones guardada = asignacionRepository.save(asignacion);
 
         // Si viene detalle, guardarlo asociado a la asignacion
+
+        // ========== DETALLE EQUIPO (catalogo 1) ==========
+
         if (solicitud.getDetalle() != null) {
             EquipoDeComputo_Detalle detalle = solicitud.getDetalle();
             detalle.setAsignacion(guardada);
@@ -98,6 +104,49 @@ public class DispositivoTecnologico_AsignacionesService {
             Long tipoCodigo = solicitud.getTipoCodigo();
 
             detalleService.guardar(guardada.getSerialActivo(), detalle, ipNumero, tipoCodigo);
+        }
+
+
+        // ========== DETALLE DISPOSITIVO MOVIL (catalogo 2) ==========
+        if (catalogo.getCodigo() == 2L && solicitud.getDetalleMovil() != null) {
+
+            AsignacionesSolicitud.DispositivoMovilDetalle dm = solicitud.getDetalleMovil();
+
+            DispositivoMovil movil = dispositivoMovilRepository
+                    .findById(guardada.getSerialActivo())
+                    .orElseThrow(() -> new RuntimeException(
+                            "Dispositivo movil no encontrado: " + guardada.getSerialActivo()));
+
+            LineaTelefonica linea = null;
+            if (dm.getNumeroTelefonico() != null && !dm.getNumeroTelefonico().isBlank()) {
+                linea = lineaTelefonicaRepository.findByNumero(dm.getNumeroTelefonico())
+                        .orElseThrow(() -> new RuntimeException(
+                                "Linea telefonica no encontrada: " + dm.getNumeroTelefonico()));
+            }
+
+            DispositivoMovil_Detalle detalleMovil = new DispositivoMovil_Detalle();
+            detalleMovil.setAsignacion(guardada);
+            detalleMovil.setDispositivoMovil(movil);
+            detalleMovil.setLineaTelefonica(linea);
+            detalleMovil.setActivo(true);
+            detalleMovil.setEntregadoConCargador(Boolean.TRUE.equals(dm.getEntregadoConCargador()));
+            detalleMovil.setEntregadoConForro(Boolean.TRUE.equals(dm.getEntregadoConForro()));
+            detalleMovil.setEntregadoConVidrioTemplado(Boolean.TRUE.equals(dm.getEntregadoConVidrioTemplado()));
+
+            detalleMovilRepository.save(detalleMovil);
+
+
+            // ========== REGISTRAR LA LINEA EN recurso_asignado ==========
+            if (linea != null && guardada.getEmpleado() != null) {
+                recursoAsignadoService.asignar(
+                        guardada.getEmpleado().getCedula(),
+                        linea.getRecurso().getNombre(),          // "TELEFONO" (viene de la LineaTelefonica)
+                        linea.getCodigo(),                       // recursoCodigoAsignado
+                        linea.getRecursoTipo().getCodigo(),      // recursoTipo
+                        guardada.getFechaAsignacion(),
+                        "Asignado con el móvil " + guardada.getSerialActivo()
+                );
+            }
         }
 
 
@@ -222,6 +271,20 @@ public class DispositivoTecnologico_AsignacionesService {
             }
             detalleRepository.save(detalle);
         }
+
+        // Si tiene detalle de movil, desactivarlo
+        detalleMovilRepository.findByAsignacionConsecutivo(asignacionId).ifPresent(d -> {
+            d.setActivo(false);
+            detalleMovilRepository.save(d);
+
+            // Liberar la linea telefonica en recurso_asignado
+            if (d.getLineaTelefonica() != null) {
+                recursoAsignadoService.liberarPorRecursoYCodigo(
+                        d.getLineaTelefonica().getRecurso().getCodigo(),
+                        d.getLineaTelefonica().getCodigo().toString()
+                );
+            }
+        });
 
         // Desactivar todos los backups de esta asignacion
         equipoDeComputoBackupService.desactivarBackupsPorAsignacion(asignacionId);

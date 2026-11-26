@@ -212,7 +212,7 @@ export class OpcDispositivoComponent implements OnInit {
     // Si selecciono "NUEVO MODELO"
     if (this.modeloSeleccionado === ('new' as any)) {
 
-       if (!this.puedeRegistrarAdmin) {
+      if (!this.puedeRegistrarAdmin) {
         this.notificacionSnackbarService.error('Sin permiso', 'No puedes crear modelos');
         this.modeloSeleccionado = null;
         return;
@@ -250,7 +250,7 @@ export class OpcDispositivoComponent implements OnInit {
         this.versionSOSeleccionada = null;
         return;
       }
-      
+
       this.abrirModalVersionSO();
       this.versionSOSeleccionada = null;
       return;
@@ -656,14 +656,66 @@ export class OpcDispositivoComponent implements OnInit {
   }
 
   formatearPulgadas(): void {
-    const numeros = this.pulgadas.replace(/[^0-9]/g, '');
+    // Unificar coma → punto y quitar todo lo que no sea digito o punto
+    let valor = this.pulgadas.replace(',', '.').replace(/[^0-9.]/g, '');
 
-    if (numeros && numeros !== '') {
-      this.tamanoPulgadasReal = parseInt(numeros);
-      this.pulgadas = `${numeros}"`;   // 👈 símbolo de pulgadas
-    } else {
+    // Evitar mas de un punto
+    const partes = valor.split('.');
+    if (partes.length > 2) {
+      valor = partes[0] + '.' + partes.slice(1).join('');
+    }
+
+    // Limitar a 2 decimales (ajusta si necesitas otra precision)
+    if (partes[1] && partes[1].length > 2) {
+      valor = partes[0] + '.' + partes[1].slice(0, 2);
+    }
+
+    // Caso: solo se escribio el punto (estado intermedio, dejar continuar)
+    if (valor === '.') {
       this.tamanoPulgadasReal = null;
-      this.pulgadas = '';
+      this.pulgadas = '."';
+      return;
+    }
+
+    if (valor) {
+      const num = parseFloat(valor);        
+      if (!isNaN(num)) {
+        this.tamanoPulgadasReal = num;
+        this.pulgadas = `${valor}"`;
+        return;
+      }
+    }
+
+    this.tamanoPulgadasReal = null;
+    this.pulgadas = '';
+  }
+
+  
+
+  soloDecimales(
+    event: KeyboardEvent,
+    campo: 'pulgadas' | 'ram' | 'almacenamiento'
+  ): void {
+    const tecla = event.key;
+    const teclasPermitidas = [
+      'Backspace', 'Delete', 'Tab', 'Enter', 'Escape',
+      'ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown', 'Home', 'End'
+    ];
+
+    if (teclasPermitidas.includes(tecla)) return;
+
+    // Punto o coma como separador decimal
+    if (tecla === '.' || tecla === ',') {
+      const valorActual = (this as any)[campo] as string;
+      // Si ya hay un separador, no permitir otro
+      if (valorActual.includes('.') || valorActual.includes(',')) {
+        event.preventDefault();
+      }
+      return;
+    }
+
+    if (!/^[0-9]$/.test(tecla)) {
+      event.preventDefault();
     }
   }
 

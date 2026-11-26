@@ -46,4 +46,6 @@ public class DispositivoTecnologico_Tipo {
         ('ETIQUETA', 1, 3);
 
 
+ALTER TABLE dispositivotecnologico_tipo AUTO_INCREMENT = 1;
+
  */

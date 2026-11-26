@@ -454,7 +454,7 @@ export class AsigEquipoComponent {
 
     this.registrarAsignacionesService.listarRecursosPorEmpleado(cedula).subscribe({
       next: (recursos) => {
-        console.log('Recursos del empleado (RAW):', recursos);
+        //console.log('Recursos del empleado (RAW):', recursos);
 
         const correos = (recursos || [])
           //  Nueva propiedad: recursoNombre
@@ -469,7 +469,7 @@ export class AsigEquipoComponent {
           }));
 
         this.correosAsignadosEquipo = correos;
-        console.log('📧 correosAsignadosEquipo mapeados:', this.correosAsignadosEquipo);
+        //console.log('correosAsignadosEquipo mapeados:', this.correosAsignadosEquipo);
         this.cdr.detectChanges();
       },
       error: (err) => {
@@ -2572,8 +2572,8 @@ export class AsigEquipoComponent {
 
     const antivirusActual = this.getSoftwarePorTipoPrimero('ANTIVIRUS');
 
-    console.log('Antivirus actual:', antivirusActual);
-    console.log('Nuevo antivirus:', { codigo, politicaFinal });
+    //console.log('Antivirus actual:', antivirusActual);
+    //console.log('Nuevo antivirus:', { codigo, politicaFinal });
 
     // Si es el mismo antivirus y misma politica → no hacer nada
     if (antivirusActual &&
@@ -2590,7 +2590,7 @@ export class AsigEquipoComponent {
         await firstValueFrom(
           this.consultarAsignacionesService.desactivarSoftwareEquipo(antivirusActual.numero)
         );
-        console.log('Antivirus anterior desactivado, numero:', antivirusActual.numero);
+        //console.log('Antivirus anterior desactivado, numero:', antivirusActual.numero);
       }
 
       // 2. Asignar el nuevo antivirus (o reasignar el mismo con nueva politica)
@@ -2602,7 +2602,7 @@ export class AsigEquipoComponent {
           politicaFinal
         )
       );
-      console.log('Antivirus asignado:', { codigo, politicaFinal });
+      //console.log('Antivirus asignado:', { codigo, politicaFinal });
 
       // 3. Recargar software asignado
       await this.cargarSoftwareAsignado(this.equipo.serial);
@@ -2893,11 +2893,11 @@ export class AsigEquipoComponent {
         this.panelData.antivirusCodigo = antivirusActual.softwareCodigo || null;
         this.panelData.politicaCodigo = antivirusActual.politicaCodigo || null;
 
-        console.log('Antivirus actual:', {
-          softwareCodigo: antivirusActual.softwareCodigo,
-          politicaCodigo: antivirusActual.politicaCodigo,
-          nombre: antivirusActual.nombreSoftware,
-        });
+        //console.log('Antivirus actual:', {
+        //  softwareCodigo: antivirusActual.softwareCodigo,
+        //  politicaCodigo: antivirusActual.politicaCodigo,
+        //  nombre: antivirusActual.nombreSoftware,
+        //});
 
         // Cargar las politicas del antivirus actual
         if (this.panelData.antivirusCodigo) {

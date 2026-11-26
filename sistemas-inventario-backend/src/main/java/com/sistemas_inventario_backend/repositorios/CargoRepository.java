@@ -7,8 +7,8 @@ import java.util.Optional;
 
 
 // Repositorio para la entidad Cargo
-// No se agregan métodos personalizados porque JpaRepository
-// ya proporciona todos los básicos (CRUD)
+// No se agregan metodos personalizados porque JpaRepository
+// ya proporciona todos los basicos (CRUD)
 public interface CargoRepository  extends JpaRepository<Cargo, Long> {
     Optional<Cargo> findByDescripcionIgnoreCase(String descripcion);
 }

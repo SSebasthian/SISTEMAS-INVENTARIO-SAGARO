@@ -22,7 +22,7 @@ public interface  EquipoDeComputo_BackupRepository extends JpaRepository<EquipoD
 
     boolean existsByBackupInformacionCodigoAndActivoTrue(Long backupInformacionCodigo);
 
-    // Buscar sin importar si está activo o no
+    // Buscar sin importar si esta activo o no
     Optional<EquipoDeComputo_Backup> findFirstBySerialAndBackupInformacionCodigoAndAsignacionConsecutivo(
             String serial,
             Long backupInformacionCodigo,

@@ -8,7 +8,7 @@ import org.springframework.transaction.annotation.Transactional;
 import java.util.List;
 
 
-// Esta clase se ejecuta automáticamente cuando inicia la aplicacion Spring Boot
+// Esta clase se ejecuta automaticamente cuando inicia la aplicacion Spring Boot
 // Sirve para inicializar la base de datos por primera vez
 @Component
 public class IniciarBDPrimeraVez implements CommandLineRunner {

@@ -46,3 +46,11 @@ public class EquipoDeComputo_Detalle {
 
     private Boolean activo = true;
 }
+
+
+/*
+
+    ALTER TABLE equipodecomputo_detalle AUTO_INCREMENT = 1;
+
+
+ */

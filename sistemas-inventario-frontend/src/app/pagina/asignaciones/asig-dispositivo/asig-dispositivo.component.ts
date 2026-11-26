@@ -11,6 +11,10 @@ import { ConsultarAsignacionesService } from '../../../arquitectura/servicio/con
 import { RegistrarAsignacionesService } from '../../../arquitectura/servicio/registro/RegistrarAsignaciones.service';
 import { A11yModule } from "@angular/cdk/a11y";
 import { NotificacionSnackbarService } from '../../../arquitectura/servicio/notificacion/notificacion-snackbar.service';
+import { ConsultarLineaTelefonicaService } from '../../../arquitectura/servicio/consulta/ConsultarLineaTelefonica.service';
+import { LineaTelefonicaLlamarDatos } from './../../../arquitectura/interface/LlamarDatos/LineaTelefonicaRespuesta';
+
+
 
 
 @Component({
@@ -27,6 +31,7 @@ export class AsigDispositivoComponent {
   esReasignacion: boolean = false;
   mostrarDevolucion: boolean = false;
   errorFechaDevolucion: boolean = false;
+  pasoActual: number = 1;
 
   // Fechas
   fechaAsignacion: string = new Date().toISOString().split('T')[0];
@@ -47,12 +52,22 @@ export class AsigDispositivoComponent {
   imagenModeloSeleccionado: SafeResourceUrl = '';
 
 
+  // ==================== DETALLE MOVIL ====================
+  lineasDisponibles: LineaTelefonicaLlamarDatos[] = [];
+  numeroTelefonico: string = '';
+  entregadoConCargador: boolean = false;
+  entregadoConForro: boolean = false;
+  entregadoConVidrioTemplado: boolean = false;
+
+
+
   constructor(
     @Inject(MAT_DIALOG_DATA) public data: any,
     private dialogRef: MatDialogRef<AsigDispositivoComponent>,
     private empleadoService: ConsultarEmpleadoService,
     private consultarAsignacionesService: ConsultarAsignacionesService,
     private registrarAsignacionesService: RegistrarAsignacionesService,
+    private lineaTelefonicaService: ConsultarLineaTelefonicaService,
     private notificacionSnackbarService: NotificacionSnackbarService,
     private sanitizer: DomSanitizer
   ) {
@@ -67,6 +82,7 @@ export class AsigDispositivoComponent {
 
     this.cargarEmpleados();
     this.cargarImagenModelo();
+    this.cargarLineasDisponibles();
   }
 
 
@@ -94,6 +110,16 @@ export class AsigDispositivoComponent {
     }
   }
 
+  cargarLineasDisponibles(): void {
+    this.lineaTelefonicaService.listarDisponibles().subscribe({
+      next: (data) => { this.lineasDisponibles = data; },
+      error: (err) => {
+        console.error('Error al cargar lineas telefonicas:', err);
+        this.lineasDisponibles = [];
+      }
+    });
+  }
+
 
   // ==================== FILTROS Y SELECCION ====================
 
@@ -111,6 +137,7 @@ export class AsigDispositivoComponent {
     this.empleadoSeleccionado = empleado;
     this.busquedaEmpleado = '';
     this.empleadosFiltrados = [];
+    this.pasoActual = 2;
   }
 
 
@@ -131,6 +158,11 @@ export class AsigDispositivoComponent {
     this.mostrarDevolucion = false;
     this.esReasignacion = false;
     this.errorFechaDevolucion = false;
+    this.numeroTelefonico = '';
+    this.entregadoConCargador = false;
+    this.entregadoConForro = false;
+    this.entregadoConVidrioTemplado = false;
+    this.pasoActual = 1;
   }
 
 
@@ -154,7 +186,7 @@ export class AsigDispositivoComponent {
       ? this.dispositivo.fechaAsignacion
       : this.fechaAsignacion;
 
-    if (!fechaAsignacionStr) return true; // Si no hay fecha de asignación, no validar
+    if (!fechaAsignacionStr) return true; // Si no hay fecha de asignacion, no validar
 
     const fechaAsignacion = new Date(fechaAsignacionStr);
     const fechaDevolucion = new Date(this.fechaDevolucion);
@@ -191,19 +223,19 @@ export class AsigDispositivoComponent {
 
     // Validar que el empleado tenga cédula
     if (!this.empleadoSeleccionado.cedula || this.empleadoSeleccionado.cedula.trim() === '') {
-      this.notificacionSnackbarService.error('Error', 'El empleado seleccionado no tiene cédula válida');
+      this.notificacionSnackbarService.error('Error', 'El empleado seleccionado no tiene cédula valida');
       return;
     }
 
-    // Validar que el empleado tenga área
+    // Validar que el empleado tenga area
     if (!this.empleadoSeleccionado.area?.codigo) {
-      this.notificacionSnackbarService.error('Error', 'El empleado seleccionado no tiene un área asignada');
+      this.notificacionSnackbarService.error('Error', 'El empleado seleccionado no tiene un area asignada');
       return;
     }
 
-    // Validar fecha de asignación
+    // Validar fecha de asignacion
     if (!this.fechaAsignacion) {
-      this.notificacionSnackbarService.warning('Fecha requerida', 'Seleccione una fecha de asignación');
+      this.notificacionSnackbarService.warning('Fecha requerida', 'Seleccione una fecha de asignacion');
       return;
     }
 
@@ -219,13 +251,20 @@ export class AsigDispositivoComponent {
 
     const asignacionData = {
       empleadoCedula: this.empleadoSeleccionado.cedula,
-      areaCodigo: this.empleadoSeleccionado.area.codigo,  // ← Enviar el área del empleado
-      catalogoCodigo: 2,  // Dispositivo móvil
+      areaCodigo: this.empleadoSeleccionado.area.codigo,
+      catalogoCodigo: 2,
       tipoCodigo: this.dispositivo.tipo?.codigo,
       serialActivo: this.dispositivo.serial,
       fechaAsignacion: this.fechaAsignacion,
-      observaciones: observacionesFormateadas
+      observaciones: observacionesFormateadas,
+      detalleMovil: {
+        numeroTelefonico: this.numeroTelefonico || null,
+        entregadoConCargador: this.entregadoConCargador,
+        entregadoConForro: this.entregadoConForro,
+        entregadoConVidrioTemplado: this.entregadoConVidrioTemplado
+      }
     };
+
 
     this.dialogRef.close({ success: true, data: asignacionData });
   }
@@ -354,11 +393,21 @@ export class AsigDispositivoComponent {
     this.observaciones = '';
     this.detalleDevolucion = '';
 
+    this.numeroTelefonico = '';
+    this.entregadoConCargador = false;
+    this.entregadoConForro = false;
+    this.entregadoConVidrioTemplado = false;
+
+
     // Resetear busquedas - IMPORTANTE: restaurar lista completa
     this.busquedaEmpleado = '';
     this.empleadosFiltrados = [...this.empleados];  // ← Restaurar lista completa
 
     this.notificacionSnackbarService.info('Reasignacion', 'Seleccione un nuevo empleado');
+
+
+    this.pasoActual = 1;
+    this.cargarLineasDisponibles();
   }
 
 
@@ -380,14 +429,14 @@ export class AsigDispositivoComponent {
 
   // AUXILIARES
 
-  // Metodo para obtener el título según el estado
+  // Metodo para obtener el titulo segun el estado
   getTitulo(): string {
-    // Si no está asignada
+    // Si no esta asignada
     if (!this.yaAsignada) {
       return 'Asignar Dispositivo';
     }
 
-    // Si está asignada y está en modo devolución
+    // Si esta asignada y esta en modo devolucion
     if (this.mostrarDevolucion) {
       if (this.esReasignacion) {
         return 'Reasignacion de Dispositivo';
@@ -395,7 +444,33 @@ export class AsigDispositivoComponent {
       return 'Devolucion de Dispositivo';
     }
 
-    // Si esta asignada y no en modo devolución
+    // Si esta asignada y no en modo devolucion
     return 'Dispositivo Asignado';
   }
+
+
+  siguientePaso(): void {
+    if (this.pasoActual === 1 && !this.empleadoSeleccionado) {
+      this.notificacionSnackbarService.warning('Empleado requerido', 'Seleccione un empleado');
+      return;
+    }
+    if (this.pasoActual < 3) {
+      this.pasoActual++;
+    }
+  }
+
+  anteriorPaso(): void {
+    if (this.pasoActual > 1) {
+      this.pasoActual--;
+
+      // Si volvemos al Paso 1, limpiar seleccion y restaurar lista
+      if (this.pasoActual === 1) {
+        this.empleadoSeleccionado = null;
+        this.busquedaEmpleado = '';
+        this.empleadosFiltrados = [...this.empleados];
+      }
+    }
+  }
+
+
 }

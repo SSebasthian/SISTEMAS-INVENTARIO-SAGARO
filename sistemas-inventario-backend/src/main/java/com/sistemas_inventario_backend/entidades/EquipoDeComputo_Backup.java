@@ -49,3 +49,12 @@ public class EquipoDeComputo_Backup {
 
     private Boolean activo = true;
 }
+
+
+
+/*
+
+    ALTER TABLE equipodecomputo_backup AUTO_INCREMENT = 1;
+
+
+ */

@@ -5,6 +5,7 @@ import com.sistemas_inventario_backend.entidades.LineaTelefonica;
 import com.sistemas_inventario_backend.entidades.Recurso;
 import com.sistemas_inventario_backend.entidades.Recurso_Tipo;
 import com.sistemas_inventario_backend.repositorios.LineaTelefonicaRepository;
+import com.sistemas_inventario_backend.repositorios.RecursoAsignadoRepository;
 import com.sistemas_inventario_backend.repositorios.RecursoRepository;
 import com.sistemas_inventario_backend.repositorios.Recurso_TipoRepository;
 import jakarta.transaction.Transactional;
@@ -20,13 +21,16 @@ public class LineaTelefonicaService {
     private final LineaTelefonicaRepository repository;
     private final RecursoRepository recursoRepository;
     private final Recurso_TipoRepository recursoTipoRepository;
+    private final RecursoAsignadoRepository recursoAsignadoRepository;
 
 
     public List<LineaTelefonica> listarActivos() {
         return repository.findByActivoTrue();
     }
 
-    public List<LineaTelefonica> listarTodos() { return repository.findAll(); }
+    public List<LineaTelefonica> listarTodos() {
+        return repository.findAll();
+    }
 
     @Transactional
     public LineaTelefonica registrar(LineaTelefonicaSolicitud dto) {
@@ -68,7 +72,6 @@ public class LineaTelefonicaService {
     }
 
 
-
     @Transactional
     public void desactivar(Long codigo) {
         LineaTelefonica telefono = repository.findById(codigo)
@@ -80,5 +83,15 @@ public class LineaTelefonicaService {
     public LineaTelefonica buscarPorId(Long codigo) {
         return repository.findById(codigo)
                 .orElseThrow(() -> new RuntimeException("Telefono no encontrado"));
+    }
+
+
+    public List<LineaTelefonica> listarDisponibles() {
+        return repository.findByActivoTrue().stream()
+                .filter(linea -> !recursoAsignadoRepository
+                        .existeAsignacionActivaPorRecursoYCodigo(
+                                linea.getRecurso().getCodigo(),
+                                linea.getCodigo().toString()))
+                .collect(java.util.stream.Collectors.toList());
     }
 }

@@ -17,7 +17,7 @@ import java.util.Set;
 public class Cargo {
     @Id                                                             // Llave primaria de la tabla
     @GeneratedValue(strategy = GenerationType.IDENTITY)
-    // MySQL generará el ID automáticamente (auto-increment)
+    // MySQL generara el ID automaticamente (auto-increment)
     private Long codigo;
 
     @Column(unique = true, nullable = false)
@@ -28,35 +28,36 @@ public class Cargo {
 
 /*
 
-INSERT INTO cargo (descripcion, activo) VALUES
-    ('PRESIDENCIA', 1),
-    ('DIRECTOR', 1),
-    ('DIRECTOR CLAVEL', 1),
-    ('DIRECTOR ROSAS', 1),
-    ('GERENTE', 1),
-    ('JEFE', 1),
-    ('JEFE CLAVEL', 1),
-    ('JEFE ROSAS', 1),
-    ('CUMPLIMIENTO', 1),
-    ('COORDINADOR', 1),
-    ('SUPERVISOR', 1),
-    ('MEDICO', 1),
-    ('ASISTENTE', 1),
-    ('AUXILIAR', 1),
-    ('ANALISTA', 1),
-    ('SECRETARIA', 1),
-    ('ASEGURAMIENTO', 1),
-    ('FACILITADOR', 1),
-    ('OPERARIO', 1),
-    ('SUPERVISOR CLAVEL', 1),
-    ('SUPERVISOR ROSAS', 1),
-    ('TRABAJADOR CLAVEL', 1),
-    ('TRABAJADOR ROSAS', 1),
-    ('LABORES ESPEC CLAVEL', 1),
-    ('LABORES ESPEC ROSAS', 1),
-    ('PASANTE', 1);
+INSERT INTO cargo (codigo, descripcion, activo) VALUES
+    (1, 'PRESIDENCIA', 1),
+    (2, 'DIRECTOR', 1),
+    (3, 'DIRECTOR CLAVEL', 1),
+    (4, 'DIRECTOR ROSAS', 1),
+    (5, 'GERENTE', 1),
+    (6, 'JEFE', 1),
+    (7, 'JEFE CLAVEL', 1),
+    (8, 'JEFE ROSAS', 1),
+    (9, 'CUMPLIMIENTO', 1),
+    (10, 'COORDINADOR', 1),
+    (11, 'SUPERVISOR', 1),
+    (12, 'MEDICO', 1),
+    (13, 'ASISTENTE', 1),
+    (14, 'AUXILIAR', 1),
+    (15, 'ANALISTA', 1),
+    (16, 'SECRETARIA', 1),
+    (17, 'ASEGURAMIENTO', 1),
+    (18, 'FACILITADOR', 1),
+    (19, 'OPERARIO', 1),
+    (20, 'SUPERVISOR CLAVEL', 1),
+    (21, 'SUPERVISOR ROSAS', 1),
+    (22, 'TRABAJADOR CLAVEL', 1),
+    (23, 'TRABAJADOR ROSAS', 1),
+    (24, 'LABORES ESPEC CLAVEL', 1),
+    (25, 'LABORES ESPEC ROSAS', 1),
+    (26, 'PASANTE', 1);
 
 
+ALTER TABLE cargo AUTO_INCREMENT = 1;
 
 
 INSERT INTO cargosxarea (area_codigo, cargo_codigo) VALUES

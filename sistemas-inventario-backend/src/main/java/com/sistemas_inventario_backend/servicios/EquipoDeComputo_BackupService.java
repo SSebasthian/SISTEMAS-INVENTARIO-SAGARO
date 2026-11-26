@@ -69,7 +69,7 @@ public class EquipoDeComputo_BackupService {
             // Reactivar
             EquipoDeComputo_Backup eb = existente.get();
             eb.setActivo(true);
-            eb.setCorreo(correo); // por si cambió
+            eb.setCorreo(correo); // por si cambio
             return repository.save(eb);
         }
 

@@ -28,3 +28,10 @@ public class LineaTelefonica {
     private Recurso_Tipo recursoTipo;
 
 }
+
+
+/*
+    ALTER TABLE lineastelefonicas AUTO_INCREMENT = 1;
+
+
+ */

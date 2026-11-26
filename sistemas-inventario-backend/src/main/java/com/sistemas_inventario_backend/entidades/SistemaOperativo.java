@@ -27,7 +27,7 @@ public class SistemaOperativo {
 
 /*
 
-INSERT INTO dispositivotecnologico_so
+INSERT INTO sistemaoperativo
 (descripcion, activo, catalogo_codigo)
 VALUES
 
@@ -41,5 +41,9 @@ VALUES
 
     -- IMPRESORA (catalogo = 3)
     ('FIRMWARE PROPIO', 1, 3);
+
+
+
+    ALTER TABLE sistemaoperativo AUTO_INCREMENT = 1;
 
  */

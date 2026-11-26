@@ -37,3 +37,11 @@ public class EquipoDeComputo_Software {
 
 
 }
+
+
+
+/*
+
+    ALTER TABLE equipodecomputo_software AUTO_INCREMENT = 1;
+
+ */

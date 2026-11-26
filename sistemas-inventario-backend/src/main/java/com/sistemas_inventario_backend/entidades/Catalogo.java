@@ -23,10 +23,13 @@ public class Catalogo {
 
 /*
 
-    INSERT INTO catalogo (nombre, activo)
+    INSERT INTO catalogo (codigo, nombre, activo)
     VALUES
-            ('EQUIPO DE COMPUTO', 1),
-            ('DISPOSITIVO MOVIL', 1),
-            ('IMPRESORA', 1);
+            (1, 'EQUIPO DE COMPUTO', 1),
+            (2, 'DISPOSITIVO MOVIL', 1),
+            (3, 'IMPRESORA', 1);
+
+
+ALTER TABLE catalogo AUTO_INCREMENT = 1;
 
  */

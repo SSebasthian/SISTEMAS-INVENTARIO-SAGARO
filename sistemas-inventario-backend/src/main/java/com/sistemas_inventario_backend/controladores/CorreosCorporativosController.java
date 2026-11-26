@@ -76,9 +76,9 @@ public class CorreosCorporativosController {
     @GetMapping("/{codigo}/esta-asignado")
     public ResponseEntity<?> verificarSiEstaAsignado(@PathVariable Long codigo) {
         try {
-            // Buscamos si existe alguna asignación activa donde el recurso sea CORREO (codigo 1)
+            // Buscamos si existe alguna asignacion activa donde el recurso sea CORREO (codigo 1)
             // y el codigo asignado coincida con el ID del correo.
-            // Si tienes un método específico en tu repositorio, úsalo. Si no, lo creamos abajo.
+            // Si tienes un metodo especifico en tu repositorio, usalo. Si no, lo creamos abajo.
             boolean asignado = recursoAsignadoRepository.existeAsignacionActivaPorRecursoYCodigo(1L, codigo.toString());
 
             return ResponseEntity.ok(Map.of("asignado", asignado));
@@ -110,8 +110,8 @@ public class CorreosCorporativosController {
         try {
             CorreosCorporativos correo = service.buscarPorId(codigo);
 
-            // VALIDACIÓN DE SEGURIDAD: Asegúrate de que el usuario tenga permiso
-            // (Si usas Spring Security, aquí validas el rol)
+            // VALIDACIoN DE SEGURIDAD: Asegurate de que el usuario tenga permiso
+            // (Si usas Spring Security, aqui validas el rol)
 
             if (correo.getClave() != null && !correo.getClave().isEmpty()) {
                 String claveDesencriptada = SeguridadClave.decrypt(correo.getClave());

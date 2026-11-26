@@ -45,4 +45,10 @@ public class Impresora {
 
 
 
+/*
+
+    ALTER TABLE impresora AUTO_INCREMENT = 1;
+
+ */
+
 

@@ -12,7 +12,7 @@ public interface DispositivoTecnologico_MarcaRepository    extends JpaRepository
     // Marcas por tipo
     List<DispositivoTecnologico_Marca> findByTipoCodigoAndActivoTrue(Long tipoCodigo);
 
-    // También puedes filtrar por catálogo a través del tipo
+    // Tambien puedes filtrar por catalogo a traves del tipo
     @Query("SELECT m FROM DispositivoTecnologico_Marca m WHERE m.tipo.catalogo.codigo = :catalogoCodigo AND m.activo = true")
     List<DispositivoTecnologico_Marca> findByCatalogoCodigo(@Param("catalogoCodigo") Long catalogoCodigo);
 }

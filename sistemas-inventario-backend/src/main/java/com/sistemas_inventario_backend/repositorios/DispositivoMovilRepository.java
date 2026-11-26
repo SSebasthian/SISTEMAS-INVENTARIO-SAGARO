@@ -13,7 +13,7 @@ public interface DispositivoMovilRepository extends JpaRepository<DispositivoMov
     // Buscar por serial (busqueda parcial)
     List<DispositivoMovil> findBySerialContainingIgnoreCase(String serial);
 
-    // Buscar por factura (búsqueda parcial)
+    // Buscar por factura (busqueda parcial)
     List<DispositivoMovil> findByFacturaCompraContainingIgnoreCase(String facturaCompra);
 
     // Buscar por marca

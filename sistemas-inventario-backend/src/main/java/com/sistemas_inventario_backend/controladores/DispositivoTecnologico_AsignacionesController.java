@@ -119,7 +119,7 @@ public class DispositivoTecnologico_AsignacionesController {
             Map<String, Object> detalleMap = (Map<String, Object>) payload.get("detalle");
             Integer ipNumero = payload.get("ip") != null ? ((Number) payload.get("ip")).intValue() : null;
 
-            // Convertir el mapa a un objeto Detalle (o usar un DTO específico)
+            // Convertir el mapa a un objeto Detalle (o usar un DTO especifico)
             EquipoDeComputo_Detalle detalle = new EquipoDeComputo_Detalle();
             if (detalleMap != null) {
                 detalle.setNombreEquipo((String) detalleMap.get("nombreEquipo"));

@@ -29,3 +29,10 @@ public class Plataforma {
     @JoinColumn(name = "recurso_tipo_codigo", nullable = false)
     private Recurso_Tipo recursoTipo;
 }
+
+
+/*
+
+    ALTER TABLE plataforma AUTO_INCREMENT = 1;
+
+ */

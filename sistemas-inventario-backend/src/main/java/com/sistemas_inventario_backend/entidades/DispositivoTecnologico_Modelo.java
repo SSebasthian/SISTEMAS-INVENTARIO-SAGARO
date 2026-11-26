@@ -327,5 +327,7 @@ VALUES
      'https://firebasestorage.googleapis.com/v0/b/sistemas-inventario.firebasestorage.app/o/Impresoras%2FZT510.png?alt=media&token=03464ce2-a7da-4b36-81b3-750f314c614b', 28, 12);
 
 
+ALTER TABLE dispositivotecnologico_modelo AUTO_INCREMENT = 1;
+
 
  */

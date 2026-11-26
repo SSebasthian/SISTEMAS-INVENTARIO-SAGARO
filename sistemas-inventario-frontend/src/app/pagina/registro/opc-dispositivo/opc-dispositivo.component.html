@@ -109,7 +109,7 @@
                 <div class="contenido-opcion">
                     <label>PULGADAS<br></label>
                     <input class="opcionForm" type="text" [(ngModel)]="pulgadas" name="pulgadas"
-                        (input)="formatearPulgadas()" (keydown)="soloNumeros($event)">
+                        (input)="formatearPulgadas()" (keydown)="soloDecimales($event, 'pulgadas')">
                 </div>
 
                 <div class="contenido-opcion">

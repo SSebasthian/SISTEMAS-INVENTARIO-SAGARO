@@ -32,3 +32,10 @@ public class RecursoAsignado {
     private String observaciones;
     private Boolean activo = true;
 }
+
+
+/*
+    ALTER TABLE recurso_asignado AUTO_INCREMENT = 1;
+
+
+ */

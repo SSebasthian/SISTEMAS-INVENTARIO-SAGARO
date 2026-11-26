@@ -23,3 +23,10 @@ public class PlataformaRol {
     @JoinColumn(name = "criticidad_codigo", nullable = false)
     private PlataformaCriticidad criticidad;
 }
+
+
+/*
+
+    ALTER TABLE plataformarol AUTO_INCREMENT = 1;
+
+ */

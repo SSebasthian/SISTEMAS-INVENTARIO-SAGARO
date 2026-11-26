@@ -34,7 +34,7 @@ public class EquipoDeComputo_DetalleService {
         if (detalles.isEmpty()) {
             throw new RuntimeException("Detalle no encontrado para el equipo " + serial);
         }
-        // Buscar activo, si no hay, devolver el más reciente (el de mayor numero)
+        // Buscar activo, si no hay, devolver el mas reciente (el de mayor numero)
         return detalles.stream()
                 .filter(EquipoDeComputo_Detalle::getActivo)
                 .findFirst()
@@ -76,7 +76,7 @@ public class EquipoDeComputo_DetalleService {
             IP ip = ipRepository.findById(ipNumero)
                     .orElseThrow(() -> new RuntimeException("IP no encontrada"));
             if (ip.getActivo()) {
-                throw new RuntimeException("La IP " + ipNumero + " no está disponible");
+                throw new RuntimeException("La IP " + ipNumero + " no esta disponible");
             }
             detalle.setIp(ip);
             ip.setActivo(true);

@@ -23,3 +23,21 @@ public class IP {
     private Long dispositivoTipoCodigo; // Subtipo (ej. telefono, tablet)
 
 }
+
+
+
+/*
+
+   INSERT INTO ip (ip, activo, catalogo_codigo, dispositivo_tipo_codigo)
+   WITH RECURSIVE numeros AS (
+           SELECT 1 AS n
+                   UNION ALL
+                   SELECT n + 1 FROM numeros WHERE n < 255
+   )
+   SELECT CAST(n AS CHAR), 0, 0, 0 FROM numeros;
+
+
+
+    ALTER TABLE ip AUTO_INCREMENT = 1;
+
+*/

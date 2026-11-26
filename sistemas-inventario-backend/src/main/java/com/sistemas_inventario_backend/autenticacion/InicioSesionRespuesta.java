@@ -7,7 +7,7 @@ import lombok.Data;
 // ==================================================
 // CLASE InicioSesionRespuesta
 // DTO (Data Transfer Object) que representa la respuesta
-// que se devuelve al cliente después de intentar iniciar sesión.
+// que se devuelve al cliente despues de intentar iniciar sesion.
 // ==================================================
 @Data
 public class InicioSesionRespuesta {
