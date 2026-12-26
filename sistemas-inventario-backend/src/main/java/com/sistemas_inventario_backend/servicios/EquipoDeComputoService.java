@@ -184,7 +184,7 @@ public class EquipoDeComputoService {
                 dto.setVersionSODescripcion(equipo.getVersionSO().getDescripcion());
             }
 
-            // AGREGAR INFORMACIÓN DE ASIGNACIÓN
+            // AGREGAR INFORMACION DE ASIGNACION
             DispositivoTecnologico_Asignaciones asignacion = asignacionRepository.findFirstBySerialActivoAndActivoTrue(equipo.getSerial());
 
             if (asignacion != null) {

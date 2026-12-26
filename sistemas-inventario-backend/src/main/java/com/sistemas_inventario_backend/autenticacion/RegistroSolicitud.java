@@ -6,7 +6,7 @@ import lombok.Data;
 // ==================================================
 // CLASE RegistroSolicitud
 // DTO (Data Transfer Object) que representa los datos
-// que el cliente envía para registrarse.
+// que el cliente envia para registrarse.
 // ==================================================
 @Data
 public class RegistroSolicitud {

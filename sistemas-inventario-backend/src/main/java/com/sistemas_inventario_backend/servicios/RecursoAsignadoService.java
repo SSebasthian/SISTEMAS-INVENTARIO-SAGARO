@@ -29,9 +29,9 @@ public class RecursoAsignadoService {
      *
      * @param cedula                Cedula del empleado
      * @param nombreRecurso         Nombre del tipo de recurso ("TELEFONO", "CORREO", "CUENTA")
-     * @param recursoCodigoAsignado Codigo del recurso específico (Long convertido a String)
+     * @param recursoCodigoAsignado Codigo del recurso especifico (Long convertido a String)
      * @param fecha                 Fecha de asignacion (si es null, se usa hoy)
-     * @param observaciones         Observaciones de la asignación
+     * @param observaciones         Observaciones de la asignacion
      * @return RecursoAsignado guardado
      */
     @Transactional
@@ -139,7 +139,7 @@ public class RecursoAsignadoService {
             } else if ("TELEFONO".equalsIgnoreCase(a.getRecurso().getNombre())) {
                 telefonoRepo.findById(Long.valueOf(a.getRecursoCodigoAsignado()))
                         .ifPresent(tel -> dto.setDescripcionRecurso(tel.getNumero()));
-                //  ajusta el getter del teléfono si es distinto (puede ser getLinea, getNumero, etc.)
+                //  ajusta el getter del telefono si es distinto (puede ser getLinea, getNumero, etc.)
             } else if ("CUENTA".equalsIgnoreCase(a.getRecurso().getNombre())) {
                 cuentaRepo.findById(Long.valueOf(a.getRecursoCodigoAsignado()))
                         .ifPresent(cuenta -> {
@@ -156,5 +156,26 @@ public class RecursoAsignadoService {
 
             return dto;
         }).collect(Collectors.toList());
+    }
+
+
+    /**
+     * Libera una asignacion activa de recurso por su recurso + codigo asignado.
+     * Se usa al devolver el dispositivo movil para desocupar la linea.
+     */
+
+    @Transactional
+    public void liberarPorRecursoYCodigo(Long recursoCodigo, String codigoAsignado) {
+        Recurso recurso = recursoRepo.findById(recursoCodigo)
+                .orElseThrow(() -> new RuntimeException("Recurso no encontrado: " + recursoCodigo));
+
+        List<RecursoAsignado> activas = asignacionRepo
+                .findByRecursoAndRecursoCodigoAsignadoAndActivoTrue(recurso, codigoAsignado);
+
+        for (RecursoAsignado a : activas) {
+            a.setActivo(false);
+            a.setFechaDevolucion(LocalDate.now());
+            asignacionRepo.save(a);
+        }
     }
 }

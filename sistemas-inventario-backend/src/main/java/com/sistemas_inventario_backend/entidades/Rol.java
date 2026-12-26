@@ -12,7 +12,7 @@ import java.util.Set;
 public class Rol {
 
     @Id                                                      // Llave primaria de la tabla
-    @GeneratedValue(strategy = GenerationType.IDENTITY)      // MySQL generará el ID automáticamente (auto-increment)
+    @GeneratedValue(strategy = GenerationType.IDENTITY)      // MySQL generara el ID automaticamente (auto-increment)
     private Long id;
 
     @Column(nullable = false, unique = true)                // No permite nulos y debe ser unico

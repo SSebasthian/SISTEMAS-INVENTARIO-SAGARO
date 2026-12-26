@@ -20,7 +20,7 @@ public interface EmpleadoRepository extends JpaRepository<Empleado, String> {
     // Busca empleados que aun NO tienen fecha de retiro (siguen activos en la empresa)
     List<Empleado> findByFechaRetiroIsNull();
 
-    // Buscar en cedula, nombre y apellido con un solo parámetro
+    // Buscar en cedula, nombre y apellido con un solo parametro
     @Query("SELECT e FROM Empleado e WHERE " +
             "LOWER(e.cedula) LIKE LOWER(CONCAT('%', :termino, '%')) OR " +
             "LOWER(e.nombre) LIKE LOWER(CONCAT('%', :termino, '%')) OR " +

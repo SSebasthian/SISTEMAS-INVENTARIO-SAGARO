@@ -22,5 +22,20 @@ export class ConsultarSoftwareService {
   }
 
 
+  /** Lista software activo por catalogo (1=equipo, 2=android) */
+  listarPorCatalogo(catalogoCodigo: number): Observable<any[]> {
+    return this.http.get<any[]>(this.apiUrl, {
+      params: new HttpParams().set('catalogoCodigo', catalogoCodigo.toString())
+    });
+  }
 
+
+  /** Lista software activo por catalogo + tipo funcional */
+  listarPorCatalogoYTipo(catalogoCodigo: number, tipoCodigo: number): Observable<any[]> {
+    return this.http.get<any[]>(this.apiUrl, {
+      params: new HttpParams()
+        .set('catalogoCodigo', catalogoCodigo.toString())
+        .set('tipoCodigo', tipoCodigo.toString())
+    });
+  }
 }

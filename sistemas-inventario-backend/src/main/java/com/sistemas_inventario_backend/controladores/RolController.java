@@ -18,7 +18,7 @@ public class RolController {
     private final RolService rolService;
     private final PermisosService permisosService;
 
-    // Inyección del servicio mediante constructor
+    // Inyeccion del servicio mediante constructor
     public RolController(RolService rolService, PermisosService permisosService) {
         this.rolService = rolService;
         this.permisosService = permisosService;
@@ -74,7 +74,7 @@ public class RolController {
     ////////////////////////////////////////
 
 
-    /*** Obtiene todos los permisos con indicación de si están asignados al rol  */
+    /*** Obtiene todos los permisos con indicacion de si estan asignados al rol  */
     @GetMapping("/{rolId}/permisos-con-estado")
     public List<Map<String, Object>> obtenerPermisosConEstado(@PathVariable Long rolId) {
         return rolService.obtenerPermisosConEstado(rolId);

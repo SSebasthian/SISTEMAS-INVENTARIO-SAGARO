@@ -102,6 +102,7 @@
 `ng generate service arquitectura/servicio/consulta/ConsultarCorreo` (Servicio CONSULTAR CORREO CORPORTATIVO)<br>
 `ng generate service arquitectura/servicio/consulta/ConsultarSoftwareTipo` (Servicio CONSULTAR SOFTWARE TIPO)<br>
 `ng generate service arquitectura/servicio/consulta/ConsultarSoftware` (Servicio CONSULTAR SOFTWARE)<br>
+`ng generate service arquitectura/servicio/consulta/ConsultarLineaTelefonica` (Servicio CONSULTAR LINEA TELEFONICA)<br>
 
 
 `ng generate component pagina/asignaciones/asig-impresora` (Opciones de Asignacion - IMPRESORA)<br>

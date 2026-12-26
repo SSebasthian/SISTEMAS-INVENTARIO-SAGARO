@@ -45,4 +45,7 @@ public class DispositivoTecnologico_Asignaciones {
 
     @OneToOne(mappedBy = "asignacion")
     private EquipoDeComputo_Detalle detalle;
+
+    @OneToOne(mappedBy = "asignacion")
+    private DispositivoMovil_Detalle detalleMovil;
 }

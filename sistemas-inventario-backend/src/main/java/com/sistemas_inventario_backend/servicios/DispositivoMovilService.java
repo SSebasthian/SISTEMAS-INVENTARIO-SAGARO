@@ -136,7 +136,7 @@ public class DispositivoMovilService {
         return dispositivoMovilRepository.findAll();
     }
 
-    // ========== BUSCAR POR TÉRMINO ==========
+    // ========== BUSCAR POR TERMINO ==========
     public List<DispositivoMovil> buscarPorTermino(String termino) {
         return dispositivoMovilRepository.buscarPorTermino(termino);
     }

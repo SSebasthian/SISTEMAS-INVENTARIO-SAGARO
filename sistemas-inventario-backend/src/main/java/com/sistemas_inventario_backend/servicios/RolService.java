@@ -51,7 +51,7 @@ public class RolService {
 
 
     /// ==========================================
-    // INACTIVAR Y ACTIVAR (BORRADO LÓGICO)
+    // INACTIVAR Y ACTIVAR (BORRADO LOGICO)
     // ==========================================
     @Transactional
     public String inactivarRol(Long id) {
@@ -108,7 +108,7 @@ public class RolService {
     /// ////////////////////////////////////////
 
 
-    /*** Obtiene todos los permisos con indicacion de si están asignados al rol  */
+    /*** Obtiene todos los permisos con indicacion de si estan asignados al rol  */
     public List<Map<String, Object>> obtenerPermisosConEstado(Long rolId) {
         Rol rol = rolRepository.findById(rolId).orElse(null);
         if (rol == null) {

@@ -1,293 +1,1112 @@
 <div class="modal">
-    <div class="modal-contenido">
 
-        <div class="modal-cabezera">
-            <div class="titulo">
-                <h2>
-                    <mat-icon class="cargoicon">blur_on</mat-icon>
-                    <strong>{{ getTitulo() }}</strong>
-                </h2>
-            </div>
-        </div>
+    <div class="modal-contenedor">
 
-        <!-- CONTENEDOR DE DOS COLUMNAS -->
-        <div class="asignacion">
+        <ng-container *ngIf="yaAsignada && !mostrarDevolucion">
+            <button class="flecha-nav flecha-izquierda" (click)="cambiarPaso(-1)" [disabled]="paso === 1">
+                <mat-icon>arrow_left</mat-icon>
+            </button>
 
-            <!-- COLUMNA IZQUIERDA (siempre visible) -->
-            <div class="columna-izquierda">
-                <div class="info-dispositivo">
-                    <div class="info-imagen">
-                        <div class="contenedor-imagen">
-                            <div class="contenido-img">
-                                <img *ngIf="imagenModeloSeleccionado" [src]="imagenModeloSeleccionado"
-                                    class="imagen-modelo" alt="Imagen modelo">
-                                <mat-icon *ngIf="!imagenModeloSeleccionado" class="icono-img-default">image</mat-icon>
-                            </div>
-                        </div>
-                    </div>
-                    <div class="info-grid">
-                    
-                        <div class="info-item">
-                            <span class="label">TIPO:</span>
-                            <span class="valor">{{ dispositivo.tipo.descripcion }}</span>
-                        </div>
-                        <div class="info-item">
-                            <span class="label">MARCA:</span>
-                            <span class="valor">{{ dispositivo.marca.descripcion }}</span>
-                        </div>
-                        <div class="info-item">
-                            <span class="label">MODELO:</span>
-                            <span class="valor">{{ dispositivo.modelo.descripcion }}</span>
-                        </div>
-                        <div class="info-item">
-                            <span class="label">SERIAL:</span>
-                            <span class="valor">{{ dispositivo.serial }}</span>
-                        </div>
-                        <div class="info-item">
-                            <span class="label">ESTADO:</span>
-                            <span class="valor">{{ dispositivo.estado }}</span>
-                        </div>
-                    </div>
+            <button class="flecha-nav flecha-derecha" (click)="cambiarPaso(1)" [disabled]="paso === totalPasos">
+                <mat-icon>arrow_right</mat-icon>
+            </button>
+        </ng-container>
+
+
+        <div class="modal-contenido">
+
+            <div class="modal-cabezera">
+                <div class="titulo">
+                    <h2>
+                        <mat-icon class="cargoicon">blur_on</mat-icon>
+                        <strong>{{ getTitulo() }}</strong>
+                    </h2>
                 </div>
             </div>
 
-            <!-- COLUMNA DERECHA -->
-            <div class="columna-derecha">
+            <!-- CONTENEDOR DE DOS COLUMNAS -->
+            <div class="asignacion">
 
-                <div class="form-asignacion">
-                    <!-- Tipo de asignacion -->
-                    <div class="tipo-asignacion">
-                        <label class="radio-option active">
-                            <input type="radio" value="empleado" checked>
-                            <mat-icon>person</mat-icon>
-                            <span>EMPLEADO</span>
-                        </label>
+                <!-- COLUMNA IZQUIERDA (siempre visible) -->
+                <div class="columna-izquierda">
+                    <div class="info-dispositivo">
+                        <div class="info-imagen">
+                            <div class="contenedor-imagen">
+                                <div class="contenido-img">
+                                    <img *ngIf="imagenModeloSeleccionado" [src]="imagenModeloSeleccionado"
+                                        class="imagen-modelo" alt="Imagen modelo">
+                                    <mat-icon *ngIf="!imagenModeloSeleccionado"
+                                        class="icono-img-default">image</mat-icon>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="info-grid">
+
+                            <div class="info-item">
+                                <span class="label">TIPO:</span>
+                                <span class="valor">{{ dispositivo.tipo.descripcion }}</span>
+                            </div>
+                            <div class="info-item">
+                                <span class="label">MARCA:</span>
+                                <span class="valor">{{ dispositivo.marca.descripcion }}</span>
+                            </div>
+                            <div class="info-item">
+                                <span class="label">MODELO:</span>
+                                <span class="valor">{{ dispositivo.modelo.descripcion }}</span>
+                            </div>
+                            <div class="info-item">
+                                <span class="label">SERIAL:</span>
+                                <span class="valor">{{ dispositivo.serial }}</span>
+                            </div>
+                            <div class="info-item">
+                                <span class="label">ESTADO:</span>
+                                <span class="valor">{{ dispositivo.estado }}</span>
+                            </div>
+                        </div>
                     </div>
+                </div>
 
-                    <!-- ================================================ -->
-                    <!-- CASO 1: YA ESTA ASIGNADA -->
-                    <!-- ================================================ -->
-                    <div *ngIf="yaAsignada" class="vista-asignada">
+                <!-- COLUMNA DERECHA -->
+                <div class="columna-derecha">
 
-                        <!-- Asignado a Empleado -->
-                        <div *ngIf="dispositivo.tipoAsignacion === 'empleado'" class="empleado-seleccionado">
-                            <div class="seleccionado-contenido">
-                                <div class="seleccionado-info">
-                                    <div class="seleccionado-nombre">
-                                        {{ dispositivo.asignadoA }}
+                    <div class="form-asignacion">
+                        <!-- Tipo de asignacion -->
+                        <div class="tipo-asignacion">
+                            <label class="radio-option active">
+                                <input type="radio" value="empleado" checked>
+                                <mat-icon>person</mat-icon>
+                                <span>EMPLEADO</span>
+                            </label>
+                        </div>
+
+                        <!-- ================================================ -->
+                        <!-- CASO 1: YA ESTA ASIGNADA -->
+                        <!-- ================================================ -->
+                        <div *ngIf="yaAsignada" class="vista-asignada">
+
+                            <!-- Asignado a Empleado -->
+                            <div *ngIf="dispositivo.tipoAsignacion === 'empleado'" class="empleado-seleccionado">
+                                <div class="seleccionado-contenido">
+                                    <div class="seleccionado-info">
+                                        <div class="seleccionado-nombre">
+                                            {{ dispositivo.asignadoA }}
+                                        </div>
+                                        <div class="seleccionado-detalle">
+                                            <span class="seleccionado-cedula">{{ dispositivo.asignadoCedula }}</span>
+                                            <span class="seleccionado-area">{{ dispositivo.asignadoArea }}</span>
+                                        </div>
                                     </div>
-                                    <div class="seleccionado-detalle">
-                                        <span class="seleccionado-cedula">{{ dispositivo.asignadoCedula }}</span>
-                                        <span class="seleccionado-area">{{ dispositivo.asignadoArea }}</span>
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
-
-                        <!-- Fechas y descripcion -->
-                        <div class="seleccionado-fecha">
-                            <div class="campo-fecha asignac">
-                                <div class="fecha-campo">
-                                    <mat-icon>event</mat-icon>
-                                    <label>ASIGNACION</label>
-                                </div>
-                                <div class="fecha">
-                                    <input type="date"
-                                        [value]="yaAsignada ? (dispositivo.fechaAsignacion | date:'yyyy-MM-dd') : fechaAsignacion"
-                                        class="fecha-input" [disabled]="yaAsignada">
                                 </div>
                             </div>
 
-                            <div class="campo-fecha devoluc" *ngIf="mostrarDevolucion">
-                                <div class="fecha-campo">
-                                    <mat-icon>event</mat-icon>
-                                    <label>DEVOLUCION</label>
-                                </div>
-                                <div class="fecha">
-                                    <input type="date" [(ngModel)]="fechaDevolucion" class="fecha-input"
-                                        (change)="validarFechaDevolucion()">
-                                </div>
-                            </div>
-                        </div>
+                            <ng-container *ngIf="!mostrarDevolucion">
 
 
-                        <!-- Descripcion original (solo lectura) -->
-                        <div class="seleccionado-observaciones" *ngIf="!mostrarDevolucion">
-                            <div class="obser-campo">
-                                <span>
-                                    <mat-icon>description</mat-icon>
-                                    <label>DESCRIPCION</label>
-                                </span>
-                                <textarea [value]="dispositivo.observacionesOriginal  || 'SIN OBSERVACIONES'" rows="2"
-                                    disabled></textarea>
-                            </div>
-                        </div>
+                                <ng-container *ngIf="paso === 1">
 
-                        <!-- Detalle de devolucion (solo visible en modo devolución) -->
-                        <div class="seleccionado-observaciones" *ngIf="mostrarDevolucion">
-                            <div class="obser-campo">
-                                <span>
-                                    <mat-icon>description</mat-icon>
-                                    <label>DETALLE DE DEVOLUCION</label>
-                                </span>
-                                <textarea [(ngModel)]="detalleDevolucion" rows="2"
-                                    placeholder="Ingrese el motivo o detalles de la devolución..."
-                                    (input)="detalleDevolucion = detalleDevolucion.toUpperCase()"></textarea>
-                            </div>
-                        </div>
+                                    <div class="seccion-detalle">
+                                        <div class="seleccion-detalle">
+                                            <div class="detalle-campo">
+                                                <mat-icon>phone_android</mat-icon>
+                                                <label>DETALLE ASIGNACION</label>
+                                                <!-- Icono editar -->
+                                                <a *ngIf="!modoEdicionDetalle" class="btn-editar-titulo"
+                                                    (click)="activarEdicionDetalle()" title="Editar detalle">
+                                                    <mat-icon>edit</mat-icon>
+                                                </a>
 
-                    </div>
-
-
-                    <!-- ================================================ -->
-                    <!-- CASO 2: NUEVA ASIGNACION (NO ESTA ASIGNADA)      -->
-                    <!-- ================================================ -->
-
-
-                    <div *ngIf="!yaAsignada" class="vista-nueva">
-
-                        <!-- Seleccion de empleado -->
-                        <div class="campo-form">
-
-                            <!-- Buscador y lista de empleados (sin selección) -->
-                            <ng-container *ngIf="!empleadoSeleccionado">
-                                <div class="buscador-empleado">
-                                    <mat-icon>search</mat-icon>
-                                    <input type="text" [(ngModel)]="busquedaEmpleado" (input)="filtrarEmpleados()"
-                                        placeholder="Buscar Empleado...">
-                                </div>
-                                <div class="lista-empleados" *ngIf="empleadosFiltrados.length > 0">
-                                    <div *ngFor="let emp of empleadosFiltrados" class="empleado-item"
-                                        (click)="seleccionarEmpleado(emp)">
-                                        <div class="empleado-info">
-                                            <div class="empleado-nombre">{{ emp.nombre }} {{ emp.apellido }}</div>
-                                            <div class="empleado-detalle">
-                                                <span class="empleado-cedula">{{ emp.cedula }}</span>
-                                                <span class="empleado-area">{{ emp.area.descripcion }}</span>
+                                                <!-- (Editando) -->
+                                                <span *ngIf="modoEdicionDetalle" class="badge-edicion clickable"
+                                                    title="Cerrar edicion">
+                                                    (Editando)
+                                                </span>
                                             </div>
                                         </div>
+
+                                        <div class="detalle-grid">
+
+                                            <!-- NUMERO TELEFONICO (solo lectura) -->
+                                            <div class="campo-form">
+                                                <div class="fecha-campo asignado">
+                                                    <label>NUMERO TELEFONICO</label>
+
+                                                </div>
+                                                <div class="selector-numero-container"
+                                                    [class.editable]="modoEdicionDetalle"
+                                                    (click)="modoEdicionDetalle && abrirModalNumero()">
+                                                    <input type="text" class="numero-input"
+                                                        [value]="numeroTelefonicoDisplay" readonly />
+                                                </div>
+                                            </div>
+
+                                            <!-- ACCESORIOS ENTREGADOS (solo lectura) -->
+                                            <div class="accesorios">
+                                                <div class="accesorios-label asignado">
+                                                    <span>ACCESORIOS ENTREGADOS</span>
+                                                </div>
+                                                <div class="accesorios-grid">
+                                                    <label class="accesorio-item" [class.activo]="entregadoConCargador">
+                                                        <input type="checkbox" [checked]="entregadoConCargador"
+                                                            disabled>
+                                                        <div class="icon-container">
+                                                            <mat-icon class="main-icon">power</mat-icon>
+                                                            <mat-icon class="check-icon2">check_circle</mat-icon>
+                                                        </div>
+                                                        <span>Cargador</span>
+                                                    </label>
+
+                                                    <label class="accesorio-item" [class.activo]="entregadoConForro">
+                                                        <input type="checkbox" [(ngModel)]="entregadoConForro"
+                                                            [disabled]="!modoEdicionDetalle">
+                                                        <div class="icon-container">
+                                                            <mat-icon class="main-icon">phone_iphone</mat-icon>
+                                                            <mat-icon class="check-icon2">check_circle</mat-icon>
+                                                        </div>
+                                                        <span>Forro</span>
+                                                    </label>
+
+                                                    <label class="accesorio-item"
+                                                        [class.activo]="entregadoConVidrioTemplado">
+                                                        <input type="checkbox" [(ngModel)]="entregadoConVidrioTemplado"
+                                                            [disabled]="!modoEdicionDetalle">
+                                                        <div class="icon-container">
+                                                            <mat-icon class="main-icon">screen_lock_portrait</mat-icon>
+                                                            <mat-icon class="check-icon2">check_circle</mat-icon>
+                                                        </div>
+                                                        <span>Vidrio Templado</span>
+                                                    </label>
+                                                </div>
+                                            </div>
+
+                                        </div>
+                                    </div>
+
+                                </ng-container>
+
+                                <ng-container *ngIf="paso === 2">
+
+                                    <div class="seccion-detalle">
+
+                                        <!-- APLICACIONES OBLIGATORIAS -->
+                                        <div class="seleccion-detalle">
+                                            <div class="detalle-campo">
+                                                <mat-icon>layers</mat-icon>
+                                                <label>APLICACIONES OBLIGATORIAS</label>
+                                            </div>
+                                        </div>
+
+                                        <div class="software-grid obligatorio">
+
+                                            <div class="software-card" (click)="abrirPanelCorreo()">
+
+                                                <div class="software-icon">
+                                                    <mat-icon>mail_outline</mat-icon>
+                                                </div>
+
+                                                <div class="software-nombre">
+                                                    <ng-container *ngIf="correosFormulario.length > 0; else sinCorreo">
+                                                        {{ correosFormulario.length }}
+                                                        {{ correosFormulario.length === 1 ? 'Correo' : 'Correos' }}
+                                                    </ng-container>
+                                                    <ng-template #sinCorreo>Correo</ng-template>
+                                                </div>
+
+                                            </div>
+
+
+                                            <div class="software-card" *ngFor="let sw of softwareObligatorios">
+                                                <div class="software-icon">
+                                                    <img class="icono-asignado" *ngIf="sw.rutaImagen"
+                                                        [src]="sw.rutaImagen" [alt]="sw.nombre" />
+                                                    <mat-icon *ngIf="!sw.rutaImagen">extension</mat-icon>
+                                                </div>
+                                                <div class="software-nombre">{{ sw.nombre | titlecase }}</div>
+                                            </div>
+                                        </div>
+
+                                        <!-- APLICACIONES OPCIONALES -->
+                                        <div class="seleccion-detalle">
+                                            <div class="detalle-campo">
+                                                <mat-icon>layers</mat-icon>
+                                                <label>APLICACIONES</label>
+
+                                                <div class="agregar-eliminar">
+
+                                                    <!-- Modo normal: + y - -->
+                                                    <ng-container
+                                                        *ngIf="!modoAgregarSoftwareMovil && !modoEliminarSoftwareMovil">
+                                                        <a class="btn-editar-titulo btn-agregar"
+                                                            (click)="toggleModoAgregarSoftwareMovil()"
+                                                            title="Agregar aplicaciones">
+                                                            <mat-icon>add</mat-icon>
+                                                        </a>
+                                                        <a class="btn-editar-titulo"
+                                                            (click)="toggleModoEliminarSoftwareMovil()"
+                                                            title="Eliminar aplicaciones">
+                                                            <mat-icon>remove</mat-icon>
+                                                        </a>
+                                                    </ng-container>
+
+                                                    <!-- Modo activo (agregar o eliminar): guardar y cancelar -->
+                                                    <ng-container
+                                                        *ngIf="modoAgregarSoftwareMovil || modoEliminarSoftwareMovil">
+                                                        <a class="btn-editar-titulo btn-guardar-mini"
+                                                            (click)="guardarCambiosSoftware()" title="Guardar cambios">
+                                                            <mat-icon>save</mat-icon>
+                                                        </a>
+                                                        <a class="btn-editar-titulo btn-cancelar-mini"
+                                                            (click)="cancelarCambiosSoftware()" title="Cancelar">
+                                                            <mat-icon>close</mat-icon>
+                                                        </a>
+                                                    </ng-container>
+
+                                                </div>
+
+
+                                            </div>
+                                        </div>
+
+                                        <!-- ═══════════════════════════════════════════════════════ -->
+                                        <!-- MODO AGREGAR: muestra apps disponibles del catalogo    -->
+                                        <!-- ═══════════════════════════════════════════════════════ -->
+                                        <ng-container *ngIf="modoAgregarSoftwareMovil">
+
+                                            <div class="software-grid opcional"
+                                                *ngIf="softwareCatalogoMovil.length > 0; else sinCatalogo">
+
+                                                <div class="software-card" *ngFor="let sw of softwareCatalogoMovil"
+                                                    [class.seleccionado]="estaSeleccionadoTipo2(sw)"
+                                                    (click)="toggleSoftwareMovil(sw)">
+
+                                                    <div class="software-icon">
+                                                        <img *ngIf="sw.rutaImagen" [src]="sw.rutaImagen"
+                                                            [alt]="sw.nombre" />
+                                                        <mat-icon *ngIf="!sw.rutaImagen">extension</mat-icon>
+                                                    </div>
+
+                                                    <div class="software-info">
+                                                        <div class="software-nombre">{{ sw.nombre | titlecase }}</div>
+                                                        <!-- <div class="software-tipo-opcional">
+                                                            {{ sw.tipo?.descripcion | titlecase }}
+                                                        </div> -->
+                                                    </div>
+
+                                                </div>
+
+                                            </div>
+
+                                            <ng-template #sinCatalogo>
+                                                <div class="sin-datos">
+                                                    <mat-icon>apps</mat-icon>
+                                                    <span>No hay aplicaciones disponibles en el catalogo</span>
+                                                </div>
+                                            </ng-template>
+
+                                        </ng-container>
+
+                                        <!-- ═══════════════════════════════════════════════════════ -->
+                                        <!-- MODO NORMAL / ELIMINAR: muestra apps instaladas        -->
+                                        <!-- ═══════════════════════════════════════════════════════ -->
+                                        <ng-container *ngIf="!modoAgregarSoftwareMovil">
+
+                                            <!-- En modo eliminar: iterar snapshot (cards no desaparecen) -->
+                                            <ng-container *ngIf="modoEliminarSoftwareMovil; else modoNormalGrid">
+
+                                                <div class="software-grid opcional"
+                                                    *ngIf="softwareOpcionales.length > 0; else sinEliminar">
+
+                                                    <div class="software-card" *ngFor="let sw of softwareOpcionales"
+                                                        [class.modo-eliminar]="modoEliminarSoftwareMovil">
+
+                                                        <div class="software-icon">
+                                                            <img *ngIf="sw.rutaImagen" [src]="sw.rutaImagen"
+                                                                [alt]="sw.nombre" />
+                                                            <mat-icon *ngIf="!sw.rutaImagen">extension</mat-icon>
+                                                        </div>
+
+                                                        <div class="software-info">
+                                                            <div class="software-nombre">{{ sw.nombre | titlecase }}
+                                                            </div>
+                                                        </div>
+
+                                                        <!-- Ícono basura: elimina del listado local (persiste al Guardar) -->
+                                                        <a class="btn-eliminar-software-card"
+                                                            (click)="abrirModalEliminarSoftware(sw); $event.stopPropagation()"
+                                                            title="Eliminar Aplicacion">
+                                                            <mat-icon>delete_forever</mat-icon>
+                                                        </a>
+
+                                                    </div>
+                                                </div>
+
+                                                <ng-template #sinEliminar>
+                                                    <div class="sin-datos">
+                                                        <mat-icon>apps</mat-icon>
+                                                        <span>Sin aplicaciones para eliminar</span>
+                                                    </div>
+                                                </ng-template>
+
+                                            </ng-container>
+
+                                            <!-- Modo normal: solo las asignadas (sin icono de basura) -->
+                                            <ng-template #modoNormalGrid>
+                                                <div class="software-grid opcional"
+                                                    *ngIf="softwareOpcionales.length > 0; else sinOpcionales">
+
+                                                    <div class="software-card" *ngFor="let sw of softwareOpcionales">
+                                                        <div class="software-icon">
+                                                            <img *ngIf="sw.rutaImagen" [src]="sw.rutaImagen"
+                                                                [alt]="sw.nombre" />
+                                                            <mat-icon *ngIf="!sw.rutaImagen">extension</mat-icon>
+                                                        </div>
+                                                        <div class="software-info">
+                                                            <div class="software-nombre">{{ sw.nombre | titlecase }}
+                                                            </div>
+                                                            <!-- <div class="software-tipo-opcional">
+                                                                {{ (sw.tipoSoftware || sw.tipo?.descripcion) | titlecase
+                                                                }}
+                                                            </div> -->
+                                                        </div>
+                                                    </div>
+                                                </div>
+
+                                                <ng-template #sinOpcionales>
+                                                    <div class="sin-datos">
+                                                        <mat-icon>apps</mat-icon>
+                                                        <span>Sin aplicaciones asignadas</span>
+                                                    </div>
+                                                </ng-template>
+                                            </ng-template>
+
+                                        </ng-container>
+
+
+                                        <ng-template #sinOpcionales>
+                                            <div class="sin-datos">
+                                                <mat-icon>apps</mat-icon>
+                                                <span>Sin aplicaciones asignadas</span>
+                                            </div>
+                                        </ng-template>
+
+                                    </div>
+
+                                </ng-container>
+
+                                <ng-container *ngIf="paso === 3">
+
+                                    <!-- Fechas y descripcion -->
+                                    <div class="seleccionado-fecha">
+                                        <div class="campo-fecha asignac">
+                                            <div class="fecha-campo fechadevolver">
+                                                <mat-icon>event</mat-icon>
+                                                <label>FECHA DE ASIGNACION</label>
+                                            </div>
+                                            <div class="fecha">
+                                                <input type="date"
+                                                    [value]="yaAsignada ? (dispositivo.fechaAsignacion | date:'yyyy-MM-dd') : fechaAsignacion"
+                                                    class="fecha-input" [disabled]="yaAsignada">
+                                            </div>
+                                        </div>
+
+                                        <div class="campo-fecha devoluc" *ngIf="mostrarDevolucion">
+                                            <div class="fecha-campo">
+                                                <mat-icon>event</mat-icon>
+                                                <label>DEVOLUCION</label>
+                                            </div>
+                                            <div class="fecha">
+                                                <input type="date" [(ngModel)]="fechaDevolucion" class="fecha-input"
+                                                    (change)="validarFechaDevolucion()">
+                                            </div>
+                                        </div>
+                                    </div>
+
+
+                                    <!-- Descripcion original (solo lectura) -->
+                                    <div class="seleccionado-observaciones" *ngIf="!mostrarDevolucion">
+                                        <div class="obser-campo">
+                                            <span>
+                                                <mat-icon>description</mat-icon>
+                                                <label>DESCRIPCION</label>
+                                            </span>
+                                            <textarea
+                                                [value]="dispositivo.observacionesOriginal  || 'SIN OBSERVACIONES'"
+                                                rows="2" disabled></textarea>
+                                        </div>
+                                    </div>
+
+                                    <!-- Detalle de devolucion (solo visible en modo devolucion) -->
+                                    <div class="seleccionado-observaciones" *ngIf="mostrarDevolucion">
+                                        <div class="obser-campo">
+                                            <span>
+                                                <mat-icon>description</mat-icon>
+                                                <label>DETALLE DE DEVOLUCION</label>
+                                            </span>
+                                            <textarea [(ngModel)]="detalleDevolucion" rows="2"
+                                                placeholder="Ingrese el motivo o detalles de la devolucion..."
+                                                (input)="detalleDevolucion = detalleDevolucion.toUpperCase()"></textarea>
+                                        </div>
+                                    </div>
+
+                                </ng-container>
+                            </ng-container>
+
+                            <ng-container *ngIf="mostrarDevolucion">
+
+                                <!-- FECHA DE DEVOLUCION -->
+                                <div class="seleccionado-fecha">
+                                    <div class="campo-fecha devoluc">
+                                        <div class="fecha-campo fechadevolver">
+                                            <mat-icon>event</mat-icon>
+                                            <label>FECHA DE DEVOLUCION</label>
+                                        </div>
+                                        <div class="fecha">
+                                            <input type="date" [(ngModel)]="fechaDevolucion" class="fecha-input"
+                                                (change)="validarFechaDevolucion()">
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <!-- DETALLE DE DEVOLUCION -->
+                                <div class="seleccionado-observaciones">
+                                    <div class="obser-campo">
+                                        <span>
+                                            <mat-icon>description</mat-icon>
+                                            <label>DETALLE DE DEVOLUCION</label>
+                                        </span>
+                                        <textarea [(ngModel)]="detalleDevolucion" rows="3"
+                                            placeholder="Ingrese el motivo o detalles de la devolucion..."
+                                            (input)="detalleDevolucion = detalleDevolucion.toUpperCase()"></textarea>
+                                    </div>
+                                </div>
+
+                            </ng-container>
+
+
+                        </div>
+
+
+                        <!-- ================================================ -->
+                        <!-- CASO 2: NUEVA ASIGNACION (NO ESTA ASIGNADA)      -->
+                        <!-- ================================================ -->
+
+
+                        <div *ngIf="!yaAsignada" class="vista-nueva">
+
+
+
+                            <!-- ================================================ -->
+                            <!-- PASO 1: SELECCION DE EMPLEADO                     -->
+                            <!-- ================================================ -->
+
+                            <div class="campo-form">
+
+                                <!-- Buscador y lista de empleados (sin seleccion) -->
+                                <ng-container *ngIf="!empleadoSeleccionado">
+                                    <div class="buscador-empleado">
+                                        <mat-icon>search</mat-icon>
+                                        <input type="text" [(ngModel)]="busquedaEmpleado" (input)="filtrarEmpleados()"
+                                            placeholder="Buscar Empleado...">
+                                    </div>
+                                    <div class="lista-empleados" *ngIf="empleadosFiltrados.length > 0">
+                                        <div *ngFor="let emp of empleadosFiltrados" class="empleado-item"
+                                            (click)="seleccionarEmpleado(emp)">
+                                            <div class="empleado-info">
+                                                <div class="empleado-nombre">{{ emp.nombre }} {{ emp.apellido }}</div>
+                                                <div class="empleado-detalle">
+                                                    <span class="empleado-cedula">{{ emp.cedula }}</span>
+                                                    <span class="empleado-area">{{ emp.area.descripcion }}</span>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </ng-container>
+
+
+                                <!-- Empleado seleccionado -->
+                                <ng-container *ngIf="empleadoSeleccionado">
+                                    <div class="empleado-seleccionado">
+                                        <div class="seleccionado-contenido">
+                                            <div class="seleccionado-info">
+                                                <div class="seleccionado-nombre">
+                                                    {{ empleadoSeleccionado.nombre }} {{ empleadoSeleccionado.apellido
+                                                    }}
+                                                </div>
+                                                <div class="seleccionado-detalle">
+                                                    <span class="seleccionado-cedula">{{ empleadoSeleccionado.cedula
+                                                        }}</span>
+                                                    <span class="seleccionado-area">{{
+                                                        empleadoSeleccionado.area.descripcion
+                                                        }}</span>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+
+                                </ng-container>
+                            </div>
+
+
+                            <!-- ================================================ -->
+                            <!-- PASO 2: DETALLE DEL MOVIL                        -->
+                            <!-- ================================================ -->
+                            <ng-container *ngIf="pasoActual === 2 && empleadoSeleccionado">
+                                <div class="seleccion-detalle">
+                                    <div class="detalle-campo">
+                                        <mat-icon>mobile_friendly</mat-icon>
+                                        <label>DETALLE ASIGNACION</label>
+                                    </div>
+
+                                    <div class="detalle-grid">
+
+
+                                        <!-- NUMERO TELEFONICO -->
+                                        <div class="campo-form">
+                                            <div class="fecha-campo sin-asignacion">
+                                                <label [class.label-obligatorio]="errorNumeroTelefonico">
+                                                    NUMERO TELEFONICO
+                                                    <span *ngIf="errorNumeroTelefonico" class="asterisco">*</span>
+                                                </label>
+                                            </div>
+
+                                            <div class="selector-numero-container" (click)="abrirModalNumero()">
+                                                <input type="text" class="numero-input"
+                                                    [value]="getNumeroSeleccionadoDisplay()" readonly
+                                                    (click)="abrirModalNumero()" />
+                                            </div>
+                                        </div>
+
+
+                                        <!-- Accesorios entregados -->
+                                        <div class="accesorios">
+                                            <div class="accesorios-label">
+                                                <span [class.label-obligatorio]="errorAccesorios">
+                                                    ACCESORIOS ENTREGADOS
+                                                    <span *ngIf="errorAccesorios" class="asterisco">*</span>
+                                                </span>
+                                            </div>
+                                            <div class="accesorios-grid">
+                                                <label class="accesorio-item" [class.activo]="entregadoConCargador">
+                                                    <input type="checkbox" [(ngModel)]="entregadoConCargador"
+                                                        (change)="onToggleCargador()">
+                                                    <div class="icon-container">
+                                                        <mat-icon class="main-icon">power</mat-icon>
+                                                        <mat-icon class="check-icon">check_circle</mat-icon>
+                                                    </div>
+                                                    <span>Cargador</span>
+                                                </label>
+
+                                                <label class="accesorio-item" [class.activo]="entregadoConForro">
+                                                    <input type="checkbox" [(ngModel)]="entregadoConForro">
+                                                    <div class="icon-container">
+                                                        <mat-icon class="main-icon">phone_iphone</mat-icon>
+                                                        <mat-icon class="check-icon">check_circle</mat-icon>
+                                                    </div>
+                                                    <span>Forro</span>
+                                                </label>
+
+                                                <label class="accesorio-item"
+                                                    [class.activo]="entregadoConVidrioTemplado">
+                                                    <input type="checkbox" [(ngModel)]="entregadoConVidrioTemplado">
+                                                    <div class="icon-container">
+                                                        <mat-icon class="main-icon">screen_lock_portrait</mat-icon>
+                                                        <mat-icon class="check-icon">check_circle</mat-icon>
+                                                    </div>
+                                                    <span>Vidrio Templado</span>
+                                                </label>
+                                            </div>
+                                        </div>
+
                                     </div>
                                 </div>
                             </ng-container>
 
 
-                            <!-- Empleado seleccionado -->
-                            <ng-container *ngIf="empleadoSeleccionado">
-                                <div class="empleado-seleccionado">
-                                    <div class="seleccionado-contenido">
-                                        <div class="seleccionado-info">
-                                            <div class="seleccionado-nombre">
-                                                {{ empleadoSeleccionado.nombre }} {{ empleadoSeleccionado.apellido }}
-                                            </div>
-                                            <div class="seleccionado-detalle">
-                                                <span class="seleccionado-cedula">{{ empleadoSeleccionado.cedula
-                                                    }}</span>
-                                                <span class="seleccionado-area">{{ empleadoSeleccionado.area.descripcion
-                                                    }}</span>
-                                            </div>
+
+                            <!-- ================================================ -->
+                            <!-- PASO 3: FECHA Y DESCRIPCION                      -->
+                            <!-- ================================================ -->
+
+                            <ng-container *ngIf=" pasoActual === 3 && empleadoSeleccionado">
+                                <div class="seleccion-detalle">
+                                    <div class="detalle-campo">
+                                        <mat-icon>layers</mat-icon>
+                                        <label>APLICACIONES OBLIGATORIAS</label>
+                                    </div>
+                                </div>
+
+
+                                <div class="software-grid obligatorio" *ngIf="!cargandoCorreo">
+
+                                    <!-- Tarjeta CORREO -->
+                                    <div class="software-card" [class.seleccionado]="tieneCorreoSeleccionado"
+                                        [class.error-correo]="errorCorreos && !noAplicaSeleccionado"
+                                        (click)="abrirPanelCorreo()">
+
+                                        <div class="software-icon">
+                                            <mat-icon>mail_outline</mat-icon>
                                         </div>
+
+                                        <div class="software-nombre">
+                                            <ng-container *ngIf="correosFormulario.length > 0; else sinCorreo">
+                                                {{ correosFormulario.length }}
+                                                {{ correosFormulario.length === 1 ? 'Correo' : 'Correos' }}
+                                            </ng-container>
+                                            <ng-template #sinCorreo>Correo</ng-template>
+                                            <span *ngIf="errorCorreos && !noAplicaSeleccionado"
+                                                class="asterisco">*</span>
+                                        </div>
+
+                                    </div>
+
+                                    <!-- Tarjetas de aplicaciones OBLIGATORIAS (WhatsApp) -->
+                                    <div class="software-card" *ngFor="let sw of softwareObligatorios"
+                                        [class.seleccionado]="estaSeleccionadoTipo2(sw)"
+                                        [class.error-correo]="errorSoftwareObligatorio && !estaSeleccionadoTipo2(sw)"
+                                        (click)="seleccionarSoftwareTipo2(sw)">
+
+                                        <div class="software-icon">
+                                            <!-- <img *ngIf="sw.rutaImagen" [src]="sw.rutaImagen" [alt]="sw.nombre" /> -->
+                                            <mat-icon *ngIf="sw.rutaImagen">extension</mat-icon>
+                                        </div>
+
+                                        <div class="software-nombre">
+                                            {{ sw.nombre | titlecase }}
+                                            <span *ngIf="errorSoftwareObligatorio && !estaSeleccionadoTipo2(sw)"
+                                                class="asterisco">*</span>
+                                        </div>
+
+                                    </div>
+
+
+                                </div>
+
+
+                                <div class="seleccion-detalle">
+                                    <div class="detalle-campo">
+                                        <mat-icon>layers</mat-icon>
+                                        <label>APLICACIONES</label>
+                                    </div>
+                                </div>
+
+                                <!-- Lista de software tipo 2 (Dispositivo Movil) -->
+                                <div class="software-grid opcional" *ngIf="softwareOpcionales.length > 0;">
+                                    <div class="software-card" *ngFor="let sw of softwareOpcionales"
+                                        [class.seleccionado]="estaSeleccionadoTipo2(sw)"
+                                        (click)="seleccionarSoftwareTipo2(sw)">
+
+                                        <div class="software-icon">
+                                            <!-- <img *ngIf="sw.rutaImagen" [src]="sw.rutaImagen" [alt]="sw.nombre" /> -->
+                                            <mat-icon *ngIf="sw.rutaImagen">extension</mat-icon>
+                                        </div>
+
+                                        <div class="software-info">
+                                            <div class="software-nombre">{{ sw.nombre | titlecase }}</div>
+                                        </div>
+
+                                    </div>
+                                </div>
+
+                            </ng-container>
+
+                            <!-- ================================================ -->
+                            <!-- PASO 4: FECHA Y DESCRIPCION                      -->
+                            <!-- ================================================ -->
+
+                            <ng-container *ngIf=" pasoActual === 4 && empleadoSeleccionado">
+
+                                <!-- Fechas -->
+                                <div class="seleccionado-fecha">
+                                    <div class="campo-fecha asignac">
+                                        <div class="fecha-campo sin-asignacion">
+                                            <mat-icon>event</mat-icon>
+                                            <label>FECHA DE ASIGNACION</label>
+                                        </div>
+                                        <div class="fecha">
+                                            <input type="date" [(ngModel)]="fechaAsignacion" class="fecha-input">
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <!-- DescripciOn -->
+                                <div class="seleccionado-observaciones">
+                                    <div class="obser-campo">
+                                        <span>
+                                            <mat-icon>description</mat-icon>
+                                            <label>DESCRIPCION</label>
+                                        </span>
+                                        <textarea [(ngModel)]="observaciones" rows="2"
+                                            placeholder="Ingrese detalles de la asignacion..."
+                                            (input)="observaciones = observaciones.toUpperCase()"></textarea>
                                     </div>
                                 </div>
                             </ng-container>
                         </div>
-
-
-                        <!-- Fechas y descripcion (solo cuando hay selección) -->
-                        <ng-container *ngIf="empleadoSeleccionado">
-
-                            <!-- Fechas -->
-                            <div class="seleccionado-fecha">
-                                <div class="campo-fecha asignac">
-                                    <div class="fecha-campo sin-asignacion">
-                                        <mat-icon>event</mat-icon>
-                                        <label>FECHA DE ASIGNACION</label>
-                                    </div>
-                                    <div class="fecha">
-                                        <input type="date" [(ngModel)]="fechaAsignacion" class="fecha-input">
-                                    </div>
-                                </div>
-                            </div>
-
-                            <!-- DescripciOn -->
-                            <div class="seleccionado-observaciones">
-                                <div class="obser-campo">
-                                    <span>
-                                        <mat-icon>description</mat-icon>
-                                        <label>DESCRIPCION</label>
-                                    </span>
-                                    <textarea [(ngModel)]="observaciones" rows="2"
-                                        placeholder="Ingrese detalles de la asignacion..."
-                                        (input)="observaciones = observaciones.toUpperCase()"></textarea>
-                                </div>
-                            </div>
-                        </ng-container>
                     </div>
                 </div>
             </div>
+
+
+            <!-- BOTONES  -->
+            <div class="modal-footer">
+
+
+                <!-- ══════════════════════════════════════════════════ -->
+                <!-- MODO EDICION (paso 1)                             -->
+                <!-- ══════════════════════════════════════════════════ -->
+                <ng-container *ngIf="modoEdicionDetalle">
+
+                    <button class="btn-cancelar" (click)="cancelarEdicionDetalle()">
+                        <mat-icon>close</mat-icon> Cancelar Cambios
+                    </button>
+
+                    <button class="btn-guardar" (click)="guardarEdicionDetalle()">
+                        <mat-icon>save</mat-icon> Guardar Cambios
+                    </button>
+
+                </ng-container>
+
+                <!-- ══════════════════════════════════════════════════ -->
+                <!-- MODO NORMAL / DEVOLUCION / REASIGNACION           -->
+                <!-- ══════════════════════════════════════════════════ -->
+                <ng-container *ngIf="yaAsignada && !modoEdicionDetalle">
+
+                    <!-- Cancelar: solo en el paso normal -->
+                    <button *ngIf="!mostrarDevolucion" class="btn-cancelar-asignado" (click)="cerrar()">
+                        <mat-icon>close</mat-icon> Cancelar
+                    </button>
+
+                    <!-- Cerrar: modo devolucion/reasignacion -->
+                    <button *ngIf="mostrarDevolucion" class="btn-cancelar-asignado" (click)="cancelarDevolucion()">
+                        <mat-icon>close</mat-icon> Cerrar
+                    </button>
+
+                    <!-- Reasignar -->
+                    <button *ngIf="!mostrarDevolucion" class="btn-reasignar" (click)="activarReasignacion()">
+                        <mat-icon>refresh</mat-icon> Reasignar
+                    </button>
+
+                    <!-- Devolver -->
+                    <button *ngIf="!mostrarDevolucion" class="btn-devolver" (click)="activarDevolucion()">
+                        <mat-icon>assignment_return</mat-icon> Devolver
+                    </button>
+
+                    <!-- Confirmar Devolucion -->
+                    <button *ngIf="mostrarDevolucion && !esReasignacion" class="btn-confirmar-devolver"
+                        (click)="confirmarDevolver()" [disabled]="!fechaDevolucion || !isFechaDevolucionValida()">
+                        <mat-icon>done_all</mat-icon> Confirmar Devolucion
+                    </button>
+
+                    <!-- Confirmar Reasignacion -->
+                    <button *ngIf="mostrarDevolucion && esReasignacion" class="btn-confirmar-reasignar"
+                        (click)="confirmarReasignar()" [disabled]="!fechaDevolucion || !isFechaDevolucionValida()">
+                        <mat-icon>refresh</mat-icon> Confirmar Reasignacion
+                    </button>
+
+                </ng-container>
+
+                <!-- CASO 2: NO ESTA ASIGNADA (NUEVA ASIGNACION) -->
+                <ng-container *ngIf="!yaAsignada">
+
+                    <!-- PASO 1: sin seleccion -->
+                    <button *ngIf="pasoActual === 1 && !empleadoSeleccionado" class="btn-cancelar" (click)="cerrar()">
+                        <mat-icon>close</mat-icon> Cancelar
+                    </button>
+
+                    <!-- PASO 1: con seleccion -->
+                    <ng-container *ngIf="pasoActual === 1 && empleadoSeleccionado">
+                        <button class="btn-cancelar" (click)="cerrar()">
+                            <mat-icon>close</mat-icon> Cancelar
+                        </button>
+                        <button class="btn-asignar" (click)="siguientePaso()">
+                            Siguiente <mat-icon>keyboard_arrow_right</mat-icon>
+                        </button>
+                    </ng-container>
+
+                    <!-- PASO 2 -->
+                    <ng-container *ngIf="pasoActual === 2">
+                        <button class="btn-devolver" (click)="anteriorPaso()">
+                            <mat-icon>keyboard_arrow_left</mat-icon> Atras
+                        </button>
+                        <button class="btn-asignar" (click)="siguientePaso()">
+                            Siguiente <mat-icon>keyboard_arrow_right</mat-icon>
+                        </button>
+                    </ng-container>
+
+                    <!-- PASO 3 -->
+                    <ng-container *ngIf="pasoActual === 3">
+                        <button class="btn-devolver" (click)="anteriorPaso()">
+                            <mat-icon>keyboard_arrow_left</mat-icon> Atras
+                        </button>
+                        <button class="btn-asignar" (click)="siguientePaso()">
+                            Siguiente <mat-icon>keyboard_arrow_right</mat-icon>
+                        </button>
+                    </ng-container>
+
+                    <!-- PASO 4 -->
+                    <ng-container *ngIf="pasoActual === 4">
+                        <button class="btn-devolver" (click)="anteriorPaso()">
+                            <mat-icon>keyboard_arrow_left</mat-icon> Atras
+                        </button>
+                        <button class="btn-asignar" [disabled]="!puedeAsignar()" (click)="asignar()">
+                            <mat-icon>done_all</mat-icon> Asignar
+                        </button>
+
+                    </ng-container>
+
+                </ng-container>
+
+            </div>
+            <!-- Mensaje de error -->
+            <div *ngIf="fechaDevolucion && !isFechaDevolucionValida()" class="error-mensaje">
+                <mat-icon>warning</mat-icon>
+                La fecha de devolucion no puede ser anterior a {{ dispositivo.fechaAsignacion | date:'dd/MM/yyyy' }}
+            </div>
         </div>
 
-
-        <!-- BOTONES  -->
-        <div class="modal-footer">
-
-            <!-- CASO 1: YA ESTA ASIGNADA -->
-            <ng-container *ngIf="yaAsignada">
-
-                <!-- Boton Cancelar (siempre visible) -->
-                <button class="btn-cancelar" (click)="cerrar()">
-                    <mat-icon>close</mat-icon> Cancelar
-                </button>
-
-                <!-- Boton Reasignar (solo visible cuando NO está en modo devolución) -->
-                <button *ngIf="!mostrarDevolucion" class="btn-reasignar" (click)="activarReasignacion()">
-                    <mat-icon>refresh</mat-icon> Reasignar
-                </button>
-
-                <!-- Boton Devolver (solo visible cuando NO esta en modo devolución) -->
-                <button *ngIf="!mostrarDevolucion" class="btn-devolver" (click)="activarDevolucion()">
-                    <mat-icon>assignment_return</mat-icon> Devolver
-                </button>
-
-                <!-- Boton Confirmar Devolución (visible cuando está en modo devolución y viene de Devolver) -->
-                <button *ngIf="mostrarDevolucion && !esReasignacion" class="btn-confirmar-devolver"
-                    (click)="confirmarDevolver()" [disabled]="!fechaDevolucion || !isFechaDevolucionValida()">
-                    <mat-icon>done_all</mat-icon> Confirmar Devolucion
-                </button>
-
-                <!-- Boton Confirmar Reasignación (visible cuando está en modo devolución y viene de Reasignar) -->
-                <button *ngIf="mostrarDevolucion && esReasignacion" class="btn-confirmar-reasignar"
-                    (click)="confirmarReasignar()" [disabled]="!fechaDevolucion || !isFechaDevolucionValida()">
-                    <mat-icon>refresh</mat-icon> Confirmar Reasignacion
-                </button>
-
-            </ng-container>
-
-            <!-- CASO 2: NO ESTA ASIGNADA (NUEVA ASIGNACION) -->
-            <ng-container *ngIf="!yaAsignada">
-
-                <!-- Boton Cancelar (solo visible cuando NO hay seleccion) -->
-                <button *ngIf="!tieneSeleccion()" class="btn-cancelar" (click)="cerrar()">
-                    <mat-icon>close</mat-icon> Cancelar
-                </button>
-
-                <!-- Boton Volver Atras (solo visible cuando HAY seleccion) -->
-                <button *ngIf="tieneSeleccion()" class="btn-devolver" (click)="limpiarSeleccionTotal()">
-                    <mat-icon>keyboard_arrow_left</mat-icon> Volver
-                </button>
-
-                <!-- Boton Asignar (solo visible cuando HAY seleccion) -->
-                <button *ngIf="tieneSeleccion()" class="btn-asignar" [disabled]="!puedeAsignar()" (click)="asignar()">
-                    <mat-icon>done_all</mat-icon> Asignar
-                </button>
-
-            </ng-container>
-
-        </div>
-        <!-- Mensaje de error -->
-        <div *ngIf="fechaDevolucion && !isFechaDevolucionValida()" class="error-mensaje">
-            <mat-icon>warning</mat-icon>
-            La fecha de devolución no puede ser anterior a {{ dispositivo.fechaAsignacion | date:'dd/MM/yyyy' }}
-        </div>
     </div>
 
+
+
+    <!-- ================================================ -->
+    <!-- MODAL SELECCIONAR NUMERO TELEFONICO              -->
+    <!-- ================================================ -->
+    <div class="modal-numero" *ngIf="mostrarModalNumero">
+        <div class="modal-contenido">
+
+            <div class="modal-cabezera">
+                <div class="titulo">
+                    <mat-icon>phone_android</mat-icon>
+                    <h2>Seleccionar Numero Telefonico</h2>
+                </div>
+            </div>
+
+            <div class="numero-body">
+
+                <div class="barra-superior">
+                    <!-- Leyenda -->
+                    <div class="leyenda-linea">
+                        <span class="leyenda-item">
+                            <span class="color-disponible"></span> Disponible
+                        </span>
+                        <span class="leyenda-item">
+                            <span class="color-ocupada"></span> Ocupada
+                        </span>
+                        <span class="leyenda-item">
+                            <span class="color-seleccionada"></span> Seleccionada
+                        </span>
+                    </div>
+
+                    <!-- Buscador -->
+                    <div class="buscador-numero">
+                        <mat-icon>search</mat-icon>
+                        <input type="text" [(ngModel)]="busquedaNumeroModal" (input)="filtrarNumerosModal()"
+                            placeholder="Buscar numero u operador" autocomplete="off" />
+                    </div>
+                </div>
+
+                <!-- Lista de numeros -->
+                <div class="numero-lista" *ngIf="lineasFiltradasModal.length > 0; else sinNumeros">
+                    <div *ngFor="let linea of lineasFiltradasModal" class="numero-item"
+                        [class.disponible]="!linea.ocupada" [class.ocupado]="linea.ocupada"
+                        [class.seleccionado]="!linea.ocupada && linea.numero === numeroSeleccionadoTemporal"
+                        (click)="seleccionarNumeroTemporal(linea)">
+
+                        <div class="numero-item-icon">
+                            <mat-icon>{{ linea.ocupada ? 'lock' : 'phone' }}</mat-icon>
+                        </div>
+                        <div class="numero-item-info">
+                            <span class="numero-item-numero">{{ linea.numero }}</span>
+                            <span class="numero-item-operador">{{ linea.operador }}</span>
+                        </div>
+                    </div>
+                </div>
+
+                <ng-template #sinNumeros>
+                    <div class="sin-numeros">
+                        <div class="empty-state">
+                            <div class="empty-icon">
+                                <mat-icon>search_off</mat-icon>
+                            </div>
+                            <h3>No se encontraron resultados</h3>
+                            <p>No hay lineas que coincidan con los filtros aplicados.</p>
+                        </div>
+                    </div>
+                </ng-template>
+            </div>
+
+            <div class="modal-footer-modal">
+                <div class="modal-footer">
+                    <button mat-raised-button type="button" class="btn-cancelar-modal" (click)="cerrarModalNumero()">
+                        <mat-icon>cancel</mat-icon> Cancelar
+                    </button>
+                    <button mat-raised-button type="button" class="btn-guardar-modal"
+                        (click)="confirmarSeleccionNumero()" [disabled]="numeroSeleccionadoTemporal === null">
+                        <mat-icon>done_all</mat-icon> Seleccionar
+                    </button>
+                </div>
+            </div>
+
+        </div>
+    </div>
 </div>
+
+<div class="modal-correo" *ngIf="panelActivo && panelTipo === 'correo'">
+    <div class="panel-contenido">
+
+        <div class="panel-header">
+            <mat-icon>mail_outline</mat-icon>
+            <h3>Administrar Correos</h3>
+        </div>
+
+        <div class="panel-body">
+            <div class="contenido-panel">
+
+                <!-- ══════════════════════════════════════════════════ -->
+                <!-- SELECT DE CORREO (solo en nueva asignacion)       -->
+                <!-- ══════════════════════════════════════════════════ -->
+                <ng-container *ngIf="!yaAsignada || modoEditarCorreoYaAsignada">
+                    <ng-container *ngIf="mostrarFormularioCorreo || correosFormulario.length === 0">
+
+                        <div class="campo-panel campo-panel-correo" *ngIf="correosDisponiblesParaSelect.length > 0">
+                            <div class="fila-doble-correo">
+                                <div><label>CORREO CORPORATIVO</label></div>
+                            </div>
+                            <select [(ngModel)]="panelCorreo.correoCodigo">
+                                <option [ngValue]="null" disabled selected></option>
+                                <option *ngFor="let c of correosDisponiblesParaSelect" [ngValue]="c.codigo">
+                                    {{ c.direccion }}
+                                </option>
+                            </select>
+                        </div>
+
+                        <div class="agregar-otro-correo" *ngIf="correosDisponiblesParaSelect.length > 0">
+                            <a class="btn-agregar-correo-texto" [class.disabled]="!correoSeleccionadoValido"
+                                (click)="correoSeleccionadoValido && agregarCorreoAlFormulario()">
+                                <mat-icon>add</mat-icon> Agregar Correo
+                            </a>
+                        </div>
+
+                        <p *ngIf="correosDisponiblesParaSelect.length === 0 && correosList.length > 0"
+                            class="sin-datos">
+                            <mat-icon>info</mat-icon>
+                            Todos los correos disponibles ya estan asignados
+                        </p>
+
+                        <hr *ngIf="correosFormulario.length > 0">
+                    </ng-container>
+                </ng-container>
+
+                <!-- ══════════════════════════════════════════════════ -->
+                <!-- LISTA DE CORREOS (siempre visible)                -->
+                <!-- ══════════════════════════════════════════════════ -->
+                <div *ngIf="correosFormulario.length > 0">
+
+                    <div class="header-correos">
+                        <h4>Correos configurados ({{ correosFormulario.length }})</h4>
+
+                        <!-- Boton "Agregar otro correo": solo en nueva asignacion -->
+                        <a class="btn-agregar-otro" *ngIf="!yaAsignada" (click)="toggleFormularioCorreo()">
+                            <mat-icon>{{ mostrarFormularioCorreo ? 'close' : 'add' }}</mat-icon>
+                            {{ mostrarFormularioCorreo ? 'Cancelar' : 'Agregar otro correo' }}
+                        </a>
+                    </div>
+
+                    <div class="contenedor-correos">
+                        <div class="backup-agregado-card" *ngFor="let item of correosFormulario; let i = index"
+                            [class.configurado]="item.configurado"
+                            [class.pendiente-nuevo]="!item.configurado && !item.esNoAplica && !esCorreoExistente(item)"
+                            [class.pendiente-existente]="!item.configurado && !item.esNoAplica && esCorreoExistente(item)">
+
+                            <div class="backup-agregado-header">
+                                <mat-icon>mail_outline</mat-icon>
+
+                                <div class="backup-agregado-info">
+                                    <strong>{{ item.direccion }}</strong>
+                                    <span *ngIf="esCorreoExistente(item)" class="sin-backup">Ya asignado</span>
+                                    <span *ngIf="!esCorreoExistente(item)" class="sin-backup">Nueva configuracion</span>
+                                </div>
+
+                                <!-- Toggle configurado: deshabilitado en vista -->
+                                <a class="mat-icon-configurado" *ngIf="!item.esNoAplica"
+                                    [class.activo]="item.configurado" [class.solo-lectura]="yaAsignada"
+                                    (click)="toggleConfiguradoCorreo(item)" [title]="item.configurado
+                                        ? 'Correo ya configurado en el celular'
+                                        : 'Pendiente: configurar el correo en el celular'">
+                                    <mat-icon>
+                                        {{ item.configurado ? 'check_circle' : 'phonelink_setup' }}
+                                    </mat-icon>
+                                </a>
+
+                                <!-- Badge "NO APLICA" -->
+                                <span *ngIf="item.esNoAplica" class="badge-no-aplica">
+                                    <mat-icon>check_circle</mat-icon>
+                                </span>
+
+                                <!-- Eliminar (solo si es nuevo) -->
+                                <a class="mat-icon-eliminar"
+                                    *ngIf="!esCorreoExistente(item) && (!yaAsignada || modoEditarCorreoYaAsignada)"
+                                    (click)="eliminarCorreoDelFormulario(i)">
+                                    <mat-icon>delete</mat-icon>
+                                </a>
+                            </div>
+
+                        </div>
+                    </div>
+                </div>
+
+
+            </div>
+        </div>
+
+        <div *ngIf="yaAsignada && correosFormulario.length === 0" class="backup-agregado-card">
+            <div class="backup-agregado-header">
+                <mat-icon>mail_outline</mat-icon>
+                <div class="backup-agregado-info">
+                    <strong>SIN CORREO</strong>
+                    <span>Sin correo</span>
+                </div>
+            </div>
+        </div>
+
+        <div class="panel-footer">
+            <button class="btn-panel-cancelar" (click)="yaAsignada && modoEditarCorreoYaAsignada 
+                 ? cancelarEdicionCorreoYaAsignada() 
+                 : cerrarPanel()">
+                {{ yaAsignada && modoEditarCorreoYaAsignada ? 'Cancelar' : 'Cerrar' }}
+            </button>
+
+            <button class="btn-panel-editar" *ngIf="yaAsignada && !modoEditarCorreoYaAsignada"
+                (click)="activarEdicionCorreoYaAsignada()">
+                <mat-icon>edit</mat-icon> Editar
+            </button>
+
+            <button class="btn-panel-guardar" *ngIf="!yaAsignada || modoEditarCorreoYaAsignada"
+                (click)="guardarPanelCorreo()">
+                <mat-icon>save</mat-icon> Guardar
+            </button>
+        </div>
+
+    </div>
+</div>
+
+<!-- ═══════════════════════════════════════════════════════ -->
+<!-- MODAL CONFIRMACION ELIMINACION DE APLICACION            -->
+<!-- ═══════════════════════════════════════════════════════ -->
+<div class="mostrar-modal" *ngIf="mostrarModalEliminarSoftware">
+    <div class="modal-eliminacion">
+        <h2>
+            ¿Ya desinstalaste la aplicacion
+            <strong>{{ softwareAEliminar?.nombre | titlecase }}</strong>?
+        </h2>
+        <hr>
+        <div class="modal-botones">
+            <button class="cancel-button" (click)="cancelarEliminacionSoftware()">
+                Cancelar
+            </button>
+            <button class="confirm-button" (click)="confirmarEliminacionSoftware()">
+                Eliminar
+            </button>
+        </div>
+    </div>
+</div>
+

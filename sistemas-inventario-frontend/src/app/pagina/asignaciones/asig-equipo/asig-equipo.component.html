@@ -403,15 +403,37 @@
                                     <div class="detalle-campo">
                                         <mat-icon>layers</mat-icon>
                                         <label>SOFTWARE INSTALADO</label>
-                                        <a class="btn-editar-titulo btn-agregar" (click)="toggleModoAgregarSoftware()"
-                                            [class.active]="modoAgregarSoftware">
-                                            <mat-icon>{{ modoAgregarSoftware ? 'close' : 'add' }}</mat-icon>
-                                        </a>
-                                        <a class="btn-editar-titulo" (click)="toggleModoEliminarSoftware()"
-                                            [class.active]="modoEliminarSoftware">
-                                            <mat-icon>{{ modoEliminarSoftware ? 'close' : 'remove' }}</mat-icon>
-                                        </a>
+
+                                        <!-- Modo normal: + y - -->
+                                        <ng-container *ngIf="!modoAgregarSoftware && !modoEliminarSoftware">
+                                            <a class="btn-editar-titulo btn-agregar"
+                                                (click)="toggleModoAgregarSoftware()" title="Agregar software">
+                                                <mat-icon>add</mat-icon>
+                                            </a>
+                                            <a class="btn-editar-titulo" (click)="toggleModoEliminarSoftware()"
+                                                title="Eliminar software">
+                                                <mat-icon>remove</mat-icon>
+                                            </a>
+                                        </ng-container>
+
+                                        <!-- Modo edición: guardar y cancelar -->
+                                        <ng-container *ngIf="modoAgregarSoftware || modoEliminarSoftware">
+                                            <a class="btn-editar-titulo btn-guardar-mini"
+                                                (click)="guardarCambiosSoftwarePC()" title="Guardar cambios">
+                                                <mat-icon>save</mat-icon>
+                                            </a>
+                                            <a class="btn-editar-titulo btn-cancelar-mini"
+                                                (click)="cancelarCambiosSoftwarePC()" title="Cancelar">
+                                                <mat-icon>close</mat-icon>
+                                            </a>
+                                        </ng-container>
                                     </div>
+                                </div>
+
+                                <div *ngIf="softwareOpcionalAsignado.length === 0 && !modoAgregarSoftware
+                                        && !modoEliminarSoftware" class="sin-datos">
+                                    <mat-icon>apps</mat-icon>
+                                    <span>Sin software instalado</span>
                                 </div>
 
                                 <div *ngIf="softwareOpcionalAsignado.length > 0 && !modoAgregarSoftware"
@@ -423,8 +445,13 @@
                                                 class="software-icono-opcional" />
                                             <mat-icon *ngIf="!sw.rutaImagen" class="icono-default">extension</mat-icon>
                                         </div>
-                                        <div class="software-nombre-opcional">{{ sw.nombreSoftware | titlecase }}</div>
-                                        <div class="software-tipo-opcional">{{ sw.tipoSoftware | titlecase }}</div>
+
+                                        <div class="software-nombre-opcional">
+                                            {{ (sw.nombreSoftware || sw.nombre) | titlecase }}
+                                        </div>
+                                        <div class="software-tipo-opcional">
+                                            {{ (sw.tipoSoftware || sw.tipo?.descripcion) | titlecase }}
+                                        </div>
 
                                         <!-- Boton Eliminar (solo en modo eliminar) -->
                                         <a *ngIf="modoEliminarSoftware" class="btn-eliminar-software-card"
@@ -1007,8 +1034,8 @@
                                                     class="ubicacion-item">
                                                     <div class="ubicacion-input-group">
                                                         <input [(ngModel)]="backupFormData.ubicaciones[i]"
-                                                            [disabled]="programaSeleccionadoEsNoAplica"
-                                                            class="agregar" placeholder="C:\Backups" />
+                                                            [disabled]="programaSeleccionadoEsNoAplica" class="agregar"
+                                                            placeholder="C:\Backups" />
                                                         <button type="button" class="btn-eliminar-ubicacion"
                                                             (click)="eliminarUbicacion(i)"
                                                             [disabled]="backupFormData.ubicaciones.length === 1">

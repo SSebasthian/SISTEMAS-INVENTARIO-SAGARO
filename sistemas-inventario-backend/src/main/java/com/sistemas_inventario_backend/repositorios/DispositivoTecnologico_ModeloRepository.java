@@ -8,7 +8,7 @@ import java.util.List;
 
 public interface DispositivoTecnologico_ModeloRepository extends JpaRepository<DispositivoTecnologico_Modelo, Long> {
 
-    // Modelos por marca (sin tipo) - si aún lo necesitas
+    // Modelos por marca (sin tipo) - si aun lo necesitas
     List<DispositivoTecnologico_Modelo> findByMarcaCodigoAndActivoTrue(Long marcaCodigo);
 
     // Modelos por marca Y tipo

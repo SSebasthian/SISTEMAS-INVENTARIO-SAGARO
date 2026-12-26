@@ -15,7 +15,18 @@ public class AsignacionesSolicitud {
     private String serialActivo;
     private LocalDate fechaAsignacion;  // si es null se asigna now()
     private String observaciones;
-    private EquipoDeComputo_Detalle detalle;
+
+
+    private EquipoDeComputo_Detalle detalle;        // detalle de PC
+    private DispositivoMovilDetalle detalleMovil;   // detalle de Movil
+
+
+
+    ///////////////////////
+    /// REGISTRO EQUIPO ///
+    ///////////////////////
+
+
     private Integer ip;
     private List<BackupAsignacion> backups;
     private List<CorreoConBackup> correosConBackup;
@@ -52,4 +63,18 @@ public class AsignacionesSolicitud {
     }
 
 
+
+    ///////////////////////
+    /// REGISTRO MOVIL ////
+    ///////////////////////
+
+
+
+    @Data
+    public static class DispositivoMovilDetalle {
+        private String numeroTelefonico;              // opcional
+        private Boolean entregadoConCargador;
+        private Boolean entregadoConForro;
+        private Boolean entregadoConVidrioTemplado;
+    }
 }

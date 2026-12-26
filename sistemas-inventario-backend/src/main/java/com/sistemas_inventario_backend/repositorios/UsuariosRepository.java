@@ -10,7 +10,7 @@ import java.util.List;
 // "usuarios" en la base de datos mediante Spring Data JPA.
 // JpaRepository proporciona automaticamente:
 //  - CRUD completo (guardar, buscar, eliminar).
-//  - Paginación y ordenamiento.
+//  - Paginacion y ordenamiento.
 //  - Consultas personalizadas por nombre del metodo.
 // --------------------------------------------------------
 

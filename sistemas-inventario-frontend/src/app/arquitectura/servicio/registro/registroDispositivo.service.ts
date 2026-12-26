@@ -13,12 +13,12 @@ export class RegistroDispositivoService {
 
   constructor(private http: HttpClient) { }
 
-  /** REGISTRAR NUEVO DISPOSITIVO MÓVIL */
+  /** REGISTRAR NUEVO DISPOSITIVO MOVIL */
   registrarDispositivo(telefono: DispositivoMovilRegistro): Observable<DispositivoMovilLlamarDatos> {
     return this.http.post<DispositivoMovilLlamarDatos>(`${this.apiUrlTelefono}/registrar`, telefono);
   }
 
-  /** EDITAR DISPOSITIVO MÓVIL */
+  /** EDITAR DISPOSITIVO MOVIL */
   editarDispositivo(serial: string, dispositivo: DispositivoMovilRegistro): Observable<DispositivoMovilLlamarDatos> {
     return this.http.put<DispositivoMovilLlamarDatos>(`${this.apiUrlTelefono}/editar/${serial}`, dispositivo);
   }

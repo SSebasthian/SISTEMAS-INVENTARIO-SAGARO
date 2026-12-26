@@ -7,7 +7,7 @@ import lombok.Data;
 // ==================================================
 // CLASE RegistroRespuesta
 // DTO (Data Transfer Object) que representa la respuesta
-// que se devuelve al cliente después de intentar Registrarse.
+// que se devuelve al cliente despues de intentar Registrarse.
 // ==================================================
 @Data
 public class RegistroRespuesta {

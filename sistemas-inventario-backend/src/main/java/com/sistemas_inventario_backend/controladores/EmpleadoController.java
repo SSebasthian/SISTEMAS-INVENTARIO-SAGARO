@@ -167,7 +167,7 @@ public class EmpleadoController {
             // 3. Asociar el cargo al area
             area.getCargos().add(cargo);
             areaRepository.save(area);
-            System.out.println("🔗 Cargo asociado al area: " + area.getDescripcion());
+            System.out.println("Cargo asociado al area: " + area.getDescripcion());
 
             return ResponseEntity.ok(Map.of(
                     "codigo", cargo.getCodigo(),

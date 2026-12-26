@@ -153,6 +153,8 @@ export class AsigEquipoComponent {
   panelSeleccionesTemporales: any[] = [];
   officeList: any[] = [];
   softwareSeleccionadoOffice: any = null;
+  private snapshotSoftwareInstalado: any = null;
+
 
   mostrarModalIP: boolean = false;
   ipsDisponibles: any[] = [];
@@ -247,7 +249,7 @@ export class AsigEquipoComponent {
   }
 
   cargarAntivirus(): void {
-    this.consultarSoftwareService.listarPorTipo(1).subscribe({
+    this.consultarSoftwareService.listarPorCatalogoYTipo(1, 1).subscribe({
       next: (data) => (this.antivirusList = data),
       error: (err) => {
         console.error('Error al cargar antivirus:', err);
@@ -285,8 +287,7 @@ export class AsigEquipoComponent {
 
 
   cargarBackups(): void {
-    // Obtiene los programas de backup desde la tabla software (tipo 2)
-    this.consultarSoftwareService.listarPorTipo(2).subscribe({
+    this.consultarSoftwareService.listarPorCatalogoYTipo(1, 2).subscribe({
       next: (data) => {
         this.backupList = data;
       },
@@ -396,7 +397,7 @@ export class AsigEquipoComponent {
             if (instalados.length > 0) {
               // Cargar los software disponibles de este tipo
               if (!this.softwarePorTipo[tipo.codigo]) {
-                this.consultarSoftwareService.listarPorTipo(tipo.codigo).subscribe({
+                this.consultarSoftwareService.listarPorCatalogoYTipo(1, tipo.codigo).subscribe({
                   next: (data) => {
                     const disponibles = data.filter(s => s.codigo !== 0);
                     this.softwarePorTipo[tipo.codigo] = disponibles;
@@ -592,10 +593,12 @@ export class AsigEquipoComponent {
   // ================ NAVEGACIoN POR PASOS ====================
 
   irAlPaso1(): void {
+    this.cancelarCambiosSoftwarePC();
     this.paso = 1;
   }
 
   irAlPaso2(): void {
+    this.cancelarCambiosSoftwarePC();
     this.intentadoAvanzarPaso2 = true;
     if (!this.esPaso1Valido) {
       this.notificacionSnackbarService.warning('Advertencia', 'Complete todos los campos obligatorios');
@@ -605,10 +608,12 @@ export class AsigEquipoComponent {
   }
 
   irAlPaso2Asignado(): void {
+    this.cancelarCambiosSoftwarePC();
     this.paso = 2;
   }
 
   irAlPaso3(): void {
+    this.cancelarCambiosSoftwarePC();
     this.intentadoAsignar = true;
     if (!this.esPaso3Valido) {
       this.notificacionSnackbarService.warning('Advertencia', 'Seleccione un antivirus');
@@ -622,7 +627,14 @@ export class AsigEquipoComponent {
 
 
   irAlPaso2DesdePaso3(): void {
+    this.cancelarCambiosSoftwarePC();
     this.paso = 2;
+  }
+
+  private cancelarPendientesSoftware(): void {
+    if (this.modoAgregarSoftware || this.modoEliminarSoftware) {
+      this.cancelarCambiosSoftwarePC();
+    }
   }
 
   get esPaso1Valido(): boolean {
@@ -1882,13 +1894,21 @@ export class AsigEquipoComponent {
 
         if (item.realizarBackup && item.backup) {
           if (item.backup.backupInformacionCodigo) {
-            // Si ya tiene ID de backup, lo agregamos a la lista de backups
+            // Backup YA existe en BD → va solo a backups[]
             backups.push({
               backupInformacionCodigo: item.backup.backupInformacionCodigo,
               correoCodigo: Number(item.correoCodigo),
             });
+            // También va a correosConBackup con backupData: null
+            // para que el backend registre en recurso_asignado con configuradoEquipo=true
+            correosConBackup.push({
+              correoCodigo: Number(item.correoCodigo),
+              backupData: null,
+              configuradoMovil: false,
+              configuradoEquipo: true
+            });
           } else {
-            // Si no tiene ID, lo guardamos en correosConBackup para crearlo despues
+            // Backup nuevo → backend lo crea Y registra en recurso_asignado
             correosConBackup.push({
               correoCodigo: Number(item.correoCodigo),
               backupData: {
@@ -1901,8 +1921,18 @@ export class AsigEquipoComponent {
                 hora: item.backup.hora || null,
                 tipo: 'CORREO',
               },
+              configuradoMovil: false,
+              configuradoEquipo: true
             });
           }
+        } else {
+          // Correo SIN backup → igual debe quedar en recurso_asignado
+          correosConBackup.push({
+            correoCodigo: Number(item.correoCodigo),
+            backupData: null,
+            configuradoMovil: false,
+            configuradoEquipo: true
+          });
         }
       }
     }
@@ -1969,32 +1999,6 @@ export class AsigEquipoComponent {
     this.registrarAsignacionesService.asignar(asignacionPayload).subscribe({
       next: (resp) => {
         this.notificacionSnackbarService.success('Exito', 'Equipo asignado con detalle');
-        if (this.correosFormulario && this.correosFormulario.length > 0) {
-          const recursoTipoIdCorreo = 1;
-          const asignacionesRecursos: Observable<any>[] = [];
-          for (const item of this.correosFormulario) {
-            // Excluir "NO APLICA"
-            if (Number(item.correoCodigo) === 0) continue;
-            const payload = {
-              empleadoCedula: this.empleadoSeleccionado?.cedula,
-              tipo: 'CORREO',
-              recursoTipoId: recursoTipoIdCorreo,
-              recursoId: Number(item.correoCodigo),
-              fechaAsignacion: this.fechaAsignacion,
-              observaciones: 'ASIGNACION DE CORREO',
-            };
-            asignacionesRecursos.push(
-              this.registrarAsignacionesService.asignarRecurso(payload)
-            );
-          }
-          if (asignacionesRecursos.length > 0) {
-            forkJoin(asignacionesRecursos).subscribe({
-              next: () =>
-                this.notificacionSnackbarService.success('Exito', 'Correos asignados como recursos'),
-              error: (err) => console.error('Error al asignar recursos:', err),
-            });
-          }
-        }
         this.dialogRef.close({ success: true, data: resp });
       },
       error: (err) => {
@@ -2750,7 +2754,7 @@ export class AsigEquipoComponent {
 
     if (tipo === 'antivirus') {
       if (this.antivirusList.length === 0) {
-        this.consultarSoftwareService.listarPorTipo(1).subscribe({
+        this.consultarSoftwareService.listarPorCatalogoYTipo(1, 1).subscribe({
           next: (data) => {
             this.antivirusList = data;
             this.inicializarPanelAntivirus();
@@ -2844,7 +2848,7 @@ export class AsigEquipoComponent {
 
     } else if (tipo === 'office') {
       if (this.officeList.length === 0) {
-        this.consultarSoftwareService.listarPorTipo(3).subscribe({
+        this.consultarSoftwareService.listarPorCatalogoYTipo(1, 3).subscribe({
           next: (data) => {
             this.officeList = data;
             this.panelData.softwareCodigo =
@@ -3414,7 +3418,7 @@ export class AsigEquipoComponent {
 
     // Cargar la lista de software disponible
     if (!this.softwarePorTipo[tipoCodigo]) {
-      this.consultarSoftwareService.listarPorTipo(tipoCodigo).subscribe({
+      this.consultarSoftwareService.listarPorCatalogoYTipo(1, tipoCodigo).subscribe({
         next: (data) => {
           const disponibles = data.filter(s => s.codigo !== 0);
           this.softwarePorTipo[tipoCodigo] = disponibles;
@@ -3588,7 +3592,16 @@ export class AsigEquipoComponent {
   }
 
   get softwareOpcionalAsignado(): any[] {
-    return this.softwareAsignadoList.filter((sw) => sw.tipoCodigo >= 3);
+    const resultado: any[] = [];
+    for (const tipoCodigo in this.softwareSeleccionadoOpcional) {
+      const lista = this.softwareSeleccionadoOpcional[tipoCodigo];
+      if (Array.isArray(lista)) {
+        resultado.push(...lista);
+      } else if (lista) {
+        resultado.push(lista);
+      }
+    }
+    return resultado;
   }
 
 
@@ -3680,6 +3693,8 @@ export class AsigEquipoComponent {
       this.cancelarAgregarSoftware();
     }
     // Tambien si hay modo eliminar? No tiene cambios pendientes, asi que no es necesario.
+
+    this.cancelarCambiosSoftwarePC();
 
     const nuevoPaso = this.paso + direccion;
     if (nuevoPaso >= 1 && nuevoPaso <= this.totalPasos) {
@@ -3813,24 +3828,20 @@ export class AsigEquipoComponent {
 
   /* Elimina un software instalado (desactivarlo) */
   toggleModoEliminarSoftware(): void {
-    if (this.softwareOpcionalAsignado.length === 0) {
-      this.notificacionSnackbarService.warning('Sin software', 'No hay software instalado para eliminar');
-      return;
+    if (!this.modoEliminarSoftware) {
+      // Entrando → snapshot
+      this.snapshotSoftwareInstalado = JSON.parse(
+        JSON.stringify(this.softwareSeleccionadoOpcional)
+      );
     }
-    // Si el modo agregar esta activo, lo desactivo y limpio
-    if (this.modoAgregarSoftware) {
-      this.modoAgregarSoftware = false;
-      this.limpiarSeleccionAgregar();
-    }
-    // Alterno el modo eliminar
+    this.modoAgregarSoftware = false;
     this.modoEliminarSoftware = !this.modoEliminarSoftware;
-    this.cdr.detectChanges();
   }
 
 
   // Modal Elimnar programa
-  abrirModalEliminar(software: any, index: number): void {
-    this.softwareAEliminar = software;
+  abrirModalEliminar(sw: any, index: number): void {
+    this.softwareAEliminar = sw;
     this.indiceAEliminar = index;
     this.mostrarModalEliminar = true;
   }
@@ -3842,46 +3853,50 @@ export class AsigEquipoComponent {
   }
 
 
-  async eliminarPrograma(): Promise<void> {
-    if (!this.softwareAEliminar) {
-      this.cancelarEliminacion();
-      return;
+  eliminarPrograma(): void {
+    if (!this.softwareAEliminar) return;
+
+    const sw = this.softwareAEliminar;
+
+    // Buscar el tipoCodigo en el que está
+    // (probamos varios nombres de campo por si viene del DTO o del entity)
+    const tipoCodigo = sw.tipoCodigo;
+    const codigo = Number(sw.codigo ?? sw.softwareCodigo);
+
+    if (tipoCodigo != null && this.softwareSeleccionadoOpcional[tipoCodigo]) {
+      const listaActual = this.softwareSeleccionadoOpcional[tipoCodigo];
+
+      if (Array.isArray(listaActual)) {
+        this.softwareSeleccionadoOpcional[tipoCodigo] = listaActual.filter(
+          (s: any) => Number(s.codigo ?? s.softwareCodigo) !== codigo
+        );
+      } else if (listaActual && Number(listaActual.codigo ?? listaActual.softwareCodigo) === codigo) {
+        // Si era un solo objeto (no array), lo quitamos
+        delete this.softwareSeleccionadoOpcional[tipoCodigo];
+      }
+    } else {
+      // Fallback: recorrer todos los tipos y quitarlo donde coincida
+      for (const tipo in this.softwareSeleccionadoOpcional) {
+        const lista = this.softwareSeleccionadoOpcional[tipo];
+        if (Array.isArray(lista)) {
+          this.softwareSeleccionadoOpcional[tipo] = lista.filter(
+            (s: any) => Number(s.codigo ?? s.softwareCodigo) !== codigo
+          );
+        }
+      }
     }
 
-    try {
-      // Llamar al endpoint para desactivar el software
-      await firstValueFrom(
-        this.consultarAsignacionesService.desactivarSoftwareEquipo(this.softwareAEliminar.numero)
-      );
+    // Cerrar modal
+    this.softwareAEliminar = null;
+    this.indiceAEliminar = -1;
+    this.mostrarModalEliminar = false;
 
-      this.notificacionSnackbarService.success(
-        'Exito', `Software "${this.softwareAEliminar.nombreSoftware}" eliminado`
-      );
+    this.notificacionSnackbarService.info(
+      'Marcado para eliminar',
+      `${sw.nombreSoftware || sw.nombre} se quitará al guardar`
+    );
 
-      // Eliminar de la lista local (software opcional)
-      this.softwareOpcionalAsignado.splice(this.indiceAEliminar, 1);
-
-      // Tambien eliminar de la lista global (software asignado)
-      const idxGlobal = this.softwareAsignadoList.findIndex(
-        s => s.numero === this.softwareAEliminar.numero
-      );
-      if (idxGlobal !== -1) {
-        this.softwareAsignadoList.splice(idxGlobal, 1);
-      }
-
-      // Si ya no hay software, desactivar el modo eliminar
-      if (this.softwareOpcionalAsignado.length === 0) {
-        this.modoEliminarSoftware = false;
-      }
-
-      // Cerrar modal y limpiar
-      this.cancelarEliminacion();
-      this.cdr.detectChanges();
-    } catch (error) {
-      console.error('Error al eliminar software:', error);
-      this.notificacionSnackbarService.error('Error', 'No se pudo eliminar el software');
-      this.cancelarEliminacion();
-    }
+    this.cdr.detectChanges();
   }
 
 
@@ -3896,24 +3911,15 @@ export class AsigEquipoComponent {
 
 
   toggleModoAgregarSoftware(): void {
-    if (this.softwareTiposActivos.length === 0) {
-      this.notificacionSnackbarService.warning('Sin categorias', 'No hay categorias de software disponibles');
-      return;
+    if (!this.modoAgregarSoftware) {
+      // Entrando → snapshot del estado actual
+      this.snapshotSoftwareInstalado = JSON.parse(
+        JSON.stringify(this.softwareSeleccionadoOpcional)
+      );
     }
-    // Si el modo eliminar esta activo, lo desactivo
-    if (this.modoEliminarSoftware) {
-      this.modoEliminarSoftware = false;
-    }
-    // Alterno el modo agregar
+    this.modoEliminarSoftware = false;
     this.modoAgregarSoftware = !this.modoAgregarSoftware;
-    if (this.modoAgregarSoftware) {
-      this.inicializarSeleccionesInstaladas();
-    } else {
-      this.limpiarSeleccionAgregar();
-    }
-    this.cdr.detectChanges();
   }
-
 
 
   seleccionarCategoria(codigo: number): void {
@@ -3947,89 +3953,25 @@ export class AsigEquipoComponent {
     }
   }
 
+
   limpiarSeleccionAgregar(): void {
     this.categoriaSeleccionada = null;
     this.softwareSeleccionadosParaAgregar = [];
   }
 
 
-  async agregarSoftwareSeleccionado(): Promise<void> {
+  agregarSoftwareSeleccionado(): void {
+    const tipoCodigo = this.panelTipoOpcionalCodigo;
+    if (!tipoCodigo) return;
 
-    if (this.panelSeleccionesTemporales.length === 0) {
-      this.notificacionSnackbarService.warning('Seleccion vacia', 'Seleccione al menos un software');
-      return;
-    }
+    this.softwareSeleccionadoOpcional[tipoCodigo] = [...this.panelSeleccionesTemporales];
 
-    if (!this.equipo.asignacionId) {
-      this.notificacionSnackbarService.error('Error', 'No se encontro la asignacion del equipo');
-      return;
-    }
-
-    // Filtrar los que YA estan instalados para no duplicar
-    const softwareParaAgregar = this.panelSeleccionesTemporales.filter(sw => {
-      const yaInstalado = this.softwareAsignadoList.some(
-        s => Number(s.softwareCodigo) === Number(sw.codigo)
-      );
-      return !yaInstalado;
-    });
-
-    if (softwareParaAgregar.length === 0) {
-      this.notificacionSnackbarService.info('Sin cambios', 'El software seleccionado ya esta instalado');
-      return;
-    }
-
-    try {
-      const promesas = softwareParaAgregar.map(async (sw) => {
-        return firstValueFrom(
-          this.registrarAsignacionesService.asignarSoftwareAEquipo(
-            this.equipo.serial,
-            sw.codigo,
-            this.equipo.asignacionId,
-            null // politica (solo para antivirus)
-          )
-        );
-      });
-
-      await Promise.all(promesas);
-
-
-      // ============================================================
-      // ACTUALIZAR softwareSeleccionadoOpcional PARA REFLEJAR EN VERDE
-      // ============================================================
-      const tipoCodigo = this.panelTipoOpcionalCodigo;
-      if (tipoCodigo !== null) {
-        // Obtener TODOS los software instalados de este tipo
-        const instaladosDeEsteTipo = this.softwareAsignadoList
-          .filter(sw => sw.tipoCodigo === tipoCodigo)
-          .map(sw => sw.softwareCodigo);
-
-        // Obtener la lista completa de software disponible de este tipo
-        const disponibles = this.softwarePorTipo[tipoCodigo] || [];
-
-        // Actualizar softwareSeleccionadoOpcional con TODOS los instalados
-        this.softwareSeleccionadoOpcional[tipoCodigo] = disponibles.filter(
-          sw => instaladosDeEsteTipo.includes(sw.codigo)
-        );
-      }
-
-      // Recargar la lista actualizada desde el backend
-      await this.cargarSoftwareAsignado(this.equipo.serial);
-
-      this.notificacionSnackbarService.success(
-        'Exito',
-        `${softwareParaAgregar.length} software(s) agregado(s) correctamente`
-      );
-
-      // Limpiar y cerrar
-      this.panelSeleccionesTemporales = [];
-      this.cerrarPanel();
-
-      this.cdr.detectChanges();
-    } catch (error) {
-      console.error('Error al agregar software:', error);
-      this.notificacionSnackbarService.error('Error', 'No se pudo agregar el software');
-    }
+    this.panelSeleccionesTemporales = [];
+    this.panelTipoOpcionalCodigo = null;
+    this.panelActivo = false;
+    this.cdr.detectChanges();
   }
+
 
 
 
@@ -4041,6 +3983,121 @@ export class AsigEquipoComponent {
 
   guardarAgregarSoftware(): void {
     this.agregarSoftwareSeleccionado();
+  }
+
+
+  async guardarCambiosSoftwarePC(): Promise<void> {
+    if (!this.snapshotSoftwareInstalado || !this.equipo.asignacionId) {
+      this.modoAgregarSoftware = false;
+      this.modoEliminarSoftware = false;
+      return;
+    }
+
+    const snap = this.snapshotSoftwareInstalado;
+    const curr = this.softwareSeleccionadoOpcional;
+
+    // Unión de todos los tipoCodigos
+    const allTipos = new Set<string>([
+      ...Object.keys(snap || {}),
+      ...Object.keys(curr || {})
+    ]);
+
+    let cambiosAplicados = 0;
+
+    try {
+      for (const tipo of allTipos) {
+        const tipoNum = Number(tipo);
+
+        const snapList = this.normalizeToList(snap?.[tipoNum] ?? snap?.[tipo]);
+        const currList = this.normalizeToList(curr?.[tipoNum]);
+        //                                          ^^^^^^^ índice number ✅
+
+        const snapCodes = snapList.map((s: any) => Number(s.codigo));
+        const currCodes = currList.map((s: any) => Number(s.codigo));
+
+        // AGREGADOS
+        const agregados = currList.filter(
+          (s: any) => !snapCodes.includes(Number(s.codigo))
+        );
+        for (const sw of agregados) {
+          await firstValueFrom(
+            this.registrarAsignacionesService.asignarSoftwareAEquipo(
+              this.equipo.serial,
+              Number(sw.codigo),
+              Number(this.equipo.asignacionId),
+              null
+            )
+          );
+          cambiosAplicados++;
+        }
+
+        // ELIMINADOS
+        const eliminados = snapList.filter(
+          (s: any) => !currCodes.includes(Number(s.codigo))
+        );
+        for (const sw of eliminados) {
+          const reg = this.softwareAsignadoList.find(
+            (r: any) => Number(r.softwareCodigo) === Number(sw.codigo)
+          );
+          if (reg && reg.numero) {
+            await firstValueFrom(
+              this.consultarAsignacionesService.desactivarSoftwareEquipo(reg.numero)
+            );
+            cambiosAplicados++;
+          }
+        }
+      }
+
+      if (cambiosAplicados > 0) {
+        this.notificacionSnackbarService.success(
+          'Guardado',
+          `${cambiosAplicados} cambio(s) guardado(s)`
+        );
+      } else {
+        this.notificacionSnackbarService.info('Sin cambios', 'No hubo cambios que guardar');
+      }
+    } catch (err: any) {
+      console.error('Error guardando cambios software:', err);
+      this.notificacionSnackbarService.error(
+        'Error',
+        err.error?.error || 'No se pudieron guardar los cambios'
+      );
+      return;
+    }
+
+    // Salir de modo
+    this.modoAgregarSoftware = false;
+    this.modoEliminarSoftware = false;
+    this.panelActivo = false;
+    this.snapshotSoftwareInstalado = null;
+
+    // Sincronizar con BD
+    await this.cargarSoftwareAsignado(this.equipo.serial);
+    this.cdr.detectChanges();
+  }
+
+  cancelarCambiosSoftwarePC(): void {
+    if (this.snapshotSoftwareInstalado) {
+      this.softwareSeleccionadoOpcional = JSON.parse(
+        JSON.stringify(this.snapshotSoftwareInstalado)
+      );
+    }
+
+    this.modoAgregarSoftware = false;
+    this.modoEliminarSoftware = false;
+    this.panelActivo = false;
+    this.panelSeleccionesTemporales = [];
+    this.panelTipoOpcionalCodigo = null;
+    this.snapshotSoftwareInstalado = null;
+
+    this.notificacionSnackbarService.info('Cancelado', 'Cambios descartados');
+    this.cdr.detectChanges();
+  }
+
+  private normalizeToList(value: any): any[] {
+    if (!value) return [];
+    if (Array.isArray(value)) return value;
+    return [value];
   }
 
 
@@ -4145,8 +4202,8 @@ export class AsigEquipoComponent {
 
 
   /**
- * Cancela la edicion dentro del panel: vuelve a solo lectura y recarga datos desde BD.
- */
+  * Cancela la edicion dentro del panel: vuelve a solo lectura y recarga datos desde BD.
+  */
   cancelarEdicionPanel(): void {
     this.modoEditarObligatorio = false;
 

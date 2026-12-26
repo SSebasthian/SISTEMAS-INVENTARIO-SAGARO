@@ -17,7 +17,7 @@ import java.util.Set;
 public class Cargo {
     @Id                                                             // Llave primaria de la tabla
     @GeneratedValue(strategy = GenerationType.IDENTITY)
-    // MySQL generará el ID automáticamente (auto-increment)
+    // MySQL generara el ID automaticamente (auto-increment)
     private Long codigo;
 
     @Column(unique = true, nullable = false)

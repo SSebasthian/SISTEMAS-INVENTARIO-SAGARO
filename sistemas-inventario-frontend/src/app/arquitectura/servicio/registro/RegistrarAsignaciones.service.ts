@@ -43,6 +43,14 @@ export class RegistrarAsignacionesService {
   }
 
 
+  actualizarConfiguradoRecurso(
+    numero: number,
+    payload: { configuradoMovil?: boolean; configuradoEquipo?: boolean }
+  ): Observable<any> {
+    const url = `${this.apiUrlConsultarAsignaciones}/asignaciones/recursos/${numero}/configurado`;
+    return this.http.patch<any>(url, payload);
+  }
+
 
 
   // ========== IPS ==========
@@ -139,6 +147,44 @@ export class RegistrarAsignacionesService {
   listarBackupsActivosEquipo(serial: string): Observable<any[]> {
     return this.http.get<any[]>(
       `${this.apiUrlConsultarAsignaciones}/equipos-backup-informacion/serial/${serial}`
+    );
+  }
+
+  asignarCorreo(
+  cedula: string,
+  correoCodigo: number,      // PK del correo (recursoId)
+  recursoTipoId: number,     // subtipo (recursoTipo.codigo)
+  configuradoMovil: boolean = true,
+  observaciones: string = ''
+): Observable<any> {
+  return this.asignarRecurso({
+    empleadoCedula: cedula,
+    tipo: 'CORREO',
+    recursoTipoId: Number(recursoTipoId),
+    recursoId: Number(correoCodigo),
+    fechaAsignacion: new Date().toISOString().split('T')[0],
+    observaciones,
+    configuradoMovil,
+    configuradoEquipo: false
+  });
+}
+
+  asignarSoftwareMovil(
+    serial: string,
+    softwareCodigo: number,
+    asignacionConsecutivo: number
+  ): Observable<any> {
+    return this.http.post(
+      `${this.apiUrlConsultarAsignaciones}/dispositivos-moviles-software/asignar`,
+      { serial, softwareCodigo, asignacionConsecutivo }
+    );
+  }
+
+  desasignarSoftwareMovil(serial: string, softwareCodigo: number): Observable<any> {
+    return this.http.request(
+      'DELETE',
+      `${this.apiUrlConsultarAsignaciones}/dispositivos-moviles-software/desasignar`,
+      { body: { serial, softwareCodigo } }
     );
   }
 

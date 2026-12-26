@@ -54,4 +54,10 @@ public class LineaTelefonicaController {
             return ResponseEntity.badRequest().body(Map.of("error", e.getMessage()));
         }
     }
+
+
+    @GetMapping("/disponibles")
+    public ResponseEntity<?> listarDisponibles() {
+        return ResponseEntity.ok(service.listarDisponibles());
+    }
 }

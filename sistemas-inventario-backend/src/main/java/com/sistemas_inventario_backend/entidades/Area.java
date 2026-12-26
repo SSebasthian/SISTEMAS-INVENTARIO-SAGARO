@@ -16,7 +16,7 @@ import java.util.Set;
 public class Area {
 
     @Id                                                             // Llave primaria de la tabla
-    @GeneratedValue(strategy = GenerationType.IDENTITY)             // MySQL generará el ID automáticamente (auto-increment)
+    @GeneratedValue(strategy = GenerationType.IDENTITY)             // MySQL generara el ID automaticamente (auto-increment)
     private Long codigo;
 
     @Column(unique = true, nullable = false)

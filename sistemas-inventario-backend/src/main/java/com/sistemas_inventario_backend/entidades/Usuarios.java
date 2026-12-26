@@ -8,7 +8,7 @@ import lombok.Data;
 @Data                           // Genera Automaticamente getters, setters, toString, equals y hashCode
 public class Usuarios {
     @Id                                                     // Llave primaria de la tabla
-    @GeneratedValue(strategy = GenerationType.IDENTITY)     // MySQL generará el ID automáticamente (auto-increment)
+    @GeneratedValue(strategy = GenerationType.IDENTITY)     // MySQL generara el ID automaticamente (auto-increment)
     private Long id;
 
     @Column(unique = true, nullable = false)              // Usuario Unico

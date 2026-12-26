@@ -135,7 +135,7 @@ public class EquipoDeComputo_SoftwareService {
         return lista.stream()
                 .map(es -> {
                     EquipoDeComputo_SoftwareRespuesta dto = new EquipoDeComputo_SoftwareRespuesta();
-                    dto.setNumero(es.getNumero());  // <-- AGREGAR ESTA LÍNEA
+                    dto.setNumero(es.getNumero());  // <-- AGREGAR ESTA LINEA
                     dto.setSoftwareCodigo(es.getSoftware().getCodigo());
                     dto.setNombreSoftware(es.getSoftware().getNombre());
                     dto.setRutaImagen(es.getSoftware().getRutaImagen());

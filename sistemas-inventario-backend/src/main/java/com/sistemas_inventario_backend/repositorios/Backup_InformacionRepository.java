@@ -33,7 +33,7 @@ public interface Backup_InformacionRepository extends JpaRepository<Backup_Infor
             "(:ubicacionExcluida IS NULL OR b.ubicacionExcluida = :ubicacionExcluida) AND " +
             "(:dia IS NULL OR b.dia = :dia) AND " +
             "(:hora IS NULL OR b.hora = :hora) AND " +
-            "b.software.codigo = :softwareCodigo AND " +   // ← cambio
+            "b.software.codigo = :softwareCodigo AND " +  
             "b.tipo = :tipo")
     Optional<Backup_Informacion> buscarPorCriterios(
             @Param("nombre") String nombre,
@@ -42,7 +42,7 @@ public interface Backup_InformacionRepository extends JpaRepository<Backup_Infor
             @Param("ubicacionExcluida") String ubicacionExcluida,
             @Param("dia") Integer dia,
             @Param("hora") LocalTime hora,
-            @Param("softwareCodigo") Long softwareCodigo,  // ← cambio
+            @Param("softwareCodigo") Long softwareCodigo,  
             @Param("tipo") String tipo
     );
 }

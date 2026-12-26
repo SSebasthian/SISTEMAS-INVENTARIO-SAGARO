@@ -13,7 +13,7 @@ import java.util.Optional;
 // "permisos" en la base de datos mediante Spring Data JPA.
 // JpaRepository proporciona automaticamente:
 //  - CRUD completo (guardar, buscar, eliminar).
-//  - Paginación y ordenamiento.
+//  - Paginacion y ordenamiento.
 //  - Consultas personalizadas por nombre del metodo.
 // --------------------------------------------------------
 
@@ -35,18 +35,18 @@ public interface PermisosRepository extends JpaRepository<Permisos,Long> {
     List<String> findRolesNombresByPermisoId(@Param("permisoId") Long permisoId);
 
 
-    // Obtener módulos únicos
+    // Obtener modulos unicos
     @Query("SELECT DISTINCT p.modulo FROM Permisos p ORDER BY p.modulo")
     List<String> findModulosUnicos();
 
-    // Obtener acciones por módulo
+    // Obtener acciones por modulo
     @Query("SELECT DISTINCT p.accion FROM Permisos p WHERE p.modulo = :modulo ORDER BY p.accion")
     List<String> findAccionesByModulo(@Param("modulo") String modulo);
 
     // Verificar si existe un permiso
     boolean existsByModuloAndAccion(String modulo, String accion);
 
-    // Verificar si un permiso está asociado a algún rol
+    // Verificar si un permiso esta asociado a algun rol
     @Query("SELECT CASE WHEN COUNT(r) > 0 THEN true ELSE false END FROM Rol r JOIN r.permisos p WHERE p.id = :permisoId")
     boolean existsPermisoEnRol(@Param("permisoId") Long permisoId);
 

@@ -15,7 +15,7 @@ public interface ImpresoraRepository extends JpaRepository<Impresora, String> {
     // Buscar por serial (busqueda parcial)
     List<Impresora> findBySerialContainingIgnoreCase(String serial);
 
-    // Buscar por factura (búsqueda parcial)
+    // Buscar por factura (busqueda parcial)
     List<Impresora> findByFacturaCompraContainingIgnoreCase(String facturaCompra);
 
 
@@ -30,7 +30,7 @@ public interface ImpresoraRepository extends JpaRepository<Impresora, String> {
     // Buscar por propiedad
     List<Impresora> findByPropiedadContainingIgnoreCase(String propiedad);
 
-    // Búsqueda combinada en serial, marca, modelo, factura, tipo o propiedad
+    // Busqueda combinada en serial, marca, modelo, factura, tipo o propiedad
     @Query("SELECT i FROM Impresora i WHERE " +
             "LOWER(i.serial) LIKE LOWER(CONCAT('%', :termino, '%')) OR " +
             "LOWER(i.marca.descripcion) LIKE LOWER(CONCAT('%', :termino, '%')) OR " +
