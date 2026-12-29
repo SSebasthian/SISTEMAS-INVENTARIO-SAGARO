@@ -4,7 +4,8 @@
     left: 0;
     width: 100%;
     height: 100%;
-    background-color: rgba(0, 0, 0, 0.315);
+    background: rgba(70, 81, 107, 0.78);
+    backdrop-filter: blur(3px);
     display: flex;
     justify-content: center;
     align-items: center;
@@ -606,7 +607,7 @@
 
 /* Boton Devolver */
 .btn-devolver,
-.btn-confirmar-devolver  {
+.btn-confirmar-devolver {
     background: #3399FF;
     border: none;
     color: white;

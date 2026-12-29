@@ -613,6 +613,7 @@ export class ImpresorasComponent implements OnInit {
       maxWidth: '550px',
       maxHeight: '490px',
       panelClass: 'modal-editar-equipo',   
+      backdropClass: 'modal-backdrop-blur',
       autoFocus: false,
       data: {
         impresora: impresora,

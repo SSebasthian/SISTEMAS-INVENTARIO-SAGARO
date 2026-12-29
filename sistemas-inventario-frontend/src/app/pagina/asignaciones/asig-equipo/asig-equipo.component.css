@@ -4,7 +4,8 @@
     left: 0;
     width: 100%;
     height: 100%;
-    background-color: rgba(0, 0, 0, 0.315);
+    background: rgba(70, 81, 107, 0.78);
+    backdrop-filter: blur(3px);
     display: flex;
     justify-content: center;
     align-items: center;
@@ -1278,7 +1279,7 @@
     align-items: center;
     justify-content: center;
     gap: 6px;
-    padding: 8px 10px 6px;
+    padding: 5px 8px 5px;
     border: 1px solid #e2e8f0;
     border-radius: 12px;
     background: #f8fafc;
@@ -1802,11 +1803,18 @@
 /* Leyenda */
 .leyenda-ip {
     display: flex;
-    gap: 16px;
+    justify-content: space-between;
+    align-items: center;
     margin-bottom: 12px;
     padding-bottom: 8px;
     border-bottom: 1px solid #f1f5f9;
-    flex-wrap: wrap;
+    width: 100%;
+}
+
+.leyenda-izquierda {
+    display: flex;
+    align-items: center;
+    gap: 16px;
 }
 
 .leyenda-item {
@@ -1816,6 +1824,34 @@
     font-size: 12px;
     color: #475569;
 }
+
+.leyenda-sin-ip {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    padding: 3px 10px;
+    border: 1px solid #e2e8f0;
+    border-radius: 6px;
+    background: #f8fafc;
+    color: #64748b;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    margin-top: -9px;
+}
+
+.leyenda-sin-ip:hover {
+    background: #f1f5f9;
+    border-color: #94a3b8;
+}
+
+.leyenda-sin-ip.activo {
+    background: #eaf2ff;
+    border-color: #3b82f6;
+    color: #3b82f6;
+}
+
+
 
 .color-disponible {
     display: inline-block;

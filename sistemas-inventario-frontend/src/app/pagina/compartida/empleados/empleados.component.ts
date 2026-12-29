@@ -665,6 +665,7 @@ export class EmpleadosComponent implements OnInit {
           maxWidth: '550px',
           maxHeight: '490px',
           panelClass: 'modal-editar-equipo',
+          backdropClass: 'modal-backdrop-blur',
           autoFocus: false,
           data: {
             equipo: equipoCompleto,
@@ -691,6 +692,7 @@ export class EmpleadosComponent implements OnInit {
           maxWidth: '550px',
           maxHeight: '490px',
           panelClass: 'modal-editar-equipo',
+          backdropClass: 'modal-backdrop-blur',
           autoFocus: false,
           data: {
             dispositivo: dispositivoCompleto,
@@ -715,6 +717,7 @@ export class EmpleadosComponent implements OnInit {
           maxWidth: '550px',
           maxHeight: '490px',
           panelClass: 'modal-editar-equipo',
+          backdropClass: 'modal-backdrop-blur',
           autoFocus: false,
           data: {
             impresora: impresoraCompleta,

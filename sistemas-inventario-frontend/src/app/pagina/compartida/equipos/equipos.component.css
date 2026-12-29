@@ -350,7 +350,7 @@
     transition: background 0.2s;
 }
 
-.badge-serial{
+.badge-serial {
     cursor: pointer;
 }
 
@@ -427,6 +427,10 @@
     display: flex;
     flex-direction: column;
     gap: 0px;
+}
+
+.fecha-texto span{
+    cursor: pointer;
 }
 
 .ram-texto span:first-child,
@@ -674,7 +678,7 @@ td.asignacion mat-icon {
 }
 
 
-/* ========== ESTADO VACÍO (SIN RESULTADOS) ========== */
+/* ========== ESTADO VACIO (SIN RESULTADOS) ========== */
 .sin-datos {
     text-align: center;
     padding: 60px 20px !important;
@@ -815,6 +819,227 @@ td.asignacion mat-icon {
 
 
 
+/* MODAL FACTURA */
+
+
+.modal-pdf {
+    position: fixed;
+    inset: 0;
+    z-index: 9999;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 25px;
+    background: rgba(70, 81, 107, 0.78);
+    backdrop-filter: blur(3px);
+    animation: pdfFade .2s ease;
+}
+
+.pdf-contenedor {
+    width: min(1150px, 96vw);
+    height: 92vh;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    border-radius: 9px;
+    background: #1e293b;
+    box-shadow: 0 25px 70px rgba(0, 0, 0, .4);
+    animation: pdfAppear .2s ease;
+}
+
+.pdf-cabecera {
+    min-height: 62px;
+    padding: 0 18px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    background: #1e293b;
+    border-bottom: 1px solid #334155;
+}
+
+.pdf-cabecera-titulo {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.pdf-cabecera-titulo .pdf-icon,
+.pdf-cabecera-titulo .serial-icon {
+    color: #f87171;
+    font-size: 26px;
+    width: 26px;
+    height: 26px;
+}
+
+.pdf-cabecera-titulo .serial-icon{
+    color: #71c2f8;
+}
+
+.pdf-cabecera .pdf-info {
+    display: flex;
+    align-items: center;
+    gap: 22px;
+}
+
+.pdf-cabecera .pdf-info .titulo {
+    color: #f8fafc;
+    font-size: 13px;
+    font-weight: 700;
+    letter-spacing: .2px;
+    white-space: nowrap;
+}
+
+.pdf-cabecera .pdf-info .titulo span,
+.pdf-cabecera .pdf-info .serial span {
+    font-weight: 400;
+}
+
+.pdf-cabecera .pdf-info .serial {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    padding-left: 18px;
+    border-left: 1px solid #475569;
+    color: #fff;
+    font-size: 13px;
+    font-weight: 700;
+    white-space: nowrap;
+}
+
+
+.pdf-cerrar {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+}
+
+.pdf-btn {
+    height: 34px;
+    padding: 0 11px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 7px;
+    border: 1px solid #475569;
+    border-radius: 6px;
+    background: #334155;
+    color: #cbd5e1;
+    font-size: 11px;
+    font-weight: 600;
+    cursor: pointer;
+    text-decoration: none;
+    transition: .2s;
+}
+
+.pdf-btn:hover {
+    background: #475569;
+    color: #fff;
+    border-color: #64748b;
+}
+
+.pdf-btn mat-icon {
+    font-size: 17px;
+    width: 17px;
+    height: 17px;
+}
+
+.pdf-btn-cerrar {
+    width: 34px;
+    padding: 0;
+}
+
+.pdf-btn-cerrar:hover {
+    background: #991b1b;
+    border-color: #b91c1c;
+}
+
+.pdf-visor {
+    flex: 1;
+    min-height: 0;
+    position: relative;
+    background: #475569;
+}
+
+.pdf-visor iframe {
+    position: relative;
+    z-index: 1;
+    display: block;
+    width: 100%;
+    height: 100%;
+    border: none;
+} 
+
+.pdf-cargando {
+    position: absolute;
+    inset: 0;
+    z-index: 2;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 11px;
+    background: #475569;
+}
+
+.pdf-efecto {
+    width: 38px;
+    height: 38px;
+    border: 3px solid rgba(255, 255, 255, .2);
+    border-top-color: #93c5fd;
+    border-radius: 50%;
+    animation: pdfSpin .8s linear infinite;
+}
+
+.cargando-titulo {
+    color: #f8fafc;
+    font-size: 14px;
+    font-weight: 600;
+}
+
+.cargando-subtitulo {
+    color: #cbd5e1;
+    font-size: 12px;
+} 
+
+.pdf-piepagina {
+    min-height: 29px;
+    padding: 0 15px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    background: #1e293b;
+    border-top: 1px solid #334155;
+    color: #94a3b8;
+    font-size: 9px;
+    font-weight: 600;
+    letter-spacing: .6px;
+} 
+
+@keyframes pdfFade {
+    from { opacity: 0; }
+    to { opacity: 1; }
+}
+
+@keyframes pdfAppear {
+    from {
+        opacity: 0;
+        transform: scale(.98);
+    }
+    to {
+        opacity: 1;
+        transform: scale(1);
+    }
+}
+
+@keyframes pdfSpin {
+    to {
+        transform: rotate(360deg);
+    }
+}
+
+
+
+
 @media (max-width: 1400px) {
 
     .detalle-hover h4 {
@@ -928,4 +1153,159 @@ td.asignacion mat-icon {
         border-color: #323232 transparent transparent transparent;
     }
 
+}
+
+
+@media (max-width: 768px) {
+
+    .modal-pdf {
+        padding: 12px;
+    }
+
+    .pdf-contenedor {
+        width: 100%;
+        height: 95vh;
+        border-radius: 8px;
+    }
+
+    .pdf-cabecera {
+        min-height: 58px;
+        padding: 0 12px;
+        gap: 10px;
+    }
+
+    .pdf-cabecera-titulo {
+        gap: 8px;
+        min-width: 0;
+    }
+
+    .pdf-cabecera-titulo .pdf-icon,
+    .pdf-cabecera-titulo .serial-icon {
+        font-size: 22px;
+        width: 22px;
+        height: 22px;
+    }
+
+    .pdf-cabecera .pdf-info {
+        gap: 12px;
+        min-width: 0;
+    }
+
+    .pdf-cabecera .pdf-info .titulo,
+    .pdf-cabecera .pdf-info .serial {
+        font-size: 11px;
+    }
+
+    .pdf-cabecera .pdf-info .serial {
+        padding-left: 10px;
+    }
+
+    .pdf-btn {
+        height: 32px;
+        padding: 0 8px;
+        font-size: 10px;
+    }
+
+    .pdf-visor {
+        background: #475569;
+    }
+
+    .pdf-piepagina {
+        min-height: 28px;
+        padding: 0 10px;
+        font-size: 8px;
+        letter-spacing: .3px;
+    }
+}
+
+
+
+@media (max-width: 576px) {
+
+    .modal-pdf {
+        padding-top: 50px;
+        align-items: stretch;
+    }
+
+    .pdf-contenedor {
+        width: 100%;
+        height: 100dvh;
+        max-height: 100dvh;
+        border-radius: 0;
+    }
+
+    .pdf-cabecera {
+        min-height: 55px;
+        padding: 0 10px;
+        gap: 6px;
+    }
+
+    .pdf-cabecera-titulo {
+        gap: 6px;
+        overflow: hidden;
+    }
+
+    .pdf-cabecera-titulo .pdf-icon,
+    .pdf-cabecera-titulo .serial-icon {
+        font-size: 20px;
+        width: 20px;
+        height: 20px;
+        flex-shrink: 0;
+    }
+
+    .pdf-cabecera .pdf-info {
+        gap: 6px;
+        overflow: hidden;
+    }
+
+    .pdf-cabecera .pdf-info .titulo {
+        font-size: 10px;
+        overflow: hidden;
+        text-overflow: ellipsis;
+    }
+
+    .pdf-cabecera .pdf-info .serial {
+        display: none;
+    }
+
+    .pdf-cerrar {
+        gap: 5px;
+        flex-shrink: 0;
+    }
+
+    .pdf-btn {
+        height: 32px;
+        padding: 0 7px;
+        font-size: 10px;
+        gap: 4px;
+    }
+
+    .pdf-btn mat-icon {
+        font-size: 16px;
+        width: 16px;
+        height: 16px;
+    }
+
+    .pdf-btn-cerrar {
+        width: 32px;
+        min-width: 32px;
+    }
+
+    .pdf-visor {
+        flex: 1;
+        min-height: 0;
+    }
+
+    .pdf-visor iframe {
+        width: 100%;
+        height: 100%;
+    }
+
+    .pdf-piepagina {
+        min-height: 26px;
+        padding: 0 8px;
+        font-size: 7px;
+        letter-spacing: .2px;
+        gap: 5px;
+    }
 }

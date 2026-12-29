@@ -13,8 +13,7 @@ import { MatDialog } from '@angular/material/dialog';
 import { AsigEquipoComponent } from '../../asignaciones/asig-equipo/asig-equipo.component';
 import { AreaLlamarDatos } from './../../../arquitectura/interface/LlamarDatos/AreaRespuesta.interface';
 import { OpcEquipoVisualizarComponent } from '../../visualizacion/opc-equipo-visualizar/opc-equipo-visualizar.component';
-
-
+import { DomSanitizer, SafeResourceUrl } from '@angular/platform-browser';
 
 
 
@@ -43,6 +42,12 @@ export class EquiposComponent implements OnInit {
   paginaActual: number = 1;
   totalPaginas: number = 1;
 
+  pdfUrl: string | null = null;
+  pdfSafeUrl: SafeResourceUrl | null = null;
+  pdfFactura: string = 'Factura';
+  pdfSerial: string = '';
+  cargandoPdf = false;
+
 
   constructor(
     private consultarEquipoService: ConsultarEquipoService,
@@ -51,6 +56,7 @@ export class EquiposComponent implements OnInit {
     private registrarAsignacionesService: RegistrarAsignacionesService,
     private elementRef: ElementRef, //CERRAR FILTRO AL DAR CLIC AFUERA
     private dialog: MatDialog,
+    private sanitizer: DomSanitizer
   ) { }
 
   ngOnInit(): void {
@@ -802,10 +808,6 @@ export class EquiposComponent implements OnInit {
 
   }
 
-
-
-
-
   // 1. Abre el modal de visualizacion
   abrirEditarEquipo(equipo: EquipoDeComputoLlamarDatos): void {
     const dialogRef = this.dialog.open(OpcEquipoVisualizarComponent, {
@@ -813,11 +815,12 @@ export class EquiposComponent implements OnInit {
       maxWidth: '550px',
       maxHeight: '490px',
       panelClass: 'modal-editar-equipo',
+      backdropClass: 'modal-backdrop-blur',
       autoFocus: false,
-      data: { 
+      data: {
         equipo: equipo,
         recargarTabla: this.cargarEquipos.bind(this) // <--- Le pasamos la funcion de cambios realizados
-      } 
+      }
     });
 
     dialogRef.afterClosed().subscribe(result => {
@@ -826,6 +829,49 @@ export class EquiposComponent implements OnInit {
         this.cargarEquipos();
       }
     });
+  }
+
+
+
+  // MODAL FACTURA
+
+  abrirPdf(equipo: any): void {
+    if (!equipo?.linkFactura) return;
+
+    const url = this.normalizarUrl(equipo.linkFactura);
+
+    this.pdfFactura = equipo.facturaCompra;
+    this.pdfSerial = equipo.serial || 'Sin serial';
+
+    this.cargandoPdf = true;
+    this.pdfUrl = url;
+    this.pdfSafeUrl =
+      this.sanitizer.bypassSecurityTrustResourceUrl(url);
+
+    document.body.style.overflow = 'hidden';
+  }
+
+  cerrarPdf(): void {
+    this.pdfUrl = null;
+    this.pdfSafeUrl = null;
+    this.cargandoPdf = false;
+
+    document.body.style.overflow = '';
+  }
+
+  private normalizarUrl(url: string): string {
+    const driveMatch = url.match(/drive\.google\.com\/file\/d\/([^/]+)/);
+
+    if (driveMatch) {
+      return `https://drive.google.com/file/d/${driveMatch[1]}/preview`;
+    }
+
+    return url;
+  }
+
+  @HostListener('document:keydown.escape')
+  onEsc(): void {
+    if (this.pdfUrl) this.cerrarPdf();
   }
 }
 

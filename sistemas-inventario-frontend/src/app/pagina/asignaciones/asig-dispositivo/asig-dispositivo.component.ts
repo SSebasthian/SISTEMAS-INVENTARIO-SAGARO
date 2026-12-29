@@ -90,6 +90,7 @@ export class AsigDispositivoComponent {
   mostrarFormularioCorreo: boolean = false;
 
   errorNumeroTelefonico: boolean = false;
+  numeroTelefonoNoAplica: boolean = false;
   errorAccesorios: boolean = false;
   errorSoftwareObligatorio: boolean = false;
 
@@ -173,7 +174,12 @@ export class AsigDispositivoComponent {
 
     this.lineaTelefonicaService.listarConEstado(recursoTipoCodigo).subscribe({
       next: (data) => {
-        this.lineasDisponibles = data;
+        this.lineasDisponibles = data || [];
+
+        // Si es nueva asignacion y NO es celular → preseleccionar NO APLICA
+        if (!this.yaAsignada && !this.esCelularOTelefono) {
+          this.aplicarNoAplicaTelefono();
+        }
       },
       error: (err) => {
         console.error('Error:', err);
@@ -569,6 +575,10 @@ export class AsigDispositivoComponent {
     this.panelCorreo = { correoCodigo: null };
     this.modoEditarCorreoYaAsignada = false;
     this.correosSnapshotYaAsignada = null;
+    this.numeroTelefonoNoAplica = false;
+    this.numeroTelefonico = '';
+    this.lineaSeleccionada = null;
+    this.numeroLineaCodigo = null;
     this.pasoActual = 1;
   }
 
@@ -583,10 +593,13 @@ export class AsigDispositivoComponent {
       (this.correosFormulario.length > 0 &&
         this.correosFormulario.every(c => !!c.configurado));
 
+    const telefonoValido =
+      this.numeroTelefonoNoAplica ||
+      (!!this.numeroLineaCodigo && !!this.numeroTelefonico);
+
     return this.empleadoSeleccionado !== null
       && !!this.fechaAsignacion
-      && !!this.numeroLineaCodigo
-      && !!this.numeroTelefonico
+      && telefonoValido
       && this.entregadoConCargador
       && correosValidos;
   }
@@ -656,14 +669,18 @@ export class AsigDispositivoComponent {
       return;
     }
 
-    // Numero telefonico obligatorio
-    if (!this.numeroLineaCodigo || !this.numeroTelefonico) {
+    const telefonoValido =
+      this.numeroTelefonoNoAplica ||
+      (!!this.numeroLineaCodigo && !!this.numeroTelefonico);
+
+    if (!telefonoValido) {
       this.notificacionSnackbarService.warning(
         'Numero requerido',
         'Debe seleccionar un numero telefonico'
       );
       return;
     }
+
 
     // Cargador obligatorio (al menos 1 accesorio entregado)
     if (!this.entregadoConCargador) {
@@ -715,14 +732,15 @@ export class AsigDispositivoComponent {
       }));
 
 
-    const lineasConBackup: any[] = [
-      {
+    const lineasConBackup: any[] = [];
+    if (!this.numeroTelefonoNoAplica && this.numeroLineaCodigo) {
+      lineasConBackup.push({
         lineaTelefonicaCodigo: Number(this.numeroLineaCodigo),
         backupData: null,
         configuradoMovil: true,
         configuradoEquipo: false
-      }
-    ];
+      });
+    }
 
     const asignacionData = {
       empleadoCedula: this.empleadoSeleccionado.cedula,
@@ -738,8 +756,8 @@ export class AsigDispositivoComponent {
       configuradoMovil: true,
 
       detalleMovil: {
-        numeroTelefonico: this.numeroTelefonico || null,
-        lineaTelefonicaCodigo: this.numeroLineaCodigo,
+        numeroTelefonico: this.numeroTelefonoNoAplica ? 'NO APLICA' : (this.numeroTelefonico || null),
+        lineaTelefonicaCodigo: this.numeroTelefonoNoAplica ? null : this.numeroLineaCodigo,
         entregadoConCargador: this.entregadoConCargador,
         entregadoConForro: this.entregadoConForro,
         entregadoConVidrioTemplado: this.entregadoConVidrioTemplado,
@@ -900,6 +918,10 @@ export class AsigDispositivoComponent {
     this.panelCorreo = { correoCodigo: null };
     this.modoEditarCorreoYaAsignada = false;
     this.correosSnapshotYaAsignada = null;
+    this.numeroTelefonoNoAplica = false;
+    this.numeroTelefonico = '';
+    this.lineaSeleccionada = null;
+    this.numeroLineaCodigo = null;
 
 
     // Resetear busquedas - IMPORTANTE: restaurar lista completa
@@ -959,7 +981,8 @@ export class AsigDispositivoComponent {
     }
 
     if (this.pasoActual === 2) {
-      this.errorNumeroTelefonico = !this.numeroLineaCodigo || !this.numeroTelefonico;
+      this.errorNumeroTelefonico =
+        !this.numeroTelefonoNoAplica && (!this.numeroLineaCodigo || !this.numeroTelefonico);
       this.errorAccesorios = !this.entregadoConCargador;
 
       if (this.errorNumeroTelefonico) {
@@ -1064,6 +1087,12 @@ export class AsigDispositivoComponent {
 
 
   abrirModalNumero(): void {
+
+    // Si es NO APLICA (tablet u otro) → no abrir el modal
+    if (this.numeroTelefonoNoAplica) {
+      return;
+    }
+
     this.mostrarModalNumero = true;
     this.busquedaNumeroModal = '';
     this.lineasFiltradasModal = [...this.lineasDisponibles];
@@ -1102,6 +1131,7 @@ export class AsigDispositivoComponent {
         this.lineaSeleccionada = { ...linea, configuradoMovil: true };
         this.numeroTelefonico = linea.numero;
         this.numeroLineaCodigo = linea.codigo;
+        this.numeroTelefonoNoAplica = false;
         this.errorNumeroTelefonico = false;
       }
     }
@@ -1110,6 +1140,7 @@ export class AsigDispositivoComponent {
 
 
   getNumeroSeleccionadoDisplay(): string {
+    if (this.numeroTelefonoNoAplica) return 'NO APLICA';
     if (!this.lineaSeleccionada) return '';
     return `${this.lineaSeleccionada.numero} (${this.lineaSeleccionada.operador})`;
   }
@@ -1200,9 +1231,6 @@ export class AsigDispositivoComponent {
 
     this.registrarAsignacionesService.listarRecursosPorEmpleado(cedula).subscribe({
       next: (recursos) => {
-
-        // ─── 1. Buscar la LINEA TELEFONICA ───
-        // Filtramos por: recurso_tipo = 5 y activo = 1
         const lineaRecurso = (recursos || []).find(
           (r: any) =>
             (r.recursoNombre || '').toUpperCase() === 'LINEATELEFONICA' &&
@@ -1210,25 +1238,23 @@ export class AsigDispositivoComponent {
         );
 
         if (lineaRecurso) {
+          this.numeroTelefonoNoAplica = false;
           this.numeroLineaCodigo = Number(lineaRecurso.recursoCodigoAsignado) || null;
-
           const numeroDirecto = (lineaRecurso.descripcionRecurso || '')
             .split(' - ')[0]
             .trim();
-          if (numeroDirecto) {
-            this.numeroTelefonico = numeroDirecto;
-          }
-
+          if (numeroDirecto) this.numeroTelefonico = numeroDirecto;
         } else {
           this.numeroLineaCodigo = null;
+          // Si NO es celular → NO APLICA
+          if (!this.esCelularOTelefono) {
+            this.numeroTelefonoNoAplica = true;
+            this.numeroTelefonico = 'NO APLICA';
+          }
         }
-
-
-
       },
       error: (err) => {
         console.error('Error al cargar detalle asignado:', err);
-        // No lanzar notificacion aqui para no interrumpir al usuario
       }
     });
   }
@@ -1372,6 +1398,8 @@ export class AsigDispositivoComponent {
   }
 
   get numeroTelefonicoDisplay(): string {
+    if (this.numeroTelefonoNoAplica) return 'NO APLICA';
+
     if (this.numeroLineaCodigo !== null && this.numeroLineaCodigo !== undefined) {
       const linea = this.lineasDisponibles.find(
         l => Number(l.codigo) === Number(this.numeroLineaCodigo)
@@ -1382,10 +1410,27 @@ export class AsigDispositivoComponent {
           : linea.numero;
       }
     }
-    // Fallback: usa el valor guardado (que puede ser ya "numero - operador")
     return this.numeroTelefonico || 'SIN NUMERO';
   }
 
+
+  private get esCelularOTelefono(): boolean {
+    const desc = (this.dispositivo?.tipo?.descripcion || '').trim().toUpperCase();
+    if (!desc) return false;
+    return desc.includes('CELULAR') ||
+      desc.includes('TELÉFONO') ||
+      desc.includes('TELEFONO') ||
+      desc.includes('SMARTPHONE') ||
+      desc.includes('MÓVIL') ||
+      desc.includes('MOVIL');
+  }
+
+  private aplicarNoAplicaTelefono(): void {
+    this.numeroTelefonoNoAplica = true;
+    this.numeroLineaCodigo = null;
+    this.numeroTelefonico = 'NO APLICA';
+    this.lineaSeleccionada = null;
+  }
 
   // MODO EDITAR
 

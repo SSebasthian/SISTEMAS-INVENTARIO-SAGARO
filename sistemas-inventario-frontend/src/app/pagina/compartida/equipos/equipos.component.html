@@ -274,7 +274,7 @@
 
                     <td class="fecha">
                         <div class="fecha-texto">
-                            <span>{{ equipo.facturaCompra }}</span>
+                            <span [class.clickable]="equipo.linkFactura" (click)="abrirPdf(equipo)">{{ equipo.facturaCompra }}</span>
                             <span>{{ equipo.fechaCompra | date:'dd/MM/yyyy' }}</span>
                         </div>
                     </td>
@@ -354,7 +354,7 @@
         </table>
     </div>
 
-    <!-- Paginación -->
+    <!-- Paginacion -->
     <div class="paginacion-container" *ngIf="equiposFiltrados.length > 0">
         <div class="info-paginacion">
             Mostrando {{ (paginaActual - 1) * registrosPorPagina + 1 }} -
@@ -455,7 +455,7 @@
                 <option>Iguales</option>
             </select>
 
-            <!-- Input que cambia según la condición -->
+            <!-- Input que cambia según la condicion -->
             <input *ngIf="regla.condicion.includes('fecha')" class="select-filtro-text" type="date"
                 [(ngModel)]="regla.valor">
 
@@ -514,4 +514,62 @@
     </ng-template>
 
     <br>
+</div>
+
+
+
+
+
+<div class="modal-pdf" *ngIf="pdfUrl" (click)="cerrarPdf()">
+
+    <div class="pdf-contenedor" (click)="$event.stopPropagation()">
+
+        <!-- HEADER -->
+        <div class="pdf-cabecera">
+
+            <div class="pdf-cabecera-titulo">
+                <mat-icon class="pdf-icon">picture_as_pdf</mat-icon>
+
+                <div class="pdf-info">
+                    <div class="titulo"> Factura N° &nbsp;&nbsp; <span> {{ pdfFactura }}</span></div>
+
+                    <div class="serial">
+                        <mat-icon class="serial-icon">desktop_mac</mat-icon>
+                         &nbsp; Serial: &nbsp;&nbsp;<span>{{ pdfSerial }}</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="pdf-cerrar">
+
+                <button type="button" class="pdf-btn pdf-btn-cerrar" (click)="cerrarPdf()" title="Cerrar">
+                    <mat-icon>close</mat-icon>
+                </button>
+
+            </div>
+        </div>
+
+        <!-- VISOR -->
+        <div class="pdf-visor">
+
+            <div class="pdf-cargando" *ngIf="cargandoPdf">
+                <div class="pdf-efecto"></div>
+                <span class="cargando-titulo">Preparando documento</span>
+                <span class="cargando-subtitulo">
+                    Estamos cargando la vista previa...
+                </span>
+            </div>
+
+            <iframe *ngIf="pdfSafeUrl" [src]="pdfSafeUrl" (load)="cargandoPdf = false" title="Documento PDF">
+            </iframe>
+
+        </div>
+
+        <!-- FOOTER -->
+        <div class="pdf-piepagina">
+            <span>DOCUMENTO PDF</span>
+            <span>VISTA PREVIA</span>
+        </div>
+
+    </div>
 </div>

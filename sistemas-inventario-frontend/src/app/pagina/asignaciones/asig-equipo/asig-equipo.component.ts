@@ -159,6 +159,7 @@ export class AsigEquipoComponent {
   mostrarModalIP: boolean = false;
   ipsDisponibles: any[] = [];
   ipSeleccionadaTemporal: number | null = null;
+  sinIp: boolean = false;
 
   detalleEquipo: any = null;
   mostrarClaveAdminDetalle: boolean = false;
@@ -640,18 +641,25 @@ export class AsigEquipoComponent {
   get esPaso1Valido(): boolean {
     const d = this.detalle;
     const nombreEquipo = d.nombreEquipo?.trim() || '';
-    const ip = d.ip;
     const usuarioAdmin = d.nombreUsuarioAdministrador?.trim() || '';
     const claveAdmin = d.claveUsuarioAdministrador?.trim() || '';
     const usuario = d.nombreUsuario?.trim() || '';
     const claveUsuario = d.claveUsuario?.trim() || '';
     const usuarioAdicional = d.nombreUsuarioAdicional?.trim() || '';
     const claveAdicional = d.claveUsuarioAdicional?.trim() || '';
-    const adicionalValido = (usuarioAdicional === '' && claveAdicional === '') ||
+
+    const adicionalValido =
+      (usuarioAdicional === '' && claveAdicional === '') ||
       (usuarioAdicional !== '' && claveAdicional !== '');
+
+    // IP valida si: sinIp activo, O es un numero 1-255
+    const ipValida =
+      this.sinIp ||
+      (d.ip !== null && d.ip !== undefined && d.ip >= 1 && d.ip <= 255);
+
     return (
       nombreEquipo !== '' &&
-      ip !== null && ip !== undefined && ip >= 1 && ip <= 255 &&
+      ipValida &&
       usuarioAdmin !== '' && claveAdmin !== '' &&
       usuario !== '' && claveUsuario !== '' &&
       adicionalValido
@@ -3498,6 +3506,8 @@ export class AsigEquipoComponent {
   // ================================================================
 
   abrirModalIP(): void {
+    this.sinIp = false;
+    this.ipSeleccionadaTemporal = null;
     this.mostrarModalIP = true;
     this.ipSeleccionadaTemporal = this.detalle.ip || null;
     this.cargarIpsParaModal();
@@ -3517,31 +3527,49 @@ export class AsigEquipoComponent {
   seleccionarIpTemporal(ip: any): void {
     const activo = Number(ip.activo);
     const catalogo = Number(ip.catalogoCodigo);
+
     if (activo === 1 && catalogo === 1) {
       this.notificacionSnackbarService.warning(
         'IP ocupada',
-        `La IP ${ip.ip} ya esto asignada a otro EQUIPO`
+        `La IP ${ip.ip} ya esta asignada a otro EQUIPO`
       );
       return;
     }
+
     if (catalogo !== 1) {
       this.notificacionSnackbarService.warning(
         'IP no apta',
-        `La IP ${ip.ip} NO esto configurada para equipos de computo`
+        `La IP ${ip.ip} NO esta configurada para equipos de computo`
       );
       return;
     }
+
     if (activo === 0 && catalogo === 1) {
+      this.sinIp = false;                         
       this.ipSeleccionadaTemporal = ip.ip;
       return;
     }
+
     this.notificacionSnackbarService.warning(
       'No disponible',
-      `La IP ${ip.ip} NO ESTo DISPONIBLE para asignacion`
+      `La IP ${ip.ip} NO ESTA DISPONIBLE para asignacion`
     );
   }
 
   confirmarSeleccionIP(): void {
+    // Caso 1: "Sin IP" activo
+    if (this.sinIp) {
+      this.detalle.ip = null;
+      this.mostrarModalIP = false;
+      this.cdr.detectChanges();
+      this.notificacionSnackbarService.info(
+        'Sin IP',
+        'Equipo registrado sin IP'
+      );
+      return;
+    }
+
+    // Caso 2: IP del grid
     if (this.ipSeleccionadaTemporal !== null) {
       this.detalle.ip = this.ipSeleccionadaTemporal;
       this.mostrarModalIP = false;
@@ -3556,6 +3584,13 @@ export class AsigEquipoComponent {
   cerrarModalIP(): void {
     this.mostrarModalIP = false;
     this.ipSeleccionadaTemporal = null;
+  }
+
+  toggleSinIp(): void {
+    this.sinIp = !this.sinIp;
+    if (this.sinIp) {
+      this.ipSeleccionadaTemporal = null;
+    }
   }
 
   // ================================================================
@@ -3685,25 +3720,21 @@ export class AsigEquipoComponent {
   totalPasos: number = 3; // si tienes mas, actualiza
 
   cambiarPaso(direccion: number): void {
-    // Cancelar cualquier modo de edicion antes de cambiar de paso
-    if (this.modoEdicion) {
-      this.cancelarEdicion();
-    }
-    if (this.modoAgregarSoftware) {
-      this.cancelarAgregarSoftware();
-    }
-    // Tambien si hay modo eliminar? No tiene cambios pendientes, asi que no es necesario.
-
-    this.cancelarCambiosSoftwarePC();
-
     const nuevoPaso = this.paso + direccion;
-    if (nuevoPaso >= 1 && nuevoPaso <= this.totalPasos) {
-      this.paso = nuevoPaso;
+    if (nuevoPaso < 1 || nuevoPaso > this.totalPasos) return;
+
+    // Paso 1 -> 2 : solo cancelar si esta editando el DETALLE EQUIPO
+    if (this.paso === 1 && this.modoEdicion) {
+      this.cancelarEdicion();          // este notifica
     }
+
+    // Paso 2 -> 1 o 2 -> 3 : solo cancelar si esta agregando/eliminando software
+    if (this.paso === 2 && (this.modoAgregarSoftware || this.modoEliminarSoftware)) {
+      this.cancelarCambiosSoftwarePC(); // este notifica
+    }
+
+    this.paso = nuevoPaso;
   }
-
-
-
 
   /*** Activa el modo edicion copiando los datos actuales al objeto editable 'detalle'.  */
 
@@ -3758,12 +3789,15 @@ export class AsigEquipoComponent {
    * Cancela la edicion y restaura los datos originales.
    */
   cancelarEdicion(): void {
+    const habiaCambios = this.modoEdicion;
     this.modoEdicion = false;
-    this.intentadoGuardar = false; // Resetear
-    this.cargarDetalleEquipo(this.equipo.serial);
-    this.cargarSoftwareAsignado(this.equipo.serial);
-    this.paso = 1;
+    this.intentadoGuardar = false;
+
+    if (habiaCambios) {
+      this.notificacionSnackbarService.info('Cancelado', 'Cambios descartados');
+    }
   }
+
 
 
 
@@ -3781,9 +3815,6 @@ export class AsigEquipoComponent {
     // Validar campos obligatorios
     if (!this.esPaso1Valido) {
       this.notificacionSnackbarService.warning('Advertencia', 'Complete todos los campos obligatorios');
-      // No retornamos, solo mostramos la advertencia y los asteriscos se mostraran
-      // Porque la validacion fallo, no enviamos la peticion
-      // Podemos retornar para no enviar datos invalidos
       return;
     }
 
@@ -4077,21 +4108,16 @@ export class AsigEquipoComponent {
   }
 
   cancelarCambiosSoftwarePC(): void {
-    if (this.snapshotSoftwareInstalado) {
-      this.softwareSeleccionadoOpcional = JSON.parse(
-        JSON.stringify(this.snapshotSoftwareInstalado)
-      );
-    }
+    const habiaCambios = this.modoAgregarSoftware || this.modoEliminarSoftware;
 
     this.modoAgregarSoftware = false;
     this.modoEliminarSoftware = false;
-    this.panelActivo = false;
-    this.panelSeleccionesTemporales = [];
-    this.panelTipoOpcionalCodigo = null;
-    this.snapshotSoftwareInstalado = null;
+    this.categoriaSeleccionada = null;
+    this.softwareSeleccionadosParaAgregar = [];
 
-    this.notificacionSnackbarService.info('Cancelado', 'Cambios descartados');
-    this.cdr.detectChanges();
+    if (habiaCambios) {
+      this.notificacionSnackbarService.info('Cancelado', 'Cambios descartados');
+    }
   }
 
   private normalizeToList(value: any): any[] {
@@ -4232,9 +4258,6 @@ export class AsigEquipoComponent {
     this.backupFormData = this.resetBackupFormData();
     this.cdr.detectChanges();
   }
-
-
-
 
 }
 

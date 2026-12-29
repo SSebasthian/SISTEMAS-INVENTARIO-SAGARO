@@ -55,7 +55,7 @@ export class OpcImpresoraVisualizarComponent implements OnInit {
   }
 
   ngOnInit(): void {
-    this.puedeEditar = this.permisoModuloService.puede('registro', 'editar');
+    this.puedeEditar = this.permisoModuloService.puede('GESTION', 'EDITAR');
 
     if (this.impresora.modelo?.rutaImagen) {
       const urlLimpia = this.impresora.modelo.rutaImagen.split('&token=')[0];

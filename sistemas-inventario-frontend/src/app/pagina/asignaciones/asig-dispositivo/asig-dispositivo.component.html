@@ -127,15 +127,19 @@
 
                                             <!-- NUMERO TELEFONICO (solo lectura) -->
                                             <div class="campo-form">
-                                                <div class="fecha-campo asignado">
-                                                    <label>NUMERO TELEFONICO</label>
-
+                                                <div class="fecha-campo sin-asignacion">
+                                                    <label [class.label-obligatorio]="errorNumeroTelefonico">
+                                                        NUMERO TELEFONICO
+                                                        <span *ngIf="errorNumeroTelefonico" class="asterisco">*</span>
+                                                    </label>
                                                 </div>
+
                                                 <div class="selector-numero-container"
-                                                    [class.editable]="modoEdicionDetalle"
-                                                    (click)="modoEdicionDetalle && abrirModalNumero()">
+                                                    [class.disabled]="numeroTelefonoNoAplica"
+                                                    (click)="!numeroTelefonoNoAplica && abrirModalNumero()">
                                                     <input type="text" class="numero-input"
-                                                        [value]="numeroTelefonicoDisplay" readonly />
+                                                        [value]="getNumeroSeleccionadoDisplay()" readonly
+                                                        (click)="!numeroTelefonoNoAplica && abrirModalNumero()" />
                                                 </div>
                                             </div>
 
@@ -1109,4 +1113,3 @@
         </div>
     </div>
 </div>
-

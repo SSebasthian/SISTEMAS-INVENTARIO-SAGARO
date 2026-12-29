@@ -31,3 +31,9 @@ body { margin: 0; font-family: Roboto, "Helvetica Neue", sans-serif; }
   border-radius: 15px !important;
   overflow: hidden; /* Para que el contenido respete el borde */
 }
+
+.modal-backdrop-blur {
+    background: rgba(70, 81, 107, 0.78);
+    backdrop-filter: blur(3px);
+    -webkit-backdrop-filter: blur(3px);
+}

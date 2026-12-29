@@ -68,7 +68,7 @@ export class OpcDispositivoVisualizarComponent implements OnInit {
   }
 
   ngOnInit(): void {
-    this.puedeEditar = this.permisoModuloService.puede('registro', 'editar');
+    this.puedeEditar = this.permisoModuloService.puede('GESTION', 'EDITAR');
 
     if (this.dispositivo.modelo?.rutaImagen) {
       const urlLimpia = this.dispositivo.modelo.rutaImagen.split('&token=')[0];

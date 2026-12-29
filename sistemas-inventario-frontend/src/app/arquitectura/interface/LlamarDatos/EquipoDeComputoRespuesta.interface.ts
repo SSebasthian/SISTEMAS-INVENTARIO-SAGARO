@@ -10,6 +10,7 @@ export interface EquipoDeComputoLlamarDatos {
     plaqueta: string;
     fechaCompra: string;
     facturaCompra: string;
+    linkFactura: string;
     activo: boolean;
     descripcion: string;
     estado: string;

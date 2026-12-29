@@ -62,7 +62,7 @@ mat-form-field input.inputbuscar,
 
 
 .inputbuscar::placeholder {
-  text-transform: none;
+    text-transform: none;
 }
 
 .contenedor-regEquipo .contenido .select {
@@ -416,7 +416,7 @@ mat-form-field input.inputbuscar,
 }
 
 
-.filtro{
+.filtro {
     display: flex;
     flex-direction: column;
     overflow-y: auto;
@@ -427,8 +427,9 @@ mat-form-field input.inputbuscar,
 }
 
 .filtro.con-resultados {
-    max-height: 220px;  
-    min-height: 77px;   /* Altura mínima para 1 elemento */
+    max-height: 220px;
+    min-height: 77px;
+    /* Altura mínima para 1 elemento */
 }
 
 
@@ -494,15 +495,15 @@ mat-form-field input.inputbuscar,
     width: 35px;
     height: 35px;
     color: #bdbdbd;
-} 
+}
 
 /* Contenedor de la información (derecha) */
 .resultado-info-modal {
-     flex: 1;
+    flex: 1;
     min-width: 0;
-    display: flex;           
-    flex-direction: column;  
-    gap: 4px; 
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
     margin-left: 20px;
 }
 
@@ -515,13 +516,13 @@ mat-form-field input.inputbuscar,
     border-radius: 5px;
     display: inline-block;
     margin-bottom: 6px;
-     width: fit-content;
+    width: fit-content;
 }
 
 .resultado-info-modal span {
     font-size: 14px;
     color: #2c3e50;
-     font-weight: 500;
+    font-weight: 500;
     display: block;
     margin-bottom: 4px;
 }
@@ -539,7 +540,7 @@ mat-form-field input.inputbuscar,
     border-radius: 10px;
     padding: 6px;
     transition: all 0.2s ease;
-} 
+}
 
 .resultado-estado-modal {
     display: flex;
@@ -548,7 +549,7 @@ mat-form-field input.inputbuscar,
     justify-content: space-between;
     gap: 6px;
     flex-shrink: 0;
-    margin-right: -10px;   
+    margin-right: -10px;
 }
 
 
@@ -614,15 +615,15 @@ mat-form-field input.inputbuscar,
     font-weight: 500;
 }
 
-.sin-resultados strong{
+.sin-resultados strong {
     text-transform: uppercase;
 }
 
 
-#mensaje-advertencia{
-    color: #d32f2f; 
-    font-size: 13px; 
-    margin-top: 4px; 
+#mensaje-advertencia {
+    color: #d32f2f;
+    font-size: 13px;
+    margin-top: 4px;
     display: block;
     width: 270px;
     right: -35px;
@@ -898,5 +899,3 @@ mat-form-field input.inputbuscar,
     }
 
 }
-
-

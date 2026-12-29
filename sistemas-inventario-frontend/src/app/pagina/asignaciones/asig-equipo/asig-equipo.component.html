@@ -143,9 +143,12 @@
                                         </label>
                                         <div class="selector-ip-container" (click)="modoEdicion && abrirModalIP()">
                                             <input type="text"
-                                                [value]="modoEdicion ? (detalle.ip !== null && detalle.ip !== undefined ? detalle.ip : '') : (detalleEquipo?.ip || 'SIN IP')"
+                                                [value]="modoEdicion
+                                                    ? (sinIp ? 'SIN IP' : (detalle.ip !== null && detalle.ip !== undefined ? detalle.ip : ''))
+                                                    : (detalleEquipo?.ip || 'SIN IP')"
                                                 readonly class="input-readonly"
-                                                [class.input-error]="modoEdicion && intentadoGuardar && (detalle.ip === null || detalle.ip === undefined || detalle.ip < 1 || detalle.ip > 255)" />
+                                                [class.input-error]="modoEdicion && intentadoGuardar && !sinIp &&
+                                                    (detalle.ip === null || detalle.ip === undefined || detalle.ip < 1 || detalle.ip > 255)" />
                                         </div>
                                     </div>
 
@@ -622,16 +625,16 @@
 
                                             <!-- IP (obligatorio) -->
                                             <div class="campo-detalle">
-                                                <label
-                                                    [class.label-error]="intentadoAvanzarPaso2 && (detalle.ip === null || detalle.ip === undefined || detalle.ip < 1 || detalle.ip > 255)">
+                                                <label [class.label-error]="intentadoAvanzarPaso2 && !sinIp &&
+                                                    (detalle.ip === null || detalle.ip === undefined || detalle.ip < 1 || detalle.ip > 255)">
                                                     IP (1-255)
-                                                    <span
-                                                        *ngIf="intentadoAvanzarPaso2 && (detalle.ip === null || detalle.ip === undefined || detalle.ip < 1 || detalle.ip > 255)">*</span>
+                                                    <span *ngIf="intentadoAvanzarPaso2 && !sinIp &&
+                                                        (detalle.ip === null || detalle.ip === undefined || detalle.ip < 1 || detalle.ip > 255)">*</span>
                                                 </label>
 
                                                 <div class="selector-ip-container" (click)="abrirModalIP()">
                                                     <input type="text" class="ip-input"
-                                                        [value]="detalle.ip !== null && detalle.ip !== undefined ? detalle.ip : ''"
+                                                        [value]="sinIp ? 'SIN IP' : (detalle.ip !== null && detalle.ip !== undefined ? detalle.ip : '')"
                                                         readonly (click)="abrirModalIP()" />
                                                 </div>
                                             </div>
@@ -1717,23 +1720,38 @@
             <div class="ip-body">
                 <!-- Leyenda -->
                 <div class="leyenda-ip">
-                    <span class="leyenda-item">
-                        <span class="color-disponible"></span> Disponible
+
+                    <div class="leyenda-izquierda">
+                        <span class="leyenda-item">
+                            <span class="color-disponible"></span> Disponible
+                        </span>
+
+                        <span class="leyenda-item">
+                            <span class="color-ocupada"></span> Ocupada
+                        </span>
+
+                        <span class="leyenda-item">
+                            <span class="color-seleccionada"></span> Seleccionada
+                        </span>
+                    </div>
+
+                    <span class="leyenda-item leyenda-sin-ip"
+                        [class.activo]="sinIp"
+                        (click)="toggleSinIp()">
+                        <span class="color-sin-ip"></span>
+                        <mat-icon>lan</mat-icon>
+                        Sin IP
                     </span>
-                    <span class="leyenda-item">
-                        <span class="color-ocupada"></span> Ocupada
-                    </span>
-                    <span class="leyenda-item">
-                        <span class="color-seleccionada"></span> Seleccionada
-                    </span>
+
                 </div>
 
                 <!-- Grid de IPs -->
-                <div class="ip-grid">
+                <div class="ip-grid" [class.grid-disabled]="sinIp">
                     <div *ngFor="let ip of ipsDisponibles" class="ip-item"
                         [class.disponible]="ip.catalogoCodigo === 1 && ip.activo === false"
                         [class.ocupada]="!(ip.catalogoCodigo === 1 && ip.activo === false)"
-                        [class.seleccionada]="ip.ip === ipSeleccionadaTemporal" (click)="seleccionarIpTemporal(ip)">
+                        [class.seleccionada]="ip.ip === ipSeleccionadaTemporal"
+                        (click)="seleccionarIpTemporal(ip)">
                         {{ ip.ip }}
                     </div>
                 </div>
@@ -1748,10 +1766,11 @@
                 <button mat-raised-button type="button" class="btn-cancelar" (click)="cerrarModalIP()">
                     <mat-icon>cancel</mat-icon> Cancelar
                 </button>
-                <button mat-raised-button type="button" class="btn-guardar" (click)="confirmarSeleccionIP()"
-                    [disabled]="ipSeleccionadaTemporal === null">
-                    <mat-icon>done_all</mat-icon> Seleccionar
-                </button>
+                <button mat-raised-button type="button" class="btn-guardar"
+                    (click)="confirmarSeleccionIP()"
+                    [disabled]="!sinIp && ipSeleccionadaTemporal === null">
+                <mat-icon>done_all</mat-icon> Seleccionar
+            </button>
             </div>
         </div>
     </div>

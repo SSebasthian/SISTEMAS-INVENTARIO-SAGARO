@@ -54,7 +54,7 @@ export class OpcEquipoVisualizarComponent {
 
 
   ngOnInit(): void {
-    this.puedeEditar = this.permisoModuloService.puede('registro', 'editar');
+    this.puedeEditar = this.permisoModuloService.puede('GESTION', 'EDITAR');
 
     if (this.equipo.modelo?.rutaImagen) {
       const urlLimpia = this.equipo.modelo.rutaImagen.split('&token=')[0];
@@ -68,7 +68,7 @@ export class OpcEquipoVisualizarComponent {
 
 
   get puedeEditarRegistro(): boolean {
-    return this.permisoModuloService.puede('registro', 'editar');
+    return this.permisoModuloService.puede('GESTION', 'EDITAR');
   }
 
   // --- NUEVOS METODOS PARA CARGAR CATALOGOS ---
